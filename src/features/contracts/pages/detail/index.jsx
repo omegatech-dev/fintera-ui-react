@@ -24,6 +24,7 @@ import { formatStatus } from "@/shared/utils/formatStatus";
 import { formatDate } from "@/shared/utils/formatters";
 import { areaUnitLabel, linearUnitLabel } from "@/shared/utils/units";
 import { contractsApi } from "../../api";
+import { isAdminLike } from "@/shared/auth/roles";
 import { projectsApi } from "@/features/projects/api";
 import { hasPrima } from "../../utils/financing";
 import {
@@ -560,13 +561,16 @@ function ContractDetail() {
   const isCancelled = status === "cancelled" || status === "canceled";
   const isClosed = status === "closed";
   const isAdmin = user?.role === "admin";
+  const canManageContract = isAdminLike(user?.role);
   const canApprove =
-    isAdmin && ["pending", "submitted", "rejected"].includes(status);
-  const canReject = isAdmin && ["pending", "submitted"].includes(status);
+    canManageContract && ["pending", "submitted", "rejected"].includes(status);
+  const canReject =
+    canManageContract && ["pending", "submitted"].includes(status);
   const canCancel =
-    isAdmin &&
+    canManageContract &&
     ["pending", "submitted", "rejected", "approved", "signed"].includes(status);
-  const canEditNote = isAdmin && Boolean(contract.project_id && contract.lot_id);
+  const canEditNote =
+    canManageContract && Boolean(contract.project_id && contract.lot_id);
   const canRegisterPayment =
     user?.role !== "seller" &&
     !isCancelled &&
@@ -584,7 +588,7 @@ function ContractDetail() {
     );
   });
   const canRepairSchedule =
-    isAdmin && status === "approved" && !hasPaymentsBeyondReservation;
+    canManageContract && status === "approved" && !hasPaymentsBeyondReservation;
   const lotStatus = String(contract.lot_status || "").toLowerCase();
   const lotArea = contract.lot_area ?? contract.lot_effective_area;
   const lotPrice = contract.lot_price ?? contract.lot_effective_price;

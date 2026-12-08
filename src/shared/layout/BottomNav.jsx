@@ -12,24 +12,29 @@ import { getNavItems, isItemActive, isRouteActive } from "./nav";
 import { useLocale } from "../../contexts/LocaleContext";
 
 const ADMIN_ITEMS = [
-  { to: "/", labelKey: "dashboard.dashboard", icon: faHome, roles: ["admin"] },
+  {
+    to: "/",
+    labelKey: "dashboard.dashboard",
+    icon: faHome,
+    roles: ["admin", "collaborator"],
+  },
   {
     to: "/contracts",
     labelKey: "dashboard.contracts",
     icon: faFileAlt,
-    roles: ["admin"],
+    roles: ["admin", "collaborator"],
   },
   {
     to: "/payments",
     labelKey: "dashboard.payments",
     icon: faWallet,
-    roles: ["admin"],
+    roles: ["admin", "collaborator"],
   },
   {
     to: "/projects",
     labelKey: "dashboard.projects",
     icon: faBuilding,
-    roles: ["admin"],
+    roles: ["admin", "collaborator"],
   },
 ];
 

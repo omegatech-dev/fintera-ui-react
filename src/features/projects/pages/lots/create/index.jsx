@@ -17,6 +17,7 @@ import {
   SaveBar,
   Skeleton,
 } from "@/shared/ui";
+import { isAdminLike } from "@/shared/auth/roles";
 
 function CreateLot() {
   const { id: projectId } = useParams();
@@ -468,7 +469,7 @@ function CreateLot() {
           discardLabel={t("common.cancel")}
           saveType="submit"
           saveForm="lot-create-form"
-          saveDisabled={saving || user?.role !== "admin"}
+          saveDisabled={saving || !isAdminLike(user?.role)}
         />
       </div>
     </main>

@@ -2,6 +2,7 @@
 import { Navigate } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import AdminRoute from "./shared/auth/AdminRoute";
+import AdminOrCollaboratorRoute from "./shared/auth/AdminOrCollaboratorRoute";
 import AdminOrOwnerRoute from "./shared/auth/AdminOrOwnerRoute";
 import SellerRoute from "./shared/auth/SellerRoute";
 import Forbidden from "./features/common/ForbiddenPage";
@@ -150,25 +151,25 @@ export const appRoutes = [
         {
           path: "/projects/create",
           element: (
-            <AdminRoute>
+            <AdminOrCollaboratorRoute>
               <CreateProject />
-            </AdminRoute>
+            </AdminOrCollaboratorRoute>
           ),
         },
         {
           path: "/projects/:id/edit",
           element: (
-            <AdminRoute>
+            <AdminOrCollaboratorRoute>
               <EditProject />
-            </AdminRoute>
+            </AdminOrCollaboratorRoute>
           ),
         },
         {
           path: "/projects/:id/payment-instructions",
           element: (
-            <AdminRoute>
+            <AdminOrCollaboratorRoute>
               <ProjectPaymentInstructions />
-            </AdminRoute>
+            </AdminOrCollaboratorRoute>
           ),
         },
         {
@@ -190,9 +191,9 @@ export const appRoutes = [
         {
           path: "/projects/:id/lots/create",
           element: (
-            <AdminRoute>
+            <AdminOrCollaboratorRoute>
               <CreateLot />
-            </AdminRoute>
+            </AdminOrCollaboratorRoute>
           ),
         },
         {
@@ -229,9 +230,9 @@ export const appRoutes = [
         },
         {
           element: (
-            <AdminRoute>
+            <AdminOrCollaboratorRoute>
               <AdminSettings />
-            </AdminRoute>
+            </AdminOrCollaboratorRoute>
           ),
           children: [
             {
@@ -267,9 +268,9 @@ export const appRoutes = [
         {
           path: "/financing/user/:userId",
           element: (
-            <AdminRoute>
+            <AdminOrCollaboratorRoute>
               <Financing />
-            </AdminRoute>
+            </AdminOrCollaboratorRoute>
           ),
           children: [
             {
@@ -307,41 +308,41 @@ export const appRoutes = [
         {
           path: "/users",
           element: (
-            <AdminRoute>
+            <AdminOrCollaboratorRoute>
               <Users />
-            </AdminRoute>
+            </AdminOrCollaboratorRoute>
           ),
         },
         {
           path: "/users/create",
           element: (
-            <AdminRoute>
+            <AdminOrCollaboratorRoute>
               <CreateUser />
-            </AdminRoute>
+            </AdminOrCollaboratorRoute>
           ),
         },
         {
           path: "/users/:id/edit",
           element: (
-            <AdminRoute>
+            <AdminOrCollaboratorRoute>
               <EditUser />
-            </AdminRoute>
+            </AdminOrCollaboratorRoute>
           ),
         },
         {
           path: "/users/clients",
           element: (
-            <AdminRoute>
+            <AdminOrCollaboratorRoute>
               <AllClients />
-            </AdminRoute>
+            </AdminOrCollaboratorRoute>
           ),
         },
         {
           path: "/users/:id/clients",
           element: (
-            <AdminRoute>
+            <AdminOrCollaboratorRoute>
               <SellerClients />
-            </AdminRoute>
+            </AdminOrCollaboratorRoute>
           ),
         },
         {

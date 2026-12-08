@@ -7,6 +7,7 @@ import LotCard from "../../components/lots/LotCard";
 import LotDetailsModal from "../../components/lots/LotDetailsModal";
 import { projectsApi } from "../../api";
 import { getDefaultCurrency } from "../../../../shared/utils/formatSettings";
+import { isAdminLike } from "@/shared/auth/roles";
 import {
   Button,
   EmptyState,
@@ -36,6 +37,7 @@ function LotsList() {
   const { user } = useContext(AuthContext);
   const { t } = useLocale();
   const userRole = user?.role;
+  const canManageLots = isAdminLike(userRole);
 
   // Search and filter state
   const initialSelectedName = location.state?.selectedLotName || "";
@@ -292,7 +294,7 @@ function LotsList() {
             >
               {t("lots.viewProject")}
             </Button>
-            {userRole === "admin" && (
+            {canManageLots && (
               <Button onClick={() => navigate(`/projects/${projectId}/lots/create`)}>
                 <span aria-hidden="true">+</span>
                 {t("lots.newLot")}
@@ -414,7 +416,7 @@ function LotsList() {
                   lot={lot}
                   tone={STATUS_TONES[String(lot.status || "").toLowerCase()] || "neutral"}
                   isHighlighted={!!highlightedLotId && lot.id === highlightedLotId}
-                  isAdmin={userRole === "admin"}
+                  isAdmin={canManageLots}
                   onReserve={() => handleReserve(lot)}
                   onView={() => setDetailsLot(lot)}
                   onEdit={() => handleEdit(lot)}
@@ -451,7 +453,7 @@ function LotsList() {
         onClose={() => setDetailsLot(null)}
         onReserve={() => detailsLot && handleReserve(detailsLot)}
         onEdit={() => detailsLot && handleEdit(detailsLot)}
-        isAdmin={userRole === "admin"}
+        isAdmin={canManageLots}
       />
     </main>
   );

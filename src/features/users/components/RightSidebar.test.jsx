@@ -63,10 +63,10 @@ const CONTRACTS = {
   ],
 };
 
-const renderDrawer = (user) =>
+const renderDrawer = (user, viewer = { id: 99, role: "admin" }) =>
   render(
     <MemoryRouter>
-      <AuthContext.Provider value={{ user: { id: 99, role: "admin" } }}>
+      <AuthContext.Provider value={{ user: viewer }}>
         <RightSidebar user={user} onClose={vi.fn()} />
       </AuthContext.Provider>
     </MemoryRouter>
@@ -143,6 +143,42 @@ describe("User detail drawer", () => {
     expect(await screen.findByTestId("seller-score")).toBeInTheDocument();
     await waitFor(() => expect(usersApi.getContracts).not.toHaveBeenCalled());
     expect(screen.getByText("users.editUser")).toBeInTheDocument();
+  });
+
+  it("shows administrators to collaborators without mutating actions", async () => {
+    renderDrawer(
+      { id: 9, full_name: "Eve Admin", role: "admin", status: "active" },
+      { id: 5, role: "collaborator" }
+    );
+
+    expect(await screen.findByText("Eve Admin")).toBeInTheDocument();
+    expect(screen.getAllByText("userFilter.admin").length).toBeGreaterThan(0);
+    expect(screen.queryByText("users.editUser")).not.toBeInTheDocument();
+    expect(screen.queryByText("users.resetPassword")).not.toBeInTheDocument();
+    expect(screen.queryByText("users.deactivate")).not.toBeInTheDocument();
+    expect(screen.queryByText("users.invite")).not.toBeInTheDocument();
+  });
+
+  it("does not offer a password reset to collaborators editing a seller", async () => {
+    renderDrawer(
+      { id: 7, full_name: "Ana Seller", role: "seller", status: "active" },
+      { id: 5, role: "collaborator" }
+    );
+
+    expect(await screen.findByText("users.editUser")).toBeInTheDocument();
+    expect(screen.queryByText("users.resetPassword")).not.toBeInTheDocument();
+    expect(screen.getByText("users.deactivate")).toBeInTheDocument();
+  });
+
+  it("does not offer delete or deactivate on a collaborator's own row", async () => {
+    renderDrawer(
+      { id: 5, full_name: "Cora", role: "collaborator", status: "active" },
+      { id: 5, role: "collaborator" }
+    );
+
+    expect(await screen.findByText("users.editUser")).toBeInTheDocument();
+    expect(screen.queryByText("users.deactivate")).not.toBeInTheDocument();
+    expect(screen.queryByText("users.resetPassword")).not.toBeInTheDocument();
   });
 
   it("renders the impersonation action only when the caller wires it", async () => {

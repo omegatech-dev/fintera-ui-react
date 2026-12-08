@@ -45,6 +45,13 @@ import {
   getInitials,
 } from "../../../shared/utils/avatarUtils";
 import { resolvePostLoginDestination } from "@/features/auth/postLoginDestination";
+import {
+  canEditTarget,
+  canManageUsers,
+  isAdmin,
+  isCollaborator,
+  normalizeRole,
+} from "@/shared/auth/roles";
 import { usersApi } from "../api";
 import RightSidebar from "../components/RightSidebar";
 import { canImpersonate } from "../utils/impersonation";
@@ -57,13 +64,9 @@ const PER_PAGE = 12;
 
 const ROLE_TONES = {
   admin: "violet",
+  collaborator: "success",
   seller: "info",
   user: "neutral",
-};
-
-const normalizeRole = (role) => {
-  const value = String(role || "user").toLowerCase();
-  return ["admin", "seller", "user"].includes(value) ? value : "user";
 };
 
 const isActiveUser = (user) => {
@@ -115,6 +118,7 @@ function Users() {
   const [counts, setCounts] = useState({
     total: null,
     admin: null,
+    collaborator: null,
     seller: null,
     user: null,
     historical: null,
@@ -188,6 +192,8 @@ function Users() {
         setCounts({
           total: Number(data?.total ?? 0),
           admin: Number(data?.admin ?? 0),
+          collaborator:
+            data?.collaborator == null ? null : Number(data.collaborator),
           seller: Number(data?.seller ?? 0),
           user: Number(data?.user ?? 0),
           historical: Number(data?.historical ?? 0),
@@ -208,19 +214,30 @@ function Users() {
         Promise.all([
           loadTotal({}),
           loadTotal({ role: "admin" }),
+          loadTotal({ role: "collaborator" }),
           loadTotal({ role: "seller" }),
           loadTotal({ role: "user" }),
           loadTotal({ historical: "1" }),
-        ]).then(([totalCount, adminCount, sellerCount, userCount, historicalCount]) => {
-          if (!active) return;
-          setCounts({
-            total: totalCount,
-            admin: adminCount,
-            seller: sellerCount,
-            user: userCount,
-            historical: historicalCount,
-          });
-        });
+        ]).then(
+          ([
+            totalCount,
+            adminCount,
+            collaboratorCount,
+            sellerCount,
+            userCount,
+            historicalCount,
+          ]) => {
+            if (!active) return;
+            setCounts({
+              total: totalCount,
+              admin: adminCount,
+              collaborator: collaboratorCount,
+              seller: sellerCount,
+              user: userCount,
+              historical: historicalCount,
+            });
+          }
+        );
       });
 
     return () => {
@@ -423,12 +440,26 @@ function Users() {
   const buildMenuItems = useCallback(
     (user) => {
       const active = isActiveUser(user);
+      const canEdit = canEditTarget(currentUser, user);
+      const isSelf =
+        String(currentUser?.id) === String(user?.id);
+      const canToggle =
+        canManageUsers(currentUser?.role) &&
+        canEdit &&
+        !(isCollaborator(currentUser?.role) && isSelf);
+      const canDelete =
+        isAdmin(currentUser?.role) ||
+        (isCollaborator(currentUser?.role) && canEdit && !isSelf);
       return [
-        {
-          label: t("users.editUser"),
-          icon: <FontAwesomeIcon icon={faPen} className="w-3.5" />,
-          onSelect: () => navigate(`/users/${user.id}/edit`),
-        },
+        ...(canEdit
+          ? [
+              {
+                label: t("users.editUser"),
+                icon: <FontAwesomeIcon icon={faPen} className="w-3.5" />,
+                onSelect: () => navigate(`/users/${user.id}/edit`),
+              },
+            ]
+          : []),
         {
           label: t("users.userDetail"),
           icon: <FontAwesomeIcon icon={faEye} className="w-3.5" />,
@@ -445,26 +476,30 @@ function Users() {
               },
             ]
           : []),
-        {
-          label: active ? t("users.deactivate") : t("users.activate"),
-          icon: (
-            <FontAwesomeIcon
-              icon={active ? faBan : faCheckCircle}
-              className="w-3.5"
-            />
-          ),
-          onSelect: () => handleToggleStatus(user),
-        },
-        ...(isHistoricalPlaceholderEmail(user)
-          ? []
-          : [
+        ...(canToggle
+          ? [
+              {
+                label: active ? t("users.deactivate") : t("users.activate"),
+                icon: (
+                  <FontAwesomeIcon
+                    icon={active ? faBan : faCheckCircle}
+                    className="w-3.5"
+                  />
+                ),
+                onSelect: () => handleToggleStatus(user),
+              },
+            ]
+          : []),
+        ...(canEdit && !isHistoricalPlaceholderEmail(user)
+          ? [
               {
                 label: t("users.invite"),
                 icon: <FontAwesomeIcon icon={faPaperPlane} className="w-3.5" />,
                 onSelect: () => handleResendConfirmation(user),
               },
-            ]),
-        ...(currentUser?.role === "admin"
+            ]
+          : []),
+        ...(canDelete
           ? [
               {
                 label: t("common.delete"),
@@ -645,6 +680,11 @@ function Users() {
     () => [
       { value: "", label: t("common.all"), count: counts.total },
       { value: "admin", label: t("users.filterAdmins"), count: counts.admin },
+      {
+        value: "collaborator",
+        label: t("users.filterCollaborators"),
+        count: counts.collaborator,
+      },
       {
         value: "seller",
         label: t("users.filterSellers"),
@@ -887,7 +927,12 @@ function Users() {
                     : undefined
                 }
                 onDelete={
-                  currentUser?.role === "admin" ? handleDelete : undefined
+                  isAdmin(currentUser?.role) ||
+                  (isCollaborator(currentUser?.role) &&
+                    canEditTarget(currentUser, selectedUser) &&
+                    String(currentUser?.id) !== String(selectedUser?.id))
+                    ? handleDelete
+                    : undefined
                 }
               />
             </motion.div>

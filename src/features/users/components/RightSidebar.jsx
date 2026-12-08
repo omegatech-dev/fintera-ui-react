@@ -14,6 +14,12 @@ import { formatDate } from "@/shared/utils/formatters";
 import { Chip } from "@/shared/ui";
 import SellerScoreSummary from "./SellerScoreSummary";
 import { displayUserEmail } from "../utils/historicalEmail";
+import {
+  canEditTarget,
+  isAdmin,
+  isCollaborator,
+  normalizeRole,
+} from "@/shared/auth/roles";
 
 const FICO_MIN = 300;
 const FICO_MAX = 850;
@@ -51,12 +57,12 @@ const creditScoreInfo = (score, t) => {
   };
 };
 
-const normalizeRole = (role) => {
-  const value = String(role || "user").toLowerCase();
-  return ["admin", "seller", "user"].includes(value) ? value : "user";
+const ROLE_TONES = {
+  admin: "violet",
+  collaborator: "success",
+  seller: "info",
+  user: "neutral",
 };
-
-const ROLE_TONES = { admin: "violet", seller: "info", user: "neutral" };
 
 const CONTRACT_TONES = {
   approved: "success",
@@ -112,7 +118,7 @@ function RightSidebar({
   useEffect(() => {
     if (!user) return;
     const userId = user?.id;
-    if (!userId || user?.role === "admin" || user?.role === "seller") return;
+    if (!userId || user?.role !== "user") return;
 
     const fetchSummary = async () => {
       try {
@@ -190,6 +196,10 @@ function RightSidebar({
     user.credit_score !== null &&
     user.credit_score !== undefined;
   const hasPhoto = Boolean(user.profile_picture || user.profile_picture_thumb);
+  const canManageTarget = canEditTarget(loggedUser, user);
+  const isSelf = String(loggedUser?.id) === String(user.id);
+  const canToggleStatus =
+    canManageTarget && !(isCollaborator(loggedUser?.role) && isSelf);
   // Only sellers own a portfolio, so the "Ver sus clientes" link appears when a
   // seller registered this client.
   const creatorIsSeller =
@@ -491,7 +501,7 @@ function RightSidebar({
         )}
       </div>
 
-      {showActions && (
+      {showActions && canManageTarget && (
         <div className="mt-auto space-y-2 border-t border-line p-4">
           <Link
             to={`/users/${user.id}/edit`}
@@ -499,12 +509,14 @@ function RightSidebar({
           >
             {t(role === "user" ? "users.editClient" : "users.editUser")}
           </Link>
-          <Link
-            to={`/settings/user/${user.id}/security`}
-            className="flex h-10 w-full items-center justify-center rounded-control border border-line-strong bg-surface text-label font-semibold text-ink-2 transition-colors hover:bg-surface-2"
-          >
-            {t("users.resetPassword")}
-          </Link>
+          {isAdmin(loggedUser?.role) && (
+            <Link
+              to={`/settings/user/${user.id}/security`}
+              className="flex h-10 w-full items-center justify-center rounded-control border border-line-strong bg-surface text-label font-semibold text-ink-2 transition-colors hover:bg-surface-2"
+            >
+              {t("users.resetPassword")}
+            </Link>
+          )}
           {onImpersonate && (
             <button
               type="button"
@@ -515,16 +527,28 @@ function RightSidebar({
             </button>
           )}
           <div className="flex items-center justify-center gap-3 pt-1">
-            <button
-              type="button"
-              onClick={() => onToggleStatus?.(user)}
-              className="text-label font-semibold text-ink-2 hover:underline"
-            >
-              {active
-                ? t(role === "user" ? "users.deactivateClient" : "users.deactivate")
-                : t(role === "user" ? "users.activateClient" : "users.activate")}
-            </button>
-            <span aria-hidden="true" className="text-ink-3">·</span>
+            {canToggleStatus && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => onToggleStatus?.(user)}
+                  className="text-label font-semibold text-ink-2 hover:underline"
+                >
+                  {active
+                    ? t(
+                        role === "user"
+                          ? "users.deactivateClient"
+                          : "users.deactivate"
+                      )
+                    : t(
+                        role === "user"
+                          ? "users.activateClient"
+                          : "users.activate"
+                      )}
+                </button>
+                <span aria-hidden="true" className="text-ink-3">·</span>
+              </>
+            )}
             <button
               type="button"
               onClick={() => onResend?.(user)}

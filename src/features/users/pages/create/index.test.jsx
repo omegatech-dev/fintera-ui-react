@@ -26,28 +26,33 @@ vi.mock("@/features/seller/api", () => ({
 // The form itself is covered by its own component; here we only need to submit
 // the payload the page composes.
 vi.mock("../../components/UserForm", () => ({
-  default: ({ onSubmit, error }) => (
-    <div>
-      <button
-        type="button"
-        onClick={() =>
-          onSubmit({
-            full_name: "Ana",
-            email: "ana@example.com",
-            phone: "",
-            identity: "",
-            rtn: "",
-            address: "",
-            role: "user",
-            password: "",
-          })
-        }
-      >
-        fake-submit
-      </button>
-      {error && <p role="alert">{error}</p>}
-    </div>
-  ),
+  default: ({ onSubmit, error }) => {
+    const submit = (role) => () =>
+      onSubmit({
+        full_name: "Ana",
+        email: "ana@example.com",
+        phone: "",
+        identity: "",
+        rtn: "",
+        address: "",
+        role,
+        password: "",
+      });
+    return (
+      <div>
+        <button type="button" onClick={submit("user")}>
+          fake-submit
+        </button>
+        <button type="button" onClick={submit("collaborator")}>
+          submit-collaborator
+        </button>
+        <button type="button" onClick={submit("admin")}>
+          submit-admin
+        </button>
+        {error && <p role="alert">{error}</p>}
+      </div>
+    );
+  },
 }));
 
 vi.mock("@/contexts/LocaleContext", () => {
@@ -55,9 +60,9 @@ vi.mock("@/contexts/LocaleContext", () => {
   return { useLocale: () => ({ t, locale: "es" }) };
 });
 
-const renderWithState = (state) =>
+const renderWithState = (state, role = "admin") =>
   render(
-    <AuthContext.Provider value={{ user: { id: 99, role: "admin" } }}>
+    <AuthContext.Provider value={{ user: { id: 99, role } }}>
       <MemoryRouter initialEntries={[{ pathname: "/users/create", state }]}>
         <CreateUser />
       </MemoryRouter>
@@ -113,6 +118,43 @@ describe("Create user seller ownership", () => {
     await waitFor(() =>
       expect(usersApi.create).toHaveBeenCalledWith(
         expect.objectContaining({ seller_id: 3 })
+      )
+    );
+  });
+
+  it("lets a collaborator pick the owning seller when creating a client", async () => {
+    renderWithState({ from: "clients" }, "collaborator");
+
+    const select = await screen.findByRole("combobox", {
+      name: /users\.clients\.newSeller/,
+    });
+    fireEvent.change(select, { target: { value: "7" } });
+
+    fireEvent.click(screen.getByText("fake-submit"));
+
+    await waitFor(() =>
+      expect(usersApi.create).toHaveBeenCalledWith(
+        expect.objectContaining({ seller_id: 7, Role: "user" })
+      )
+    );
+  });
+
+  it("lets a collaborator create another collaborator but never an admin", async () => {
+    renderWithState(undefined, "collaborator");
+    await screen.findByText("submit-collaborator");
+
+    fireEvent.click(screen.getByText("submit-collaborator"));
+    await waitFor(() =>
+      expect(usersApi.create).toHaveBeenCalledWith(
+        expect.objectContaining({ Role: "collaborator" })
+      )
+    );
+
+    usersApi.create.mockClear();
+    fireEvent.click(screen.getByText("submit-admin"));
+    await waitFor(() =>
+      expect(usersApi.create).toHaveBeenCalledWith(
+        expect.objectContaining({ Role: "user" })
       )
     );
   });

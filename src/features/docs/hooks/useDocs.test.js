@@ -109,9 +109,50 @@ describe("useDocs", () => {
 
   it("normalizes unknown roles to user", () => {
     expect(normalizeRole("admin")).toBe("admin");
+    expect(normalizeRole("collaborator")).toBe("collaborator");
     expect(normalizeRole("seller")).toBe("seller");
     expect(normalizeRole("user")).toBe("user");
     expect(normalizeRole(undefined)).toBe("user");
+  });
+
+  it("shows the operational articles and hides the excluded modules from collaborators", async () => {
+    const { result } = await renderDocs("en", "collaborator");
+    const slugs = result.current.articles.map((article) => article.slug);
+
+    expect(slugs).toEqual(
+      expect.arrayContaining([
+        "overview-and-roles",
+        "keyboard-shortcuts",
+        "managing-projects",
+        "approving-contracts",
+        "approving-payments",
+        "users-management",
+        "settings-and-branding",
+        "profile-and-security",
+        "terms-and-conditions",
+      ])
+    );
+    expect(slugs).not.toContain("audits");
+    expect(slugs).not.toContain("reports-and-analytics");
+    expect(slugs).not.toContain("commissions-and-payouts");
+    expect(slugs).not.toContain("seller-my-day");
+  });
+
+  it("serves the collaborator overview with its exclusions", async () => {
+    const en = await renderDocs("en", "collaborator");
+    const es = await renderDocs("es", "collaborator");
+    const enOverview = en.result.current.articles.find(
+      (article) => article.slug === "overview-and-roles"
+    );
+    const esOverview = es.result.current.articles.find(
+      (article) => article.slug === "overview-and-roles"
+    );
+
+    expect(enOverview.body).toContain("## Collaborator menu");
+    expect(enOverview.body).toContain("Auditoría");
+    expect(enOverview.body).not.toContain("## Admin menu");
+    expect(esOverview.body).toContain("## Menú del colaborador");
+    expect(esOverview.body).toContain("Comisiones");
   });
 
   it("checks article audience", () => {

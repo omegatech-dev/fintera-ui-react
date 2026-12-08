@@ -40,6 +40,7 @@ function LocationProbe() {
 }
 
 const adminUser = { id: 1, role: "admin", full_name: "Admin" };
+const collaboratorUser = { id: 3, role: "collaborator", full_name: "Collab" };
 const sellerUser = { id: 2, role: "seller", full_name: "Seller" };
 
 const renderLayout = (user = adminUser) =>
@@ -71,6 +72,15 @@ describe("Layout keyboard shortcuts", () => {
     fireEvent.keyDown(document, { key: "p" });
 
     expect(screen.getByTestId("pathname")).toHaveTextContent("/payments");
+  });
+
+  it("navigates from the shell with a collaborator action chord", () => {
+    renderLayout(collaboratorUser);
+
+    fireEvent.keyDown(document, { key: "n" });
+    fireEvent.keyDown(document, { key: "u" });
+
+    expect(screen.getByTestId("pathname")).toHaveTextContent("/users/create");
   });
 
   it("navigates from the shell with a seller action chord", () => {

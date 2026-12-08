@@ -18,6 +18,7 @@ import {
   SaveBar,
   Skeleton,
 } from "@/shared/ui";
+import { isAdminLike } from "@/shared/auth/roles";
 
 const STATUS_TONES = {
   available: "success",
@@ -538,7 +539,7 @@ function EditLot() {
           <LotPhotosPanel
             projectId={project_id}
             lotId={lot_id}
-            canManage={user?.role === "admin"}
+            canManage={isAdminLike(user?.role)}
           />
         )}
 
@@ -552,7 +553,7 @@ function EditLot() {
           discardLabel={t("common.cancel")}
           saveType="submit"
           saveForm="lot-edit-form"
-          saveDisabled={saving || user?.role !== "admin"}
+          saveDisabled={saving || !isAdminLike(user?.role)}
         />
       </div>
     </main>

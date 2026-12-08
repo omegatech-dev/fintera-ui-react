@@ -14,9 +14,9 @@ vi.mock("../../contexts/OnboardingContext", () => ({
   }),
 }));
 
-function renderTour(pathname) {
+function renderTour(pathname, role = "admin") {
   return render(
-    <AuthContext.Provider value={{ user: { id: 1, role: "admin" }, token: "token" }}>
+    <AuthContext.Provider value={{ user: { id: 1, role }, token: "token" }}>
       <MemoryRouter initialEntries={[pathname]}>
         <OnboardingTour />
       </MemoryRouter>
@@ -53,6 +53,25 @@ describe("OnboardingTour", () => {
     });
 
     expect(startTour).toHaveBeenCalledWith("projects");
+  });
+
+  it("maps the operational tours for collaborators", () => {
+    const cases = [
+      ["/", "home"],
+      ["/users", "users"],
+      ["/projects", "projects"],
+      ["/financing/user/7", "financing"],
+    ];
+
+    cases.forEach(([path, tour]) => {
+      const { unmount } = renderTour(path, "collaborator");
+      act(() => {
+        vi.advanceTimersByTime(1500);
+      });
+      expect(startTour).toHaveBeenCalledWith(tour);
+      unmount();
+      startTour.mockClear();
+    });
   });
 
   it("ignores the restart event on a page without a tour", () => {

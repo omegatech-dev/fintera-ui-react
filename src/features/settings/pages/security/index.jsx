@@ -5,12 +5,16 @@ import SecurityPasswordForm from "../../components/SecurityPasswordForm";
 import AuthContext from "../../../../contexts/AuthContext";
 import { Toggle } from "../../../../shared/ui";
 import { useLocale } from "../../../../contexts/LocaleContext";
+import { isCollaborator } from "@/shared/auth/roles";
 
 function Security() {
   const { token, user } = useContext(AuthContext);
   const { t } = useLocale();
   const { userId } = useParams();
   const mustChangePassword = user?.must_change_password && String(user?.id || user?.ID) === String(userId);
+  const collaboratorEditingOther =
+    isCollaborator(user?.role) &&
+    String(user?.id || user?.ID) !== String(userId);
 
   const recommendations = [
     t("settings.securityPage.recommendationUnique"),
@@ -51,7 +55,16 @@ function Security() {
             </p>
           </header>
 
-          {token ? (
+          {collaboratorEditingOther ? (
+            <div className="rounded-control border border-line bg-surface-2 p-4">
+              <p className="text-body font-semibold text-ink">
+                {t("errors.forbiddenTitle")}
+              </p>
+              <p className="mt-1 text-label text-ink-3">
+                {t("settings.securityPage.collaboratorRestricted")}
+              </p>
+            </div>
+          ) : token ? (
             <SecurityPasswordForm userId={userId} />
           ) : (
             <div className="space-y-3" aria-live="polite" aria-busy="true">

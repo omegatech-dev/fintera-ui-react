@@ -5,6 +5,7 @@ import {
   getFullImageUrl,
 } from "@/shared/utils/avatarUtils";
 import { useLocale } from "@/contexts/LocaleContext";
+import { normalizeRole } from "@/shared/auth/roles";
 
 function UserDetailsHeader({
   user,
@@ -24,12 +25,15 @@ function UserDetailsHeader({
     profile_picture,
   } = user || {};
 
+  const normalizedRole = normalizeRole(role);
   const roleTone =
-    role === "admin"
+    normalizedRole === "admin"
       ? "bg-violet-soft text-violet"
-      : role === "seller"
-        ? "bg-info-soft text-info"
-        : "bg-surface-2 text-ink-2";
+      : normalizedRole === "collaborator"
+        ? "bg-success-soft text-success"
+        : normalizedRole === "seller"
+          ? "bg-info-soft text-info"
+          : "bg-surface-2 text-ink-2";
 
   return (
     <motion.div
@@ -75,7 +79,7 @@ function UserDetailsHeader({
               <span
                 className={`rounded-chip px-2 py-1 text-micro font-bold uppercase tracking-wide ${roleTone}`}
               >
-                {role ? t(`users.${role}`) : t("users.user")}
+                {role ? t(`users.${normalizedRole}`) : t("users.user")}
               </span>
             </div>
             <p className="mb-2 text-body text-ink-3">{email || "—"}</p>

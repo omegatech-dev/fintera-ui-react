@@ -29,6 +29,7 @@ import {
   Tabs,
 } from "@/shared/ui";
 import { formatCurrency, formatDate } from "@/shared/utils/formatters";
+import { isAdminLike } from "@/shared/auth/roles";
 import { readPagination } from "@/shared/utils/pagination";
 import {
   contractDetailPath,
@@ -435,7 +436,7 @@ function Payments() {
           const meta = getPaymentMeta(payment, t);
           return (
             <div className="flex flex-wrap items-center justify-end gap-2">
-              {meta.statusLower === "submitted" && userRole === "admin" && (
+              {meta.statusLower === "submitted" && isAdminLike(userRole) && (
                 <>
                   <Button
                     size="sm"

@@ -14,6 +14,7 @@ import { useToast } from "../../../contexts/ToastContext";
 import useDebounce from "@/hooks/useDebounce";
 import { confirmDialog } from "@/shared/ui/ConfirmProvider";
 import { contractsApi } from "../api";
+import { isAdminLike } from "@/shared/auth/roles";
 import { fetchQuery } from "@/shared/api/queryCache";
 import { sellerApi } from "@/features/seller/api";
 import {
@@ -531,7 +532,7 @@ function Contract() {
             onSelect: () => setScheduleContract(contract),
           });
         }
-        if (userRole === "admin" && ["pending", "submitted"].includes(contractStatus)) {
+        if (isAdminLike(userRole) && ["pending", "submitted"].includes(contractStatus)) {
           items.push({ separator: true });
           items.push({
             label: t("contracts.reject"),
@@ -548,7 +549,7 @@ function Contract() {
         }
 
         const canApprove =
-          userRole === "admin" &&
+          isAdminLike(userRole) &&
           ["pending", "submitted", "rejected"].includes(contractStatus);
 
         return (

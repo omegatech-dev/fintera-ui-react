@@ -12,6 +12,7 @@ import { formatCurrency, formatDate } from "../../../shared/utils/formatters";
 import { approvalDefaults, reservationApprovalBlocked } from "../utils/approval";
 import { contractSchedulePath, paymentContractGuid } from "../utils/contractLinks";
 import { Banner, Button, Chip, Dialog } from "@/shared/ui";
+import { isAdminLike } from "@/shared/auth/roles";
 
 // Pure helpers shared by the card view and the desktop table on the payments page
 export function getPaymentMeta(paymentInfo, t) {
@@ -399,7 +400,7 @@ function PaymentItem({
           </div>
 
           <div className="flex flex-wrap justify-end gap-2">
-            {meta.statusLower === "submitted" && userRole === "admin" && (
+            {meta.statusLower === "submitted" && isAdminLike(userRole) && (
               <>
                 <Button
                   size="sm"
@@ -459,7 +460,7 @@ function PaymentItem({
         </div>
 
         {meta.statusLower === "submitted" &&
-          userRole === "admin" &&
+          isAdminLike(userRole) &&
           meta.approvalBlocked && (
             <p className="text-micro font-semibold text-warning">
               {t("payments.reservationRequiresContract")}
@@ -932,7 +933,7 @@ export function PaymentDetailModal({
   const contractGuid = paymentContractGuid(payment);
   const reference = contractGuid || payment.guid;
   const canApplyDirectly =
-    userRole === "admin" &&
+    isAdminLike(userRole) &&
     ["pending", "overdue"].includes(meta.statusLower);
 
   const handleDownload = async () => {
@@ -970,7 +971,7 @@ export function PaymentDetailModal({
       }
       description={payment.description}
       footer={
-        meta.statusLower === "submitted" && userRole === "admin" ? (
+        meta.statusLower === "submitted" && isAdminLike(userRole) ? (
           <>
             <Button variant="danger" onClick={onReject}>
               {t("payments.reject")}

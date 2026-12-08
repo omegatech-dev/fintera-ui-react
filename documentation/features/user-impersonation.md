@@ -29,7 +29,9 @@ The option appears **only** when:
 | Target is another admin, a client (`user`), inactive, or a historical placeholder | hidden |
 | Target is the viewer themselves | hidden |
 
-Sellers and clients never see the action. Impersonation is **single-level**: a
+Sellers, collaborators and clients never see the action. Collaborators also
+cannot reset another user's password (`canImpersonate` and `canChangeRoles` are
+admin-only in `src/shared/auth/roles.js`). Impersonation is **single-level**: a
 seller session cannot re-impersonate, and the action is hidden while
 impersonating (defense in depth for a future admin-target extension).
 

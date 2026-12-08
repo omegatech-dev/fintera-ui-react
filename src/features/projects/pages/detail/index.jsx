@@ -14,6 +14,7 @@ import { useGeneralSettings } from "../../../../contexts/generalSettings";
 import { getDefaultCurrency } from "../../../../shared/utils/formatSettings";
 import { formatDate } from "../../../../shared/utils/formatters";
 import { formatBytes } from "../../components/media/mediaFiles";
+import { isAdminLike } from "@/shared/auth/roles";
 import {
   Button,
   Card,
@@ -61,7 +62,7 @@ function ProjectDetail() {
   const [activity, setActivity] = useState([]);
   const [activityLoading, setActivityLoading] = useState(false);
 
-  const isAdmin = user?.role === "admin";
+  const isAdmin = isAdminLike(user?.role);
   const projectTypeLabel = project?.project_type
     ? (() => {
         const key = `projects.${project.project_type}`;

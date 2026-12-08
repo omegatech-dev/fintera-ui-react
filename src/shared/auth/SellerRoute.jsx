@@ -3,6 +3,7 @@ import { useContext } from "react";
 import AuthContext from "@/contexts/AuthContext";
 import { useLocale } from "@/contexts/LocaleContext";
 import ForbiddenPage from "@/features/common/ForbiddenPage";
+import { ROLES, isAdmin } from "./roles";
 
 // Back-office routes for the sales team: admins and sellers only.
 const SellerRoute = ({ children }) => {
@@ -30,7 +31,8 @@ const SellerRoute = ({ children }) => {
     return <Navigate to={securityPath} replace />;
   }
 
-  if (!user || (user.role !== "admin" && user.role !== "seller")) {
+  const role = String(user?.role || "").toLowerCase();
+  if (!user || (!isAdmin(role) && role !== ROLES.SELLER)) {
     return <ForbiddenPage />;
   }
 

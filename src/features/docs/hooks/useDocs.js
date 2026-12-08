@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { ARTICLES, SECTIONS } from "../data/manifest";
 import { loadDocsLocale, pickMarkdown } from "../content";
+import { normalizeRole } from "@/shared/auth/roles";
 
-export const normalizeRole = (role) => (role === "admin" || role === "seller" ? role : "user");
+export { normalizeRole };
 
 export const canReadArticle = (article, role) =>
   article.audience.includes(normalizeRole(role));

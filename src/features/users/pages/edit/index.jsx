@@ -8,6 +8,11 @@ import UserForm, { formatCedula, formatRTN } from "../../components/UserForm";
 import RightSidebar from "../../components/RightSidebar";
 import { Button, ErrorState, Skeleton } from "@/shared/ui";
 import { formatDate } from "../../../../shared/utils/formatters";
+import {
+  canEditTarget,
+  isAdmin,
+  isCollaborator,
+} from "@/shared/auth/roles";
 
 const toInitialValues = (user) => ({
   full_name: user.full_name || "",
@@ -80,9 +85,9 @@ function EditUser() {
         identity: formData.identity.replace(/\D/g, ""),
         rtn: formData.rtn.replace(/\D/g, ""),
         address: formData.address,
-        role: currentUser?.role === "admin" ? formData.role : user?.role,
+        role: isAdmin(currentUser?.role) ? formData.role : user?.role,
       };
-      if (formData.password !== "") {
+      if (canSetPassword && formData.password !== "") {
         payload.password = formData.password;
         payload.password_confirmation = formData.password_confirmation;
       }
@@ -112,6 +117,10 @@ function EditUser() {
 
   const role = String(user?.role || "user").toLowerCase();
   const roleLabel = t(`userFilter.${role === "user" ? "client" : role}`);
+  const accessDenied = Boolean(user) && !canEditTarget(currentUser, user);
+  const canSetPassword =
+    !isCollaborator(currentUser?.role) ||
+    String(currentUser?.id) === String(user?.id);
   const lastAccess = getLastAccess(user);
   const meta = user
     ? lastAccess
@@ -163,6 +172,21 @@ function EditUser() {
             description={error}
             onRetry={fetchUser}
           />
+        ) : accessDenied ? (
+          <div className="rounded-card border border-line bg-surface p-6 text-center">
+            <h2 className="text-title font-bold text-ink">
+              {t("errors.forbiddenTitle")}
+            </h2>
+            <p className="mt-2 text-body text-ink-3">
+              {t("users.adminReadOnly")}
+            </p>
+            <Link
+              to="/users"
+              className="mt-4 inline-flex h-10 items-center justify-center rounded-control bg-brand px-4 text-label font-bold text-white transition-colors hover:bg-brand-strong"
+            >
+              {t("users.backToUsers")}
+            </Link>
+          </div>
         ) : (
           <UserForm
             mode="edit"
@@ -173,6 +197,7 @@ function EditUser() {
             submitting={submitting}
             creatorRole={currentUser?.role}
             creatorName={user?.creator?.full_name || user?.created_by || ""}
+            canSetPassword={canSetPassword}
           />
         )}
       </div>

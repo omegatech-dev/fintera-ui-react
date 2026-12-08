@@ -19,6 +19,28 @@ describe("resolvePostLoginDestination", () => {
     });
   });
 
+  it("sends collaborators to the dashboard", () => {
+    expect(
+      resolvePostLoginDestination({ id: 6, role: "collaborator" })
+    ).toEqual({
+      type: "internal",
+      path: "/",
+    });
+  });
+
+  it("keeps the forced password change for collaborators", () => {
+    expect(
+      resolvePostLoginDestination({
+        id: 6,
+        role: "collaborator",
+        must_change_password: true,
+      })
+    ).toEqual({
+      type: "internal",
+      path: "/settings/user/6/security",
+    });
+  });
+
   it("keeps the forced password change for back-office roles", () => {
     expect(
       resolvePostLoginDestination({

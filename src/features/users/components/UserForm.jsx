@@ -22,6 +22,12 @@ import {
   getInitials,
 } from "../../../shared/utils/avatarUtils";
 import SellerScorePanel from "./SellerScorePanel";
+import {
+  canChangeRoles,
+  isAdmin,
+  isCollaborator,
+  normalizeRole,
+} from "@/shared/auth/roles";
 
 // Kept for the edit page, which formats the loaded user with these helpers.
 export { formatIdentity as formatCedula, formatRTN };
@@ -39,17 +45,39 @@ const EMPTY_FORM = {
 };
 
 const ROLE_PERMISSIONS = {
-  admin: [
-    "permissionsAdminManage",
-    "permissionsAdminApprove",
-    "permissionsAdminProjects",
-  ],
-  seller: [
-    "permissionsSellerClients",
-    "permissionsSellerCollect",
-    "permissionsSellerProjects",
-  ],
-  user: ["permissionsClientContracts", "permissionsClientReceipts"],
+  admin: {
+    allowed: [
+      "permissionsAdminManage",
+      "permissionsAdminApprove",
+      "permissionsAdminProjects",
+    ],
+    denied: [],
+  },
+  collaborator: {
+    allowed: [
+      "permissionsCollaboratorUsers",
+      "permissionsCollaboratorApprove",
+      "permissionsCollaboratorProjects",
+      "permissionsCollaboratorSettings",
+    ],
+    denied: [
+      "permissionsCollaboratorNoModules",
+      "permissionsCollaboratorNoRoles",
+      "permissionsCollaboratorNoPasswords",
+    ],
+  },
+  seller: {
+    allowed: [
+      "permissionsSellerClients",
+      "permissionsSellerCollect",
+      "permissionsSellerProjects",
+    ],
+    denied: ["permissionsNoApprove"],
+  },
+  user: {
+    allowed: ["permissionsClientContracts", "permissionsClientReceipts"],
+    denied: ["permissionsNoApprove"],
+  },
 };
 
 function PermissionRow({ label, allowed }) {
@@ -107,6 +135,7 @@ function UserForm({
   initialValues,
   mode = "create",
   user,
+  canSetPassword = true,
 }) {
   const { t } = useLocale();
   const navigate = useNavigate();
@@ -233,22 +262,30 @@ function UserForm({
   };
 
   const shownError = validationError || error;
-  const isAdmin = creatorRole === "admin";
-  const role = ["admin", "seller", "user"].includes(formData.role)
-    ? formData.role
-    : "user";
+  const viewerIsAdmin = isAdmin(creatorRole);
+  const viewerIsCollaborator = isCollaborator(creatorRole);
+  const role = normalizeRole(formData.role);
   const roleLabel = t(
     `userFilter.${role === "user" ? "client" : role}`
   );
-  const permissionRows = (ROLE_PERMISSIONS[role] || ROLE_PERMISSIONS.user).map(
-    (key) => ({ label: t(`users.${key}`), allowed: true })
-  );
-  if (role !== "admin") {
-    permissionRows.push({
-      label: t("users.permissionsNoApprove"),
+  const permissionMatrix =
+    ROLE_PERMISSIONS[role] || ROLE_PERMISSIONS.user;
+  const permissionRows = [
+    ...permissionMatrix.allowed.map((key) => ({
+      label: t(`users.${key}`),
+      allowed: true,
+    })),
+    ...permissionMatrix.denied.map((key) => ({
+      label: t(`users.${key}`),
       allowed: false,
-    });
-  }
+    })),
+  ];
+  const roleOptions = viewerIsAdmin
+    ? ["user", "admin", "seller", "collaborator"]
+    : viewerIsCollaborator
+      ? ["user", "seller", "collaborator"]
+      : ["user"];
+  const roleLocked = isEdit ? !canChangeRoles(creatorRole) : false;
 
   const currentPhoto =
     imagePreview ||
@@ -411,17 +448,31 @@ function UserForm({
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Field
           label={t("users.roleLabel")}
-          hint={!isAdmin ? t("users.adminOnlyRoleNote") : undefined}
+          hint={
+            viewerIsCollaborator
+              ? t(
+                  isEdit
+                    ? "users.collaboratorRoleLocked"
+                    : "users.collaboratorRoleNote"
+                )
+              : !viewerIsAdmin
+                ? t("users.adminOnlyRoleNote")
+                : undefined
+          }
         >
           <Select
             name="role"
             value={formData.role}
             onChange={handleChange}
-            disabled={!isAdmin}
+            disabled={
+              roleLocked || (!viewerIsAdmin && !viewerIsCollaborator)
+            }
           >
-            <option value="user">{t("users.userRole")}</option>
-            {isAdmin && <option value="admin">{t("users.adminRole")}</option>}
-            {isAdmin && <option value="seller">{t("users.sellerRole")}</option>}
+            {roleOptions.map((option) => (
+              <option key={option} value={option}>
+                {t(`users.${option}Role`)}
+              </option>
+            ))}
           </Select>
         </Field>
 
@@ -555,7 +606,7 @@ function UserForm({
         <Card bodyClassName="space-y-5 p-5">
           {personalSection}
           {accessSection}
-          {securitySection}
+          {canSetPassword && securitySection}
         </Card>
 
         {isEdit && (
@@ -565,7 +616,7 @@ function UserForm({
             </Card>
 
             {role === "seller" && (
-              <SellerScorePanel user={user} canEdit={isAdmin} />
+              <SellerScorePanel user={user} canEdit={viewerIsAdmin} />
             )}
 
             <Card title={t("users.permissionsTitle")} bodyClassName="p-4">
@@ -654,6 +705,7 @@ UserForm.propTypes = {
   }),
   mode: PropTypes.oneOf(["create", "edit"]),
   user: PropTypes.object,
+  canSetPassword: PropTypes.bool,
 };
 
 export default UserForm;

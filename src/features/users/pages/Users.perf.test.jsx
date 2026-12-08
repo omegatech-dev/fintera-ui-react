@@ -65,6 +65,13 @@ const USERS = [
     status: "active",
     client_count: 0,
   },
+  {
+    id: 4,
+    full_name: "Cora Colaboradora",
+    email: "cora@example.com",
+    role: "collaborator",
+    status: "active",
+  },
 ];
 
 const renderUsers = () =>
@@ -84,9 +91,9 @@ describe("Users page", () => {
     vi.clearAllMocks();
     usersApi.list.mockImplementation((params = {}) => {
       if (params.per_page === 1) {
-        const totals = { admin: 1, seller: 1, user: 1 };
+        const totals = { admin: 1, collaborator: 1, seller: 1, user: 1 };
         return Promise.resolve({
-          pagination: { total: params.role ? totals[params.role] : 3 },
+          pagination: { total: params.role ? totals[params.role] : 4 },
         });
       }
       return Promise.resolve({
@@ -145,6 +152,24 @@ describe("Users page", () => {
     await waitFor(() =>
       expect(usersApi.list).toHaveBeenCalledWith(
         expect.objectContaining({ role: "seller", page: 1 })
+      )
+    );
+  });
+
+  it("renders the collaborator chip and filters by role=collaborator", async () => {
+    renderUsers();
+    await screen.findAllByText("Cora Colaboradora");
+
+    const chip = screen.getByRole("button", {
+      name: /users\.filterCollaborators/,
+    });
+    expect(within(chip).getByText("1")).toBeInTheDocument();
+
+    fireEvent.click(chip);
+
+    await waitFor(() =>
+      expect(usersApi.list).toHaveBeenCalledWith(
+        expect.objectContaining({ role: "collaborator", page: 1 })
       )
     );
   });

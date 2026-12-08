@@ -326,6 +326,19 @@ describe("ReserveWizard seller question", () => {
     expect(within(rail).getByText("Automatic assignment")).toBeInTheDocument();
   });
 
+  it("treats collaborators as back-office staff and asks for the seller", async () => {
+    const collaborator = {
+      id: 5,
+      role: "collaborator",
+      full_name: "Cora Colaboradora",
+      email: "cora@example.com",
+    };
+    renderWizard({}, { sellerUser: collaborator });
+
+    expect(screen.getByText("Did a seller assist you?")).toBeInTheDocument();
+    expect(sellerApi.listSellers).toHaveBeenCalled();
+  });
+
   it("assigns the reservation to the seller without asking for one", async () => {
     const sellerUser = {
       id: 7,

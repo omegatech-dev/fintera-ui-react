@@ -19,6 +19,7 @@ import {
   faGlobe,
 } from "@fortawesome/free-solid-svg-icons";
 import { Chip } from "@/shared/ui";
+import { isAdminLike } from "@/shared/auth/roles";
 
 const formatNumber = (value, locale) => {
   if (value === null || value === undefined || value === "") return "—";
@@ -226,7 +227,7 @@ const Project = memo(function Project({ project, user, onDeleted, onVisibilityCh
 
         <div className="mt-auto flex items-center justify-between gap-2 pt-1">
           <div className="flex items-center gap-1">
-            {user?.role === "admin" && (
+            {isAdminLike(user?.role) && (
               <>
                 <button
                   type="button"

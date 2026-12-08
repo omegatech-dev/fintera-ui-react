@@ -10,6 +10,7 @@ import { useLocale } from "../../../contexts/LocaleContext";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus, faSearch } from "@fortawesome/free-solid-svg-icons";
 import { readPagination } from "@/shared/utils/pagination";
+import { isAdminLike } from "@/shared/auth/roles";
 import { fetchQuery } from "@/shared/api/queryCache";
 import {
   Button,
@@ -41,7 +42,7 @@ function Projects() {
   const debouncedSearch = useDebounce(searchInput, 400);
 
   const navigate = useNavigate();
-  const isAdmin = user?.role === "admin";
+  const isAdmin = isAdminLike(user?.role);
 
   useEffect(() => {
     const next = debouncedSearch.trim();

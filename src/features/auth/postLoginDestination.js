@@ -1,9 +1,11 @@
 // Resolves where a user should land after a successful sign-in.
 //
-// Back-office roles (admin/seller) stay in the admin panel; customers (role
-// `user`) belong in the customer portal. When no portal is configured we fall
-// back to the local 403 screen instead of redirecting to an invalid URL.
+// Back-office roles (admin/collaborator/seller) stay in the admin panel;
+// customers (role `user`) belong in the customer portal. When no portal is
+// configured we fall back to the local 403 screen instead of redirecting to an
+// invalid URL.
 import { CUSTOMER_PORTAL_URL } from "@config";
+import { isStaff } from "@/shared/auth/roles";
 export const CUSTOMER_PORTAL_FALLBACK = "/forbidden";
 
 export function resolvePostLoginDestination(
@@ -14,7 +16,7 @@ export function resolvePostLoginDestination(
     return { type: "internal", path: "/" };
   }
 
-  if (user.role === "admin" || user.role === "seller") {
+  if (isStaff(user.role)) {
     if (user.must_change_password) {
       return {
         type: "internal",

@@ -6,6 +6,7 @@ import SellerQuestion from "./SellerQuestion";
 import ReserveSellerCard from "./ReserveSellerCard";
 import ReserveStepFooter from "./ReserveStepFooter";
 import { Card, Chip, Field, Input, SegmentedControl } from "@/shared/ui";
+import { isStaff } from "@/shared/auth/roles";
 import { CheckIcon } from "./ReserveIcons";
 import { formatCurrency } from "./reserveMath";
 
@@ -81,8 +82,7 @@ function ReserveStepClient({
   onNoteChange,
 }) {
   const { t } = useLocale();
-  const canSeeCredit =
-    currentUser?.role === "admin" || currentUser?.role === "seller";
+  const canSeeCredit = isStaff(currentUser?.role);
   const clientName = selectedUser?.full_name || fullName || "";
   const clientInitials = initialsOf(clientName);
   const lotTitle = lot?.name || t("reservations.lot");

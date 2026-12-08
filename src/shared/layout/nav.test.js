@@ -40,6 +40,24 @@ describe("navigation shortcut metadata", () => {
     expect(shortcuts.every((entry) => entry.keys[0] === "g")).toBe(true);
   });
 
+  it("maps collaborator chords without the excluded modules", () => {
+    const shortcuts = getNavShortcuts({ role: "collaborator" });
+
+    expect(toMap(shortcuts)).toEqual({
+      d: "/",
+      p: "/payments",
+      c: "/contracts",
+      r: "/projects",
+      u: "/users",
+      g: "/docs",
+      s: "/settings",
+    });
+    const items = getNavItems({ role: "collaborator" }).map((item) => item.to);
+    expect(items).not.toContain("/commissions");
+    expect(items).not.toContain("/analytics");
+    expect(items).not.toContain("/audits");
+  });
+
   it("maps the seller workspace chords", () => {
     const shortcuts = getNavShortcuts({ role: "seller" });
 
@@ -85,6 +103,15 @@ describe("navigation shortcut metadata", () => {
 describe("action shortcut metadata", () => {
   it("exposes create project and add user to admins", () => {
     const shortcuts = getActionShortcuts({ role: "admin" });
+
+    expect(shortcuts).toEqual([
+      expect.objectContaining({ keys: ["n", "p"], to: "/projects/create" }),
+      expect.objectContaining({ keys: ["n", "u"], to: "/users/create" }),
+    ]);
+  });
+
+  it("exposes the admin create actions to collaborators", () => {
+    const shortcuts = getActionShortcuts({ role: "collaborator" });
 
     expect(shortcuts).toEqual([
       expect.objectContaining({ keys: ["n", "p"], to: "/projects/create" }),

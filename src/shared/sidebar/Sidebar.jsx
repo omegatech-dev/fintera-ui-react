@@ -14,6 +14,7 @@ import { getFullImageUrl, getInitials } from "../utils/avatarUtils";
 
 const ROLE_KEYS = {
   admin: "header.administrator",
+  collaborator: "header.collaborator",
   seller: "users.sellerRole",
   user: "header.user",
 };

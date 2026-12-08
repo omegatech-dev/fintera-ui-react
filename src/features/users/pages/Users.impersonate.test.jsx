@@ -5,6 +5,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import * as matchers from "@testing-library/jest-dom/matchers";
 import { MemoryRouter, useLocation } from "react-router-dom";
@@ -81,17 +82,24 @@ const LocationDisplay = () => {
   return <div data-testid="location">{location.pathname}</div>;
 };
 
-const renderUsers = () =>
+const renderUsers = (viewer = ADMIN) =>
   render(
     <MemoryRouter initialEntries={["/users"]}>
       <AuthContext.Provider
-        value={{ user: ADMIN, impersonating: false, impersonate: impersonateMock }}
+        value={{ user: viewer, impersonating: false, impersonate: impersonateMock }}
       >
         <Users />
         <LocationDisplay />
       </AuthContext.Provider>
     </MemoryRouter>
   );
+
+const openRowMenu = async (fullName) => {
+  const name = (await screen.findAllByText(fullName))[0];
+  const row = name.closest("tr");
+  fireEvent.click(within(row).getByRole("button", { name: "common.actions" }));
+  await screen.findByRole("menu", { name: "common.actions" });
+};
 
 const openMenuFor = async (fullName) => {
   await screen.findAllByText(fullName);
@@ -165,6 +173,75 @@ describe("Users impersonation action", () => {
 
     await waitFor(() => expect(confirmDialog).toHaveBeenCalled());
     expect(impersonateMock).not.toHaveBeenCalled();
+  });
+
+  it("keeps administrator rows read-only for collaborators", async () => {
+    renderUsers({ id: 5, role: "collaborator", full_name: "Cora" });
+    await openRowMenu("Eve Admin");
+
+    expect(
+      screen.getByRole("menuitem", { name: "users.userDetail" })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("menuitem", { name: "users.editUser" })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("menuitem", { name: "users.deactivate" })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("menuitem", { name: "users.loginAs" })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("menuitem", { name: "common.delete" })
+    ).not.toBeInTheDocument();
+  });
+
+  it("lets collaborators action non-administrator rows but not impersonate", async () => {
+    renderUsers({ id: 5, role: "collaborator", full_name: "Cora" });
+    await openRowMenu("Ana Seller");
+
+    expect(
+      screen.getByRole("menuitem", { name: "users.editUser" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("menuitem", { name: "users.deactivate" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("menuitem", { name: "users.invite" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("menuitem", { name: "common.delete" })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("menuitem", { name: "users.loginAs" })
+    ).not.toBeInTheDocument();
+  });
+
+  it("hides deactivate and delete on a collaborator's own row", async () => {
+    const self = {
+      id: 5,
+      full_name: "Cora Collaborator",
+      email: "cora@example.com",
+      role: "collaborator",
+      status: "active",
+    };
+    usersApi.list.mockResolvedValue({
+      users: [self],
+      pagination: { total: 1, pages: 1 },
+    });
+
+    renderUsers(self);
+    await openRowMenu("Cora Collaborator");
+
+    expect(
+      screen.getByRole("menuitem", { name: "users.editUser" })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("menuitem", { name: "users.deactivate" })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("menuitem", { name: "common.delete" })
+    ).not.toBeInTheDocument();
   });
 
   it("keeps the session and toasts when the server rejects", async () => {

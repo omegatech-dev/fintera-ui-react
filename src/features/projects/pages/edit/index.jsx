@@ -14,6 +14,7 @@ import ProjectDrawingsPanel from "../../components/media/ProjectDrawingsPanel";
 import ProjectPhotosPanel from "../../components/media/ProjectPhotosPanel";
 import { getFullImageUrl } from "@/shared/utils/avatarUtils";
 import { Banner, Button, Card, Chip, SaveBar, Toggle } from "@/shared/ui";
+import { isAdminLike } from "@/shared/auth/roles";
 
 const INITIAL_VALUES = {
   name: "",
@@ -44,7 +45,7 @@ function EditProject() {
   const { settings } = useGeneralSettings();
   const { id } = useParams();
   const navigate = useNavigate();
-  const canManageMedia = user?.role === "admin";
+  const canManageMedia = isAdminLike(user?.role);
   const currency = settings.default_currency || getDefaultCurrency();
 
   const [values, setValues] = useState(INITIAL_VALUES);

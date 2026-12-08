@@ -81,6 +81,17 @@ describe("admin Settings navigation", () => {
     expect(screen.getByText("settings.admin.nav")).toBeInTheDocument();
   });
 
+  it("shows the Settings entry and role label to collaborators", () => {
+    renderSidebar(Sidebar, "collaborator");
+    expect(screen.getByText("settings.admin.nav")).toBeInTheDocument();
+    expect(
+      screen.getByText("Fintera · header.collaborator")
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("dashboard.audits")
+    ).not.toBeInTheDocument();
+  });
+
   it("hides the Settings entry from sellers and regular users", () => {
     const { unmount } = renderSidebar(Sidebar, "seller");
     expect(screen.queryByText("settings.admin.nav")).not.toBeInTheDocument();

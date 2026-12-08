@@ -9,7 +9,10 @@ import {
   sellerName,
 } from "@/features/seller/utils/assignment";
 import { Field, Select } from "@/shared/ui";
+import { isAdminLike, isCollaborator } from "@/shared/auth/roles";
 import UserForm from "../../components/UserForm";
+
+const COLLABORATOR_ROLES = ["user", "seller", "collaborator"];
 
 function CreateUser() {
   const navigate = useNavigate();
@@ -30,7 +33,7 @@ function CreateUser() {
   // Only sellers own a client book, so an admin creating a client from the
   // unfiltered client list must say which seller will own it.
   const needsSeller =
-    fromClients && !contextSellerId && creator?.role === "admin";
+    fromClients && !contextSellerId && isAdminLike(creator?.role);
 
   useEffect(() => {
     if (!needsSeller) return undefined;
@@ -52,7 +55,12 @@ function CreateUser() {
 
   const handleSubmit = async (formData, imageFile) => {
     setError(null);
-    const safeRole = creator?.role === "admin" ? formData.role : "user";
+    const safeRole = isAdminLike(creator?.role)
+      ? isCollaborator(creator?.role) &&
+        !COLLABORATOR_ROLES.includes(formData.role)
+        ? "user"
+        : formData.role
+      : "user";
     if (needsSeller && safeRole === "user" && !sellerChoice) {
       setError(t("users.clients.sellerRequired"));
       return;

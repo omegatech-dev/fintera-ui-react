@@ -3,6 +3,7 @@ import { useContext } from "react";
 import AuthContext from "@/contexts/AuthContext";
 import { useLocale } from "@/contexts/LocaleContext";
 import ForbiddenPage from "@/features/common/ForbiddenPage";
+import { isAdmin } from "./roles";
 
 const AdminRoute = ({ children }) => {
   const { token, user, loading } = useContext(AuthContext);
@@ -29,7 +30,7 @@ const AdminRoute = ({ children }) => {
     return <Navigate to={securityPath} replace />;
   }
 
-  if (!user || user.role !== "admin") {
+  if (!user || !isAdmin(user.role)) {
     return <ForbiddenPage />;
   }
 

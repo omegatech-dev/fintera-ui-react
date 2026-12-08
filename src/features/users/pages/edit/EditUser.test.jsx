@@ -23,10 +23,10 @@ vi.mock("../../../../contexts/LocaleContext", () => {
   return { useLocale: () => ({ t, locale: "es" }) };
 });
 
-const renderEdit = () =>
+const renderEdit = (role = "admin") =>
   render(
     <AuthContext.Provider
-      value={{ user: { id: 99, role: "admin", full_name: "Owner" } }}
+      value={{ user: { id: 99, role, full_name: "Owner" } }}
     >
       <MemoryRouter initialEntries={["/users/7/edit"]}>
         <Routes>
@@ -81,5 +81,42 @@ describe("EditUser", () => {
     expect(usersApi.update.mock.calls[0][1]).not.toHaveProperty("password");
 
     expect(await screen.findByText("users list")).toBeInTheDocument();
+  });
+
+  it("keeps the stored role and hides the password section for collaborators", async () => {
+    const { container } = renderEdit("collaborator");
+
+    expect(await screen.findByDisplayValue("Ana Admin")).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: /users\.roleLabel/ })).toBeDisabled();
+    expect(container.querySelector('input[name="password"]')).toBeNull();
+
+    fireEvent.submit(container.querySelector("form"));
+
+    await waitFor(() => expect(usersApi.update).toHaveBeenCalled());
+    expect(usersApi.update.mock.calls[0][1]).toEqual(
+      expect.objectContaining({ role: "seller" })
+    );
+    expect(usersApi.update.mock.calls[0][1]).not.toHaveProperty("password");
+  });
+
+  it("denies a collaborator editing an administrator", async () => {
+    usersApi.get.mockResolvedValueOnce({
+      user: {
+        id: 7,
+        full_name: "Ana Admin",
+        email: "ana@example.com",
+        role: "admin",
+      },
+    });
+
+    renderEdit("collaborator");
+
+    expect(await screen.findByText("errors.forbiddenTitle")).toBeInTheDocument();
+    expect(screen.getByText("users.adminReadOnly")).toBeInTheDocument();
+    expect(screen.getByText("users.backToUsers").closest("a")).toHaveAttribute(
+      "href",
+      "/users"
+    );
+    expect(screen.queryByDisplayValue("Ana Admin")).not.toBeInTheDocument();
   });
 });

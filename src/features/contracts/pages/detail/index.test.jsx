@@ -298,6 +298,44 @@ describe("ContractDetail actions", () => {
     expect(contractsApi.getByGuid).toHaveBeenCalledTimes(2);
   });
 
+  it("lets collaborators approve and reject a pending contract", async () => {
+    const pendingContract = {
+      ...contract,
+      status: "pending",
+      payment_schedule: [],
+    };
+    renderDetail({ role: "collaborator", value: pendingContract });
+    await screen.findByText("contracts.contractNumber");
+
+    fireEvent.click(screen.getByRole("button", { name: "contracts.approve" }));
+    await waitFor(() => {
+      expect(contractsApi.approve).toHaveBeenCalledWith(1, 2, 16);
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "common.actions" }));
+    expect(
+      screen.getByRole("menuitem", { name: "contracts.reject" })
+    ).toBeInTheDocument();
+  });
+
+  it("keeps lifecycle actions read-only for sellers", async () => {
+    const pendingContract = {
+      ...contract,
+      status: "pending",
+      payment_schedule: [],
+    };
+    renderDetail({ role: "seller", value: pendingContract });
+    await screen.findByText("contracts.contractNumber");
+
+    expect(
+      screen.queryByRole("button", { name: "contracts.approve" })
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "common.actions" }));
+    expect(
+      screen.queryByRole("menuitem", { name: "contracts.reject" })
+    ).not.toBeInTheDocument();
+  });
+
   it("opens the rejection dialog for a pending contract", async () => {
     const pendingContract = { ...contract, status: "pending" };
     renderDetail({ value: pendingContract });

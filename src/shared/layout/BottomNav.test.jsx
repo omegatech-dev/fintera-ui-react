@@ -86,6 +86,20 @@ describe("BottomNav other roles", () => {
     expect(screen.queryByText("seller.myDay")).not.toBeInTheDocument();
   });
 
+  it("shows the back-office quick destinations to collaborators", () => {
+    renderNav("collaborator");
+
+    expect(navLinks().map((link) => link.textContent.trim())).toEqual([
+      "dashboard.dashboard",
+      "dashboard.contracts",
+      "dashboard.payments",
+      "dashboard.projects",
+    ]);
+    expect(
+      screen.getByRole("button", { name: "common.more" })
+    ).toBeInTheDocument();
+  });
+
   it("keeps the regular-user fallback to the More action", () => {
     renderNav("user");
 

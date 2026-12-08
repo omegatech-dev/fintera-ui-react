@@ -49,9 +49,9 @@ const mockAuthContext = {
   loading: false
 };
 
-const renderProjects = () => {
+const renderProjects = (user = mockAuthContext.user) => {
   return render(
-    <AuthContext.Provider value={mockAuthContext}>
+    <AuthContext.Provider value={{ ...mockAuthContext, user }}>
       <BrowserRouter>
         <Projects />
       </BrowserRouter>
@@ -91,6 +91,23 @@ describe('Projects Component Performance', () => {
       const params = projectsApi.list.mock.calls.at(-1)[0];
       expect(params.get('is_published')).toBe('1');
     });
+  });
+
+  it('shows project management actions to collaborators', async () => {
+    projectsApi.list.mockResolvedValue({
+      projects: [],
+      pagination: { pages: 1 },
+    });
+
+    renderProjects({ role: 'collaborator' });
+
+    await waitFor(() => expect(projectsApi.list).toHaveBeenCalled());
+    expect(
+      screen.getByRole('button', { name: 'projectsPage.addProject' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'projectsPage.importCSV' })
+    ).toBeInTheDocument();
   });
 
   it('shows pagination when the API only returns the total', async () => {

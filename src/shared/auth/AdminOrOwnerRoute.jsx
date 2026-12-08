@@ -3,6 +3,7 @@ import { useContext } from "react";
 import AuthContext from "@/contexts/AuthContext";
 import { useLocale } from "@/contexts/LocaleContext";
 import ForbiddenPage from "@/features/common/ForbiddenPage";
+import { isStaff } from "./roles";
 
 const AdminOrOwnerRoute = ({ children }) => {
   const { token, user: currentUser, loading } = useContext(AuthContext);
@@ -30,8 +31,8 @@ const AdminOrOwnerRoute = ({ children }) => {
     return <Navigate to={securityPath} replace />;
   }
 
-  // Admin and seller are the back-office roles.
-  if (currentUser?.role === "admin" || currentUser?.role === "seller") {
+  // Admin, collaborator and seller are the back-office roles.
+  if (isStaff(currentUser?.role)) {
     return children;
   }
 

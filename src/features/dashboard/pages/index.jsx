@@ -14,6 +14,7 @@ import {
   toDateParam,
 } from "./weekRange";
 import { Button, Card, Chip, ErrorState, Skeleton } from "@/shared/ui";
+import { isAdminLike, isCollaborator } from "@/shared/auth/roles";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -191,6 +192,8 @@ const AdminDashboard = () => {
   const [occupancy, setOccupancy] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const showAnalytics =
+    isAdminLike(user?.role) && !isCollaborator(user?.role);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -200,12 +203,7 @@ const AdminDashboard = () => {
     const now = new Date();
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
     const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-    const [
-      paymentsResult,
-      contractsResult,
-      recentPaymentsResult,
-      analyticsResult,
-    ] = await Promise.allSettled([
+    const requests = [
       paymentsApi.getStats(),
       contractsApi.getStats(),
       paymentsApi.list({
@@ -215,13 +213,24 @@ const AdminDashboard = () => {
         start_date: toDateParam(week.start),
         end_date: toDateParam(week.end),
       }),
+    ];
+    if (showAnalytics) {
       // Same filters as the Analytics page so occupancy_rate has the exact
       // same definition in both screens.
-      analyticsApi.getOverview({
-        start_date: toDateParam(monthStart),
-        end_date: toDateParam(monthEnd),
-      }),
-    ]);
+      requests.push(
+        analyticsApi.getOverview({
+          start_date: toDateParam(monthStart),
+          end_date: toDateParam(monthEnd),
+        })
+      );
+    }
+
+    const [
+      paymentsResult,
+      contractsResult,
+      recentPaymentsResult,
+      analyticsResult,
+    ] = await Promise.allSettled(requests);
 
     if (paymentsResult.status === "fulfilled") {
       setPaymentsStats(paymentsResult.value);
@@ -237,7 +246,7 @@ const AdminDashboard = () => {
       setRecentPayments(rows.slice(0, 4));
       setWeekTotal(rows.length);
     }
-    if (analyticsResult.status === "fulfilled") {
+    if (analyticsResult?.status === "fulfilled") {
       const rate = Number(analyticsResult.value?.occupancy_rate);
       setOccupancy(
         Number.isFinite(rate) ? Math.round(rate * 10) / 10 : null
@@ -252,7 +261,7 @@ const AdminDashboard = () => {
     }
 
     setLoading(false);
-  }, []);
+  }, [showAnalytics]);
 
   useEffect(() => {
     load();
@@ -635,23 +644,27 @@ const AdminDashboard = () => {
                     {formatMoney(overdue)}
                   </dd>
                 </div>
-                <div className="flex items-center justify-between gap-3 pt-1">
-                  <dt className="text-body text-ink-2">
-                    {t("dashboard.occupancy")}
-                  </dt>
-                  <dd className="text-body font-bold tabular-nums text-ink">
-                    {occupancy == null ? "—" : `${occupancy}%`}
-                  </dd>
-                </div>
-                <div className="h-2 overflow-hidden rounded-full bg-line">
-                  <div
-                    className="h-full rounded-full bg-brand"
-                    style={{ width: `${Math.min(occupancy || 0, 100)}%` }}
-                  />
-                </div>
+                {showAnalytics && (
+                  <>
+                    <div className="flex items-center justify-between gap-3 pt-1">
+                      <dt className="text-body text-ink-2">
+                        {t("dashboard.occupancy")}
+                      </dt>
+                      <dd className="text-body font-bold tabular-nums text-ink">
+                        {occupancy == null ? "—" : `${occupancy}%`}
+                      </dd>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-line">
+                      <div
+                        className="h-full rounded-full bg-brand"
+                        style={{ width: `${Math.min(occupancy || 0, 100)}%` }}
+                      />
+                    </div>
+                  </>
+                )}
               </dl>
             </Card>
-            <RecentActivity />
+            {showAnalytics && <RecentActivity />}
           </div>
         </div>
       </div>

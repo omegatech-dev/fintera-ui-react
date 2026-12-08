@@ -58,23 +58,32 @@ The context value is memoized to avoid unnecessary re-renders.
 
 ### Roles
 
-`user.role` is used by the route guards:
+`user.role` is used by the route guards and the shared helpers in
+`src/shared/auth/roles.js` (`isAdmin`, `isCollaborator`, `isAdminLike`,
+`isStaff`, `canManageUsers`, `canEditTarget`, `canChangeRoles`,
+`canImpersonate`):
 
 | Role | Access |
 | --- | --- |
-| `admin` | Full access, including admin-only routes |
-| `seller` | Authenticated routes; owner-scoped pages |
+| `admin` | Full access, including admin-only routes, role changes and impersonation |
+| `collaborator` | Back office except Auditoría, Analytics, Comisiones and the seller workspace. Can manage users, approve payments/contracts, manage projects/lots, financing, settings/branding. Cannot change roles, impersonate, reset another user's password, or modify administrator/own account status. |
+| `seller` | Seller workspace and authenticated owner-scoped pages |
 | `user` | Authenticated routes; own profile and financing |
+
+Unknown or missing roles normalize to `user` and never grant back-office access.
 
 ### Route guards
 
 | Guard | Behavior |
 | --- | --- |
-| `ProtectedRoute` | Redirects unauthenticated users to `/signin`. If `user.must_change_password` is set, redirects to `/settings/user/:id/security` until the password is changed. |
-| `AdminRoute` | Requires `token` and `user.role === "admin"`; otherwise redirects to `/projects`. |
-| `AdminOrOwnerRoute` | Allows admins, or the user whose `id` matches the `:userId` route param; otherwise redirects to `/projects`. |
+| `AdminRoute` | Requires `token` and `user.role === "admin"`; otherwise renders the forbidden page. Used by `/audits`, `/analytics*`, `/commissions` and `/signup`. |
+| `AdminOrCollaboratorRoute` | Requires `token` and `admin` or `collaborator`; otherwise renders the forbidden page. Used by `/users*`, project create/edit/payment instructions/lot create, `/financing/user/:userId` and the `/settings` organisation group. |
+| `AdminOrOwnerRoute` | Allows admins, collaborators, sellers, or the user whose `id` matches the `:userId` route param; otherwise renders the forbidden page. Used by `/`, contracts, payments, projects, the guide and `/settings/user/:userId`. |
+| `SellerRoute` | Allows admins and sellers only; collaborators and customers get the forbidden page. Used by `/vendedor/*`. |
 
-Guards render a loading state while `AuthContext.loading` is true.
+Every guard redirects unauthenticated users to `/signin` and keeps the
+`must_change_password` redirect to the security page. Guards render a loading
+state while `AuthContext.loading` is true.
 
 ## Environment
 

@@ -6,6 +6,12 @@ import { useToast } from "../../../../contexts/ToastContext";
 import AuthContext from "../../../../contexts/AuthContext";
 import { usersApi } from "../../../users/api";
 import { Button, ErrorState } from "@/shared/ui";
+import {
+  canEditTarget,
+  canManageUsers,
+  isAdmin,
+  isCollaborator,
+} from "@/shared/auth/roles";
 
 import UserDetailsHeader from "../../../users/components/UserDetailsHeader";
 import PersonalInfoCard from "../../../users/components/PersonalInfoCard";
@@ -29,8 +35,15 @@ function PersonalInfo() {
     user?.role === "user" &&
     currentUser?.id !== user?.id;
 
-  // Sellers cannot edit other users' information (only their own profile)
-  const canEditUser = currentUser?.role !== "seller" || Number(userId) === currentUser?.id;
+  // Administrators are read-only for collaborators; everyone else can edit the
+  // profiles their role owns.
+  const canEditUser = canEditTarget(currentUser, user || { id: userId });
+  const isOwnProfile = String(currentUser?.id) === String(userId);
+  const canToggleStatus =
+    isAdmin(currentUser?.role) ||
+    (canManageUsers(currentUser?.role) &&
+      canEditUser &&
+      !(isCollaborator(currentUser?.role) && isOwnProfile));
 
   // Fetch User Data
   const fetchUser = useCallback(async () => {
@@ -144,7 +157,7 @@ function PersonalInfo() {
               toggleStatus={toggleUserStatus}
               onEdit={() => setIsEditing(true)}
               showActions={canEditUser}
-              showToggleStatus={currentUser?.role === "admin"}
+              showToggleStatus={canToggleStatus}
             />
 
             <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">

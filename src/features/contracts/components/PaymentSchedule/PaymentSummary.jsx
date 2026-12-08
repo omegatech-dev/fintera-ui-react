@@ -11,6 +11,7 @@ import {
 import { Card, Chip } from "@/shared/ui";
 import CreditScoreCard from "../CreditScoreCard";
 import { areaUnitLabel } from "../../../../shared/utils/units";
+import { isStaff } from "@/shared/auth/roles";
 
 const PaymentSummary = ({
   summary,
@@ -23,7 +24,7 @@ const PaymentSummary = ({
   t,
   fmt,
 }) => {
-  const canSeeCredit = activeUser?.role === "admin" || activeUser?.role === "seller";
+  const canSeeCredit = isStaff(activeUser?.role);
 
   return (
     <div className="space-y-4 py-4">

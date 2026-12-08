@@ -149,6 +149,18 @@ describe("Payments page declared collection approval", () => {
     cleanup();
   });
 
+  it("shows approve and reject actions to collaborators", async () => {
+    renderPage({ role: "collaborator" });
+
+    await waitFor(() => expect(screen.getAllByText("#11").length).toBeGreaterThan(0));
+    expect(
+      screen.getAllByRole("button", { name: "payments.approve" }).length
+    ).toBeGreaterThan(0);
+    expect(
+      screen.getAllByRole("button", { name: "payments.reject" }).length
+    ).toBeGreaterThan(0);
+  });
+
   it("preloads and approves the amount declared by the seller", async () => {
     renderPage();
 

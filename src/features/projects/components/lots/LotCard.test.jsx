@@ -50,4 +50,25 @@ describe("LotCard", () => {
 
     expect(screen.getByText(/300 varas²/)).toBeInTheDocument();
   });
+
+  it("renders the lot address when present", () => {
+    render(
+      <LotCard
+        lot={{ ...baseLot, address: "Calle Principal #12" }}
+        onReserve={() => {}}
+        onView={() => {}}
+        onEdit={() => {}}
+      />
+    );
+
+    expect(screen.getByText("Calle Principal #12")).toBeInTheDocument();
+  });
+
+  it("hides the address line when the lot has no address", () => {
+    const { container } = render(
+      <LotCard lot={baseLot} onReserve={() => {}} onView={() => {}} onEdit={() => {}} />
+    );
+
+    expect(container.querySelectorAll("p")).toHaveLength(3);
+  });
 });

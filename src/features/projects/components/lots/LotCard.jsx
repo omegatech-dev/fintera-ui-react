@@ -51,6 +51,7 @@ function LotCard({
 
   const owner = lot.reserved_by?.trim();
   const ownerLabel = owner || t("lots.noOwner");
+  const address = lot.address?.trim();
 
   const action =
     statusKey === "available" && !isAdmin
@@ -93,6 +94,10 @@ function LotCard({
         </Chip>
       </div>
 
+      {address && (
+        <p className="truncate text-micro font-medium text-ink-3">{address}</p>
+      )}
+
       <p className="truncate text-label font-medium text-ink-3">{meta}</p>
       <p className="text-[19px] font-bold leading-6 tracking-tight text-ink">
         {priceText}
@@ -133,6 +138,7 @@ LotCard.propTypes = {
     id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
     name: PropTypes.string.isRequired,
     status: PropTypes.string,
+    address: PropTypes.string,
     length: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     width: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     dimensions: PropTypes.string,

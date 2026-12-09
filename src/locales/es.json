@@ -2390,6 +2390,7 @@
       "toggle_status": "Cambiar estado",
       "assign": "Asignar",
       "expire": "Expirar",
+      "deactivate": "Desactivar",
       "assign_none": "Asignar ninguno"
     },
     "models": {
@@ -2404,6 +2405,7 @@
       "PaymentInstruction": "Instrucción de pago",
       "GeneralSettings": "Configuración general",
       "Branding": "Identidad de marca",
+      "Bank": "Banco",
       "Notification": "Notificación",
       "ProjectPaymentInstruction": "Instrucción de pago"
     },
@@ -2436,6 +2438,7 @@
       "toggle_status": "cambió el estado",
       "assign": "asignó",
       "expire": "expiró",
+      "deactivate": "desactivó",
       "assign_none": "asignó ninguno"
     },
     "entityPhrases": {
@@ -2450,6 +2453,7 @@
       "PaymentInstruction": "la instrucción de pago",
       "GeneralSettings": "la configuración general",
       "Branding": "la identidad de marca",
+      "Bank": "el banco",
       "Notification": "la notificación"
     }
   },

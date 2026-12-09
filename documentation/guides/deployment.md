@@ -53,6 +53,42 @@ automatically. Because Vite embeds `VITE_*` values at build time, configure
 as **build arguments** on the service (or pass `--build-arg` locally) and
 redeploy after changing them.
 
+`VITE_API_URL` does double duty: the Dockerfile also exports it as a runtime
+`ENV`, and the nginx template uses it as the proxy target for social-crawler
+requests (`GET ${VITE_API_URL}/social-preview?app=ui&path=…`). It must include
+the `/api/v1` suffix.
+
+## Social link previews
+
+WhatsApp and other social networks build shared-link cards from static HTML
+and do not execute JavaScript. The nginx layer detects social-crawler user
+agents (WhatsApp, facebookexternalhit, Twitterbot, LinkedInBot, TelegramBot,
+Discordbot, Slackbot) and 302-redirects those requests to the API's
+`GET /api/v1/social-preview` endpoint, which renders the card with the
+configured branding (app name and logo); crawlers follow redirects. Regular
+browsers keep receiving the SPA. If `VITE_API_URL` is not set in the runtime
+container, the redirect degrades to the SPA's own route, which serves
+`index.html` and its static Open Graph tags.
+
+The static `index.html` fallback never hardcodes the brand name: `<title>`,
+`og:title` and `twitter:title` use the neutral string "Gestión de proyectos,
+contratos y pagos". `og:image` is rewritten at build time to
+`${VITE_API_URL}/branding-logo`; that API endpoint 302-redirects to the
+tenant's uploaded branding logo (configured in admin) or to the default logo
+when none is configured, so the card image follows the deployed branding.
+When `VITE_API_URL` is unset at build time, `og:image` falls back to the
+bundled `/logo.png`.
+
+Post-deploy checks:
+
+- `curl -A "WhatsApp/2.19.81 A" https://<domain>/<any route>` must return the
+  preview HTML with `og:title` matching the configured app name.
+- A normal user agent must still return `index.html` for the same route.
+
+WhatsApp caches link previews for up to about a week: after redeploys that
+change branding, test with a cache-busting query parameter (e.g. `?v=1`) or
+invalidate the cache with Facebook Sharing Debugger.
+
 `.dockerignore` keeps the build context small by excluding `node_modules`,
 `dist`, tests, docs, OpenSpec, and local `.env*` files.
 

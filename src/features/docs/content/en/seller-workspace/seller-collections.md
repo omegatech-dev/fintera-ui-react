@@ -24,7 +24,7 @@ Search by client, project, or lot. The header shows the number of contracts with
 
 The dialog explains that the payment goes to review and that the balance changes only after an admin approves it.
 
-After the receipt is sent, the row shows **Receipt sent** and the status chip shows **In review**. The seller does not approve the payment; an admin does that from **Payments**.
+After the receipt is sent, the queue reloads and moves to the next collectible installment. The contract keeps an **In review** chip while the uploaded receipt waits for an admin decision, and **Collect** stays available for the next installment. The chip remains across reloads and disappears when the admin approves or rejects the receipt. The seller does not approve the payment; an admin does that from **Payments**.
 
 If the contract has no pending installment to collect, the dialog shows a warning and the submit action stays disabled.
 

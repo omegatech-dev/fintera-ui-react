@@ -93,6 +93,7 @@ const contracts = [
     amount: 500000,
     balance: 450000,
     status: "approved",
+    payments_in_review: 0,
     project_name: "Altos del Valle",
     lot_name: "Lote 011",
     created_at: "2026-10-01T10:00:00Z",
@@ -277,7 +278,24 @@ describe("Seller workspace clients", () => {
 });
 
 describe("Seller workspace collections", () => {
-  it("registers a receipt and leaves the collection in review", async () => {
+  const inReviewContract = {
+    ...contracts[0],
+    payments_in_review: 1,
+    next_payment: {
+      ...contracts[0].next_payment,
+      id: 43,
+      description: "Cuota 2 de 12",
+      label: "Cuota 2",
+      due_date: "2027-01-01T00:00:00Z",
+    },
+  };
+
+  it("registers a receipt and keeps the in-review chip after the queue advances", async () => {
+    sellerApi.contracts
+      .mockResolvedValueOnce({ contracts })
+      .mockResolvedValueOnce({
+        contracts: [inReviewContract, contracts[1], contracts[2]],
+      });
     renderWorkspace("/vendedor/cobros");
 
     expect(
@@ -286,6 +304,7 @@ describe("Seller workspace collections", () => {
     expect(screen.getByText("L 46,912")).toBeInTheDocument();
     expect(screen.getByText("L 188,750")).toBeInTheDocument();
     expect(screen.getAllByText("Approved").length).toBeGreaterThan(0);
+    expect(screen.queryAllByText("In review")).toHaveLength(0);
 
     const collectButtons = await screen.findAllByRole("button", {
       name: "Collect",
@@ -329,11 +348,63 @@ describe("Seller workspace collections", () => {
       FormData
     );
     expect(showToast).toHaveBeenCalledWith(t("seller.collectionSubmitted"));
+
+    await waitFor(() => expect(sellerApi.contracts).toHaveBeenCalledTimes(2));
+
+    expect(screen.getAllByText("In review").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Approved").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Installment 2/).length).toBeGreaterThan(0);
+    expect(screen.queryAllByText("Receipt sent")).toHaveLength(0);
     expect(
-      (await screen.findAllByText("In review")).length
+      screen.getAllByRole("button", { name: "Collect" }).length
     ).toBeGreaterThan(0);
-    expect(screen.getAllByText("Receipt sent").length).toBeGreaterThan(0);
-    expect(sellerApi.contracts).toHaveBeenCalledTimes(2);
+  });
+
+  it("removes the in-review chip when a later refresh has no pending receipts", async () => {
+    sellerApi.contracts
+      .mockResolvedValueOnce({ contracts: [inReviewContract] })
+      .mockResolvedValueOnce({
+        contracts: [
+          {
+            ...contracts[0],
+            payments_in_review: 0,
+            next_payment: {
+              ...contracts[0].next_payment,
+              id: 44,
+              description: "Cuota 3 de 12",
+              label: "Cuota 3",
+              due_date: "2027-02-01T00:00:00Z",
+            },
+          },
+        ],
+      });
+    renderWorkspace("/vendedor/cobros");
+
+    expect((await screen.findAllByText("In review")).length).toBeGreaterThan(0);
+
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "Collect" })[0]
+    );
+    await screen.findByRole("dialog");
+
+    fireEvent.change(screen.getByLabelText("Receipt"), {
+      target: {
+        files: [new File(["receipt"], "comprobante.pdf")],
+      },
+    });
+    fireEvent.change(screen.getByLabelText(/Originating bank/), {
+      target: { value: "1" },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: "Register collection" })
+    );
+
+    await waitFor(() => expect(sellerApi.contracts).toHaveBeenCalledTimes(2));
+    await waitFor(() =>
+      expect(screen.queryAllByText("In review")).toHaveLength(0)
+    );
+    expect(screen.getAllByText("Approved").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Installment 3/).length).toBeGreaterThan(0);
   });
 
   it("keeps the dialog open and reports the error when the upload fails", async () => {

@@ -16,7 +16,7 @@ For a **reservation**, uploading the voucher also moves the contract from **pend
 - **Submitted** means the receipt is waiting for an admin decision.
 - **Rejected** means the receipt was not accepted; the customer can upload a new one (the rejection reason is shown).
 - **Paid** means an admin approved it and the amount was recorded in the ledger.
-- **In review** is the seller-facing label for a receipt that was just uploaded and is still waiting for approval.
+- **In review** is the seller-facing label for a receipt that was just uploaded and is still waiting for approval. The seller workspace keeps this indicator on the contract across reloads, even after the collection queue advances to the next installment, until the receipt is approved or rejected.
 
 ## Who can do what
 

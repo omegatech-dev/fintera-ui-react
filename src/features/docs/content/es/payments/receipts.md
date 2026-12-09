@@ -16,7 +16,7 @@ Para una **reserva**, subir el comprobante también mueve el contrato de **pendi
 - **Enviado** significa que el comprobante espera la decisión de un administrador.
 - **Rechazado** significa que el comprobante no se aceptó; el cliente puede subir uno nuevo (se muestra el motivo del rechazo).
 - **Pagado** significa que un administrador lo aprobó y el monto se registró en el libro mayor.
-- **En revisión** es la etiqueta que ve el vendedor cuando acaba de subir un comprobante y aún espera aprobación.
+- **En revisión** es la etiqueta que ve el vendedor cuando acaba de subir un comprobante y aún espera aprobación. El espacio del vendedor mantiene este indicador en el contrato entre recargas, incluso cuando la cola de cobros avanza a la siguiente cuota, hasta que el comprobante se aprueba o se rechaza.
 
 ## Quién puede hacer qué
 

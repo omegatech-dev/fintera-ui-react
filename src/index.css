@@ -292,6 +292,87 @@
   }
 }
 
+/* Reservation processing overlay */
+@keyframes lot-scan {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  88% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(70px);
+    opacity: 0;
+  }
+}
+
+@keyframes progress-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(320%);
+  }
+}
+
+@keyframes ring-spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes halo-ring {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.55;
+  }
+
+  70%,
+  100% {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+}
+
+@keyframes check-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-lot-scan {
+  animation: lot-scan 2.2s ease-in-out infinite;
+}
+
+.animate-progress-sweep {
+  animation: progress-sweep 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-ring-slow {
+  animation: ring-spin-slow 9s linear infinite;
+}
+
+.animate-halo-ring {
+  animation: halo-ring 2.6s ease-out infinite;
+}
+
+.animate-check-draw {
+  stroke-dasharray: 1;
+  animation: check-draw 0.55s ease-out both;
+}
+
 /* Custom animations for login page */
 @keyframes blob {
   0% {
@@ -665,6 +746,18 @@
   .motion-shimmer {
     animation: none !important;
     background-image: none;
+  }
+
+  .animate-lot-scan,
+  .animate-progress-sweep,
+  .animate-ring-slow,
+  .animate-halo-ring,
+  .animate-check-draw {
+    animation: none !important;
+  }
+
+  .animate-check-draw {
+    stroke-dashoffset: 0;
   }
 }
 

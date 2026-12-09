@@ -17,7 +17,9 @@ Sellers start a reservation from a lot or from **New reservation** on the seller
 2. **Financing plan** — choose direct, bank, or cash; enter the payment term, maximum payment date, reservation amount, down payment, and notes as required.
 3. **Confirm** — attach the identity document and, when the setting requires it, the RTN document (proof of income is no longer requested). The reservation receipt stays optional, and the project's payment accounts are listed below with a **Copy details** button so the seller can share the transfer information with the client.
 
-When it is submitted, the lot moves to **reserved** and the contract starts in **pending** status.
+When it is submitted, a blocking processing popup shows the validation, creation, and optional receipt-upload steps. On success it briefly shows the confirmation and opens the created contract detail. If creation fails, the popup closes and the wizard keeps the entered data so the seller can correct it.
+
+The lot moves to **reserved** and the contract starts in **pending** status.
 
 ## The reservation hold
 

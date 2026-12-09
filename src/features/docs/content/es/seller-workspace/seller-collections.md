@@ -24,7 +24,7 @@ Busca por cliente, proyecto o lote. El encabezado muestra la cantidad de contrat
 
 El diálogo explica que el pago pasa a revisión y que el saldo cambia solo cuando un administrador lo aprueba.
 
-Después de enviar el comprobante, la fila muestra **Comprobante enviado** y el chip de estado muestra **En revisión**. El vendedor no aprueba el pago; lo hace un administrador desde **Pagos**.
+Después de enviar el comprobante, la cola se recarga y avanza a la siguiente cuota cobrable. El contrato mantiene un chip **En revisión** mientras el comprobante enviado espera la decisión de un administrador, y **Cobrar** sigue disponible para la siguiente cuota. El chip permanece entre recargas y desaparece cuando el administrador aprueba o rechaza el comprobante. El vendedor no aprueba el pago; lo hace un administrador desde **Pagos**.
 
 Si el contrato no tiene una cuota pendiente por cobrar, el diálogo muestra una advertencia y la acción de envío permanece deshabilitada.
 

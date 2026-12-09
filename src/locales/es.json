@@ -1993,7 +1993,13 @@
     "filters": {
       "sellerLabel": "Vendedor",
       "allSellers": "Todos los vendedores",
-      "clearSeller": "Quitar filtro de vendedor"
+      "clearSeller": "Quitar filtro de vendedor",
+      "financingTypeLabel": "Tipo de financiamiento",
+      "allFinancingTypes": "Todos los tipos",
+      "clearFinancingType": "Quitar filtro de tipo de financiamiento",
+      "bankLabel": "Banco",
+      "bankPlaceholder": "Banco o financiera",
+      "clearBank": "Quitar filtro de banco"
     }
   },
   "contractNotes": {

@@ -1991,7 +1991,13 @@
     "filters": {
       "sellerLabel": "Seller",
       "allSellers": "All sellers",
-      "clearSeller": "Remove seller filter"
+      "clearSeller": "Remove seller filter",
+      "financingTypeLabel": "Financing type",
+      "allFinancingTypes": "All types",
+      "clearFinancingType": "Remove financing type filter",
+      "bankLabel": "Bank",
+      "bankPlaceholder": "Bank or financier",
+      "clearBank": "Remove bank filter"
     }
   },
   "contractNotes": {

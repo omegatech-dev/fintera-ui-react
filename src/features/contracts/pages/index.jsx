@@ -90,6 +90,11 @@ const STATUS_TONES = {
 
 const PER_PAGE = 12;
 
+const FINANCING_TYPES = ["direct", "bank", "cash"];
+
+const financingTypeFromUrl = (value) =>
+  FINANCING_TYPES.includes(value) ? value : "";
+
 function Contract() {
   const { user } = useContext(AuthContext);
   const { t } = useLocale();
@@ -121,6 +126,15 @@ function Contract() {
   const [sellerFilter, setSellerFilter] = useState(
     () => searchParams.get("seller_id") || ""
   );
+  // Financing filters follow the same deep-link contract. The bank only makes
+  // sense for bank financing, so it is cleared when another type is picked.
+  const [financingTypeFilter, setFinancingTypeFilter] = useState(
+    () => financingTypeFromUrl(searchParams.get("financing_type") || "")
+  );
+  const [bankName, setBankName] = useState(
+    () => searchParams.get("bank_name") || ""
+  );
+  const debouncedBankName = useDebounce(bankName, 400);
   const [sellers, setSellers] = useState([]);
 
   useEffect(() => {
@@ -143,10 +157,15 @@ function Contract() {
     (seller) => String(seller.id) === String(sellerFilter)
   );
 
-  // Keep the filter aligned when the URL changes from outside (back/forward).
+  // Keep the filters aligned when the URL changes from outside (back/forward).
   useEffect(() => {
-    const fromUrl = searchParams.get("seller_id") || "";
-    setSellerFilter((current) => (current === fromUrl ? current : fromUrl));
+    const sellerFromUrl = searchParams.get("seller_id") || "";
+    setSellerFilter((current) => (current === sellerFromUrl ? current : sellerFromUrl));
+    const typeFromUrl = financingTypeFromUrl(searchParams.get("financing_type") || "");
+    setFinancingTypeFilter((current) => (current === typeFromUrl ? current : typeFromUrl));
+    const bankFromUrl =
+      typeFromUrl === "bank" ? searchParams.get("bank_name") || "" : "";
+    setBankName((current) => (current === bankFromUrl ? current : bankFromUrl));
   }, [searchParams]);
 
   const handleSellerChange = useCallback(
@@ -158,6 +177,42 @@ function Contract() {
           const next = new URLSearchParams(previous);
           if (value) next.set("seller_id", value);
           else next.delete("seller_id");
+          return next;
+        },
+        { replace: true }
+      );
+    },
+    [setSearchParams]
+  );
+
+  const handleFinancingTypeChange = useCallback(
+    (value) => {
+      setFinancingTypeFilter(value);
+      setPage(1);
+      if (value !== "bank") setBankName("");
+      setSearchParams(
+        (previous) => {
+          const next = new URLSearchParams(previous);
+          if (value) next.set("financing_type", value);
+          else next.delete("financing_type");
+          if (value !== "bank") next.delete("bank_name");
+          return next;
+        },
+        { replace: true }
+      );
+    },
+    [setSearchParams]
+  );
+
+  const handleBankNameChange = useCallback(
+    (value) => {
+      setBankName(value);
+      setPage(1);
+      setSearchParams(
+        (previous) => {
+          const next = new URLSearchParams(previous);
+          if (value.trim()) next.set("bank_name", value);
+          else next.delete("bank_name");
           return next;
         },
         { replace: true }
@@ -200,18 +255,36 @@ function Contract() {
     if (statusFilter) obj.status = statusFilter;
     if (startDate) obj.start_date = startDate;
     if (endDate) obj.end_date = endDate;
+    if (financingTypeFilter) obj.financing_type = financingTypeFilter;
+    // The bank narrows only bank financing; the API still matches it as a
+    // partial, case-insensitive name because contracts store free text.
+    if (financingTypeFilter === "bank" && debouncedBankName.trim()) {
+      obj.bank_name = debouncedBankName.trim();
+    }
     // Admin only: the API ignores seller_id for sellers, who already see their
     // own scope, so sending it here never widens anyone's view.
     if (userRole === "admin" && sellerFilter) obj.seller_id = sellerFilter;
     return obj;
-  }, [searchTerm, statusFilter, startDate, endDate, sellerFilter, userRole]);
+  }, [
+    searchTerm,
+    statusFilter,
+    startDate,
+    endDate,
+    financingTypeFilter,
+    debouncedBankName,
+    sellerFilter,
+    userRole,
+  ]);
 
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const data = await contractsApi.getStats(
-          userRole === "admin" && sellerFilter ? { seller_id: sellerFilter } : {}
-        );
+        const statsParams = {};
+        if (userRole === "admin" && sellerFilter) statsParams.seller_id = sellerFilter;
+        // The KPI row follows the financing type; the bank name only narrows
+        // the table.
+        if (financingTypeFilter) statsParams.financing_type = financingTypeFilter;
+        const data = await contractsApi.getStats(statsParams);
         if (data) {
           setStats({
             total: data.total,
@@ -230,7 +303,7 @@ function Contract() {
       }
     };
     fetchStats();
-  }, [refreshTrigger, sellerFilter, userRole]);
+  }, [refreshTrigger, sellerFilter, userRole, financingTypeFilter]);
 
   const refreshContracts = useCallback(() => {
     setRefreshTrigger((prev) => prev + 1);
@@ -670,12 +743,49 @@ function Contract() {
                 </button>
               </span>
             )}
+            {financingTypeFilter && (
+              <span className="inline-flex h-8 max-w-full items-center gap-1 rounded-chip bg-brand-soft pl-3 text-label font-semibold text-brand-strong">
+                <span className="truncate">
+                  {t("contracts.filters.financingTypeLabel")}:{" "}
+                  {translateFinancingType(financingTypeFilter, t)}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleFinancingTypeChange("")}
+                  aria-label={t("contracts.filters.clearFinancingType")}
+                  title={t("contracts.filters.clearFinancingType")}
+                  className="mr-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-chip text-brand-strong transition-colors hover:bg-brand/15"
+                >
+                  <FontAwesomeIcon icon={faXmark} className="h-3.5 w-3.5" />
+                </button>
+              </span>
+            )}
+            {financingTypeFilter === "bank" && bankName.trim() && (
+              <span className="inline-flex h-8 max-w-full items-center gap-1 rounded-chip bg-brand-soft pl-3 text-label font-semibold text-brand-strong">
+                <span className="truncate">
+                  {t("contracts.filters.bankLabel")}: {bankName.trim()}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleBankNameChange("")}
+                  aria-label={t("contracts.filters.clearBank")}
+                  title={t("contracts.filters.clearBank")}
+                  className="mr-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-chip text-brand-strong transition-colors hover:bg-brand/15"
+                >
+                  <FontAwesomeIcon icon={faXmark} className="h-3.5 w-3.5" />
+                </button>
+              </span>
+            )}
             <button
               type="button"
               aria-expanded={showDateFilters}
               onClick={() => setShowDateFilters((value) => !value)}
               className={`h-10 rounded-control border px-3 text-label font-semibold transition-colors ${
-                showDateFilters || startDate || endDate || sellerFilter
+                showDateFilters ||
+                startDate ||
+                endDate ||
+                sellerFilter ||
+                financingTypeFilter
                   ? "border-brand/30 bg-brand-soft text-brand-strong"
                   : "border-line bg-surface text-ink-2 hover:bg-surface-2"
               }`}
@@ -684,6 +794,37 @@ function Contract() {
             </button>
             {showDateFilters && (
               <>
+            <label className="flex h-10 items-center gap-2 rounded-control border border-line bg-surface px-3 text-label text-ink-3">
+              <span className="whitespace-nowrap">
+                {t("contracts.filters.financingTypeLabel")}
+              </span>
+              <Select
+                value={financingTypeFilter}
+                onChange={(event) => handleFinancingTypeChange(event.target.value)}
+                className="h-9 border-0 bg-transparent px-0 text-label"
+                aria-label={t("contracts.filters.financingTypeLabel")}
+              >
+                <option value="">{t("contracts.filters.allFinancingTypes")}</option>
+                <option value="direct">{t("contracts.financingTypes.direct")}</option>
+                <option value="bank">{t("contracts.financingTypes.bank")}</option>
+                <option value="cash">{t("contracts.financingTypes.cash")}</option>
+              </Select>
+            </label>
+            {financingTypeFilter === "bank" && (
+              <label className="flex h-10 items-center gap-2 rounded-control border border-line bg-surface px-3 text-label text-ink-3">
+                <span className="whitespace-nowrap">
+                  {t("contracts.filters.bankLabel")}
+                </span>
+                <input
+                  type="text"
+                  value={bankName}
+                  onChange={(event) => handleBankNameChange(event.target.value)}
+                  placeholder={t("contracts.filters.bankPlaceholder")}
+                  className="w-36 bg-transparent text-label text-ink outline-none placeholder:text-ink-3"
+                  aria-label={t("contracts.filters.bankLabel")}
+                />
+              </label>
+            )}
             {userRole === "admin" && (
               <label className="flex h-10 items-center gap-2 rounded-control border border-line bg-surface px-3 text-label text-ink-3">
                 <span className="whitespace-nowrap">

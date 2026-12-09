@@ -575,6 +575,11 @@ function ProjectDetail() {
                       {t(`status.${lot.status}`)}
                     </Chip>
                   </div>
+                  {lot.address?.trim() && (
+                    <p className="mt-1 truncate text-micro text-ink-3">
+                      {lot.address.trim()}
+                    </p>
+                  )}
                   <p className="mt-1 text-micro text-ink-3">
                     {lot.width && lot.length ? `${lot.width} × ${lot.length} m · ` : ""}
                     {lot.area ? `${lot.area} ${areaUnitLabel(lot.measurement_unit)}` : "—"}

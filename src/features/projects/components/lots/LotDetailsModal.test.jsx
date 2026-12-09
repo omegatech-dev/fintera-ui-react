@@ -56,6 +56,17 @@ describe("LotDetailsModal", () => {
     expect(screen.getByText(/30,000/)).toBeInTheDocument();
   });
 
+  it("shows the lot address when present", () => {
+    render(
+      <LotDetailsModal
+        lot={{ ...baseLot, address: "Calle Principal #12" }}
+        onClose={() => {}}
+      />
+    );
+
+    expect(screen.getByText("Calle Principal #12")).toBeInTheDocument();
+  });
+
   it("loads the lot photo when the lot carries no photo data", async () => {
     projectsApi.listLotPhotos.mockResolvedValue({
       photos: [{ id: 1, position: 0, url: "/uploads/lots/239-photo.jpg" }],

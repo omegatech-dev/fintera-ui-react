@@ -65,6 +65,7 @@ function LotDetailsModal({ lot, onClose, onReserve, onEdit, isAdmin = false, pro
     override_price,
     effective_price,
     status,
+    address,
     registration_number,
     code,
     reserved_by,
@@ -184,6 +185,10 @@ function LotDetailsModal({ lot, onClose, onReserve, onEdit, isAdmin = false, pro
           </h3>
           <Chip tone={tone}>{statusLabel}</Chip>
         </div>
+
+        {address?.trim() && (
+          <p className="text-label font-medium text-ink-3">{address.trim()}</p>
+        )}
 
         <p className="text-label font-medium text-ink-3">
           {[

@@ -40,6 +40,11 @@ export const contractsApi = {
     listAssignments: (guid) => apiClient.get(`/api/v1/contracts/${guid}/assignments`),
     reassign: (guid, payload) => apiClient.post(`/api/v1/contracts/${guid}/assignments`, payload),
 
+    // Recalculates the negotiated price and prima and regenerates the unpaid
+    // schedule rows; the API keeps paid rows and writes the audit entry.
+    updateContractConditions: (guid, payload) =>
+        apiClient.patch(`/api/v1/contracts/${guid}/conditions`, payload),
+
     update: (projectId, lotId, contractId, data) =>
         apiClient.patch(`/api/v1/projects/${projectId}/lots/${lotId}/contracts/${contractId}`, data),
 
@@ -49,7 +54,7 @@ export const contractsApi = {
         }),
 
     delete: (projectId, lotId, contractId) => apiClient.delete(`/api/v1/projects/${projectId}/lots/${lotId}/contracts/${contractId}`),
-    approve: (projectId, lotId, contractId) => apiClient.post(`/api/v1/projects/${projectId}/lots/${lotId}/contracts/${contractId}/approve`),
+    approve: (projectId, lotId, contractId, payload) => apiClient.post(`/api/v1/projects/${projectId}/lots/${lotId}/contracts/${contractId}/approve`, payload || {}),
     reject: (projectId, lotId, contractId, reason) => apiClient.post(`/api/v1/projects/${projectId}/lots/${lotId}/contracts/${contractId}/reject`, { reason }),
     cancel: (projectId, lotId, contractId, note) => apiClient.post(`/api/v1/projects/${projectId}/lots/${lotId}/contracts/${contractId}/cancel`, { note }),
 

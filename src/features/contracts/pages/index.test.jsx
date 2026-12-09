@@ -16,6 +16,7 @@ vi.mock("../api", () => ({
     list: vi.fn(),
     getStats: vi.fn(),
     approve: vi.fn(),
+    getByGuid: vi.fn(),
     reject: vi.fn(),
     delete: vi.fn(),
   },
@@ -50,6 +51,10 @@ const pendingContract = {
   lot_name: "Lote 008",
   project_name: "Residencial Costamar",
   financing_type: "direct",
+  amount: 400000,
+  down_payment: 200000,
+  reserve_amount: 120000,
+  payment_term: 12,
   balance: -400000,
   created_at: "2026-11-01T10:00:00Z",
   next_payment: {
@@ -75,6 +80,8 @@ beforeEach(() => {
   contractsApi.list.mockReset();
   contractsApi.getStats.mockReset();
   contractsApi.approve.mockReset();
+  contractsApi.getByGuid.mockReset();
+  contractsApi.getByGuid.mockResolvedValue({ contract: pendingContract });
   showToast.mockReset();
 
   contractsApi.list.mockResolvedValue({
@@ -112,8 +119,21 @@ describe("Contracts list approval", () => {
 
     fireEvent.click(approveButtons[0]);
 
+    await screen.findByRole("dialog");
+    fireEvent.submit(screen.getByRole("dialog").querySelector("form"));
+
     await waitFor(() => {
-      expect(contractsApi.approve).toHaveBeenCalledWith(3, 18, 21);
+      expect(contractsApi.approve).toHaveBeenCalledWith(
+        3,
+        18,
+        21,
+        expect.objectContaining({
+          lot_price: 400000,
+          down_payment_percent: 50,
+          reserve_amount: 120000,
+          payment_term: 12,
+        })
+      );
     });
     expect(showToast).toHaveBeenCalledWith("contracts.approvedSuccess", "success");
     await waitFor(() => {
@@ -139,11 +159,13 @@ describe("Contracts list approval", () => {
     });
     fireEvent.click(approveButtons[0]);
 
+    await screen.findByRole("dialog");
+    fireEvent.submit(screen.getByRole("dialog").querySelector("form"));
+
     await waitFor(() => {
-      expect(showToast).toHaveBeenCalledWith(
-        "contracts.approveError cannot approve contract",
-        "error"
-      );
+      expect(
+        screen.getByText("cannot approve contract")
+      ).toBeInTheDocument();
     });
   });
 });

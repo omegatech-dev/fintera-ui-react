@@ -316,16 +316,40 @@ previous numbering.
   `PaymentScheduleModal`, `Pagos` replaces `LedgerEntriesTab`.
 - **Pagos (03c)** is the ledger: posted entries move the balance, scheduled
   entries show `—` and never alter it. Row `Resumen de cuenta` shows
-  total/pagado/ajustes/saldo, with notes alongside.
+  total/pagado/ajustes/saldo, with notes alongside. The ledger and the overview
+  *Próximos pagos* table are **read-only**.
 - **Documentos (03d)** is a required-document checklist (2 of 3), the missing
-  document flagged, upload and preview/replace.
-- **Actions (03e)** live behind the header overflow: solicitante, lote,
-  registrar pago, editar, descargar, recordatorio, reabrir, cancelar (danger,
-  with consequence copy).
+  document flagged, upload and preview/replace. Documents are not repeated in
+  the overview.
+- **Header actions (03e / `02g`)**: Approve stays a visible primary action while
+  the contract is pending. Download PDF, Adjust conditions, reminder, reject and
+  cancel live in the overflow menu; there is **no contract-wide Register payment
+  action**. `02g` also shows Edit and Reopen, which this app does not implement
+  yet (no edit route or reopen endpoint).
+- **Negotiable conditions (`02i`, change
+  `negotiate-contract-conditions`)**: the Conditions card shows lot price,
+  financing type, bank only when financing is not direct, term, reservation and
+  prima (amount · %), with an edit pencil. Admins adjust lot price and prima % on
+  approved or signed contracts from the pencil or the menu; the sheet previews
+  the recalculated plan (direct: prima, financed, installment without interest;
+  bank/cash: prima and balance), warns that unpaid installments are regenerated
+  and paid rows (reservation and paid installments) stay untouched, and saves
+  through `PATCH /contracts/:guid/conditions`, which also writes the audit
+  entry. Pending reservations keep using the contract edit flow.
+- **Overview composition**: the main column has the status banner, Próximos
+  pagos and the Lot + Seller/assignment cards; the rail has Client (edit pencil),
+  the FICO range card, Conditions and Recent history. The lot card carries the
+  financing chip, the location without "manzana", six facts (area, dimensions,
+  lot price, price per m², holder, contract) and Ver lote / Ver plano. The FICO
+  card uses three bands (≤579 red, 580–669 amber, 670+ green), ticks at
+  300/580/670/850, a knob at the score and the Malo/Regular/Bueno legend.
 - Money copy: `Saldo` is always positive; an overpayment renders
   "Saldo a favor" — never `-385,000.00`.
 - The status banner is derived from one status map (approved/active, closed,
   cancelled), not three literals.
+- Example figures stay consistent with the canonical rule: price L 400,000,
+  prima L 200,000 (50%), 12 installments of L 16,666.67, and no interest rate in
+  the Conditions card, KPI subtitle or adjustment sheet.
 
 ### 04 — Contracts list
 

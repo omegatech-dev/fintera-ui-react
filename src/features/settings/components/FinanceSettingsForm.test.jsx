@@ -27,6 +27,7 @@ const update = vi.fn();
 const baseSettings = {
   default_currency: "HNL",
   down_payment_min_percent: 20,
+  down_payment_default_percent: 50,
   down_payment_max_percent: 80,
   reservation_min_percent: 50,
   payment_term_min: 3,
@@ -59,6 +60,9 @@ describe("FinanceSettingsForm", () => {
 
     expect(screen.getByLabelText("branding.finance.currency")).toHaveValue("HNL");
     expect(screen.getByLabelText("branding.finance.primaMin")).toHaveValue(20);
+    expect(
+      screen.getByLabelText("branding.finance.primaDefault")
+    ).toHaveValue(50);
     expect(screen.getByLabelText("branding.finance.primaMax")).toHaveValue(80);
     expect(
       screen.getByLabelText("branding.finance.reservationMinPercent")
@@ -96,6 +100,7 @@ describe("FinanceSettingsForm", () => {
       expect(update).toHaveBeenCalledWith({
         default_currency: "USD",
         down_payment_min_percent: 25,
+        down_payment_default_percent: 50,
         down_payment_max_percent: 80,
         reservation_min_percent: 60,
         payment_term_min: 3,
@@ -197,6 +202,21 @@ describe("FinanceSettingsForm", () => {
     expect(update).not.toHaveBeenCalled();
     expect(
       screen.getByText("branding.finance.errorCashPaymentDueMonths")
+    ).toBeInTheDocument();
+  });
+
+  it("blocks a default prima outside the min/max range", () => {
+    const { container } = render(<FinanceSettingsForm />);
+
+    fireEvent.change(
+      screen.getByLabelText("branding.finance.primaDefault"),
+      { target: { value: "10" } }
+    );
+    fireEvent.submit(container.querySelector("form"));
+
+    expect(update).not.toHaveBeenCalled();
+    expect(
+      screen.getByText("branding.finance.errorDefaultRange")
     ).toBeInTheDocument();
   });
 

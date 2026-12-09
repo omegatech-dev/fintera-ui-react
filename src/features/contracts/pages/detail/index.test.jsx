@@ -22,7 +22,7 @@ const baseContract = {
   amount: 400000,
   total_paid: 15000,
   balance: -385000,
-  payment_term: 84,
+  payment_term: 12,
   interest_rate: 0,
   financing_type: "direct",
   applicant_name: "Milton Perez",
@@ -41,7 +41,7 @@ const baseContract = {
     {
       id: 1,
       status: "pending",
-      description: "Cuota 1 de 84",
+      description: "Cuota 1 de 12",
       due_date: "2026-12-10",
       amount: 3710,
       installment_number: 1,
@@ -95,6 +95,7 @@ vi.mock("../../api", () => ({
     cancel: vi.fn(),
     update: vi.fn(),
     repairSchedule: vi.fn(),
+    updateContractConditions: vi.fn(),
   },
 }));
 
@@ -117,6 +118,8 @@ function renderDetail({ role = "admin", value = contract } = {}) {
       <MemoryRouter initialEntries={["/contracts/contract-guid"]}>
         <Routes>
           <Route path="/contracts/:guid" element={<ContractDetail />} />
+          <Route path="/projects/:id" element={<div>project-media</div>} />
+          <Route path="/users/:id/edit" element={<div>user-edit</div>} />
         </Routes>
       </MemoryRouter>
     </AuthContext.Provider>
@@ -134,6 +137,7 @@ beforeEach(() => {
   contractsApi.cancel.mockResolvedValue({});
   contractsApi.update.mockResolvedValue({});
   contractsApi.repairSchedule.mockResolvedValue({});
+  contractsApi.updateContractConditions.mockResolvedValue({});
   confirmDialog.mockResolvedValue(false);
   projectsApi.getLot.mockResolvedValue({ lot: lotDetails });
   window.URL.createObjectURL = vi.fn(() => "blob:contract");
@@ -170,23 +174,16 @@ describe("ContractDetail actions", () => {
     });
   });
 
-  it("keeps a single primary CTA that opens the next pending installment", async () => {
+  it("does not offer a contract-wide register payment action", async () => {
     renderDetail();
     await screen.findByText("contracts.contractNumber");
 
-    const primaryActions = screen.getAllByRole("button", {
-      name: "contracts.registerPayment",
-    });
-    expect(primaryActions).toHaveLength(1);
-
-    fireEvent.click(primaryActions[0]);
-
     expect(
-      await screen.findByRole("heading", { name: "contracts.applyPayment" })
-    ).toBeInTheDocument();
+      screen.queryByRole("button", { name: "contracts.registerPayment" })
+    ).not.toBeInTheDocument();
   });
 
-  it("keeps the global CTA on the schedule and exposes row and panel actions", async () => {
+  it("applies payments only from the schedule rows", async () => {
     renderDetail();
     await screen.findByText("contracts.contractNumber");
 
@@ -199,8 +196,8 @@ describe("ContractDetail actions", () => {
       screen.getByRole("button", { name: "contracts.capitalPayment" })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "contracts.registerPayment" })
-    ).toBeInTheDocument();
+      screen.queryByRole("button", { name: "contracts.registerPayment" })
+    ).not.toBeInTheDocument();
   });
 
   it("shows receipt reference, origin account and the view action in the schedule tab", async () => {
@@ -280,20 +277,35 @@ describe("ContractDetail actions", () => {
     expect(screen.getByText("Calle Principal, Sector Norte")).toBeInTheDocument();
   });
 
-  it("approves a pending contract from the detail header and refreshes it", async () => {
+  it("opens the conditions sheet before approving and submits the negotiated values", async () => {
     const pendingContract = {
       ...contract,
       status: "pending",
       payment_schedule: [],
+      down_payment: 200000,
+      reserve_amount: 120000,
+      payment_term: 12,
     };
     renderDetail({ value: pendingContract });
     await screen.findByText("contracts.contractNumber");
 
-    const approve = screen.getByRole("button", { name: "contracts.approve" });
-    fireEvent.click(approve);
+    fireEvent.click(screen.getByRole("button", { name: "contracts.approve" }));
+
+    await screen.findByRole("dialog");
+    fireEvent.submit(screen.getByRole("dialog").querySelector("form"));
 
     await waitFor(() => {
-      expect(contractsApi.approve).toHaveBeenCalledWith(1, 2, 16);
+      expect(contractsApi.approve).toHaveBeenCalledWith(
+        1,
+        2,
+        16,
+        expect.objectContaining({
+          lot_price: 400000,
+          down_payment_percent: 50,
+          reserve_amount: 120000,
+          payment_term: 12,
+        })
+      );
     });
     expect(contractsApi.getByGuid).toHaveBeenCalledTimes(2);
   });
@@ -303,13 +315,28 @@ describe("ContractDetail actions", () => {
       ...contract,
       status: "pending",
       payment_schedule: [],
+      down_payment: 200000,
+      reserve_amount: 120000,
+      payment_term: 12,
     };
     renderDetail({ role: "collaborator", value: pendingContract });
     await screen.findByText("contracts.contractNumber");
 
     fireEvent.click(screen.getByRole("button", { name: "contracts.approve" }));
+    await screen.findByRole("dialog");
+    fireEvent.submit(screen.getByRole("dialog").querySelector("form"));
     await waitFor(() => {
-      expect(contractsApi.approve).toHaveBeenCalledWith(1, 2, 16);
+      expect(contractsApi.approve).toHaveBeenCalledWith(
+        1,
+        2,
+        16,
+        expect.objectContaining({
+          lot_price: 400000,
+          down_payment_percent: 50,
+          reserve_amount: 120000,
+          payment_term: 12,
+        })
+      );
     });
 
     fireEvent.click(screen.getByRole("button", { name: "common.actions" }));
@@ -347,6 +374,24 @@ describe("ContractDetail actions", () => {
     expect(
       await screen.findByRole("dialog", { name: "contracts.rejectContract" })
     ).toBeInTheDocument();
+  });
+
+  it("opens the project media tab from the lot plan action", async () => {
+    renderDetail();
+    await screen.findByText("contracts.contractNumber");
+
+    fireEvent.click(screen.getByRole("button", { name: "contracts.viewPlan" }));
+
+    expect(await screen.findByText("project-media")).toBeInTheDocument();
+  });
+
+  it("opens the client edit surface from the client card pencil", async () => {
+    renderDetail({ value: { ...contract, applicant_user_id: 7 } });
+    await screen.findByText("contracts.contractNumber");
+
+    fireEvent.click(screen.getByRole("button", { name: "contracts.editClient" }));
+
+    expect(await screen.findByText("user-edit")).toBeInTheDocument();
   });
 
   it("opens the lot detail sheet from the contract without leaving the page", async () => {
@@ -446,6 +491,152 @@ describe("ContractDetail actions", () => {
   );
 });
 
+describe("ContractDetail conditions adjustment", () => {
+  it("opens the adjustment sheet from the Conditions pencil", async () => {
+    renderDetail();
+    await screen.findByText("contracts.contractNumber");
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "contracts.conditions.edit" })
+    );
+
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toBeInTheDocument();
+    expect(
+      screen.getByLabelText("contracts.adjustConditions.priceLabel")
+    ).toHaveValue(400000);
+    expect(
+      screen.getByLabelText("contracts.adjustConditions.primaAmountLabel")
+    ).toHaveValue(200000);
+  });
+
+  it("opens the adjustment sheet from the actions menu", async () => {
+    renderDetail();
+    await screen.findByText("contracts.contractNumber");
+
+    fireEvent.click(screen.getByRole("button", { name: "common.actions" }));
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: "contracts.adjustConditions.open" })
+    );
+
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("saves the negotiated price and prima and reloads the contract", async () => {
+    renderDetail();
+    await screen.findByText("contracts.contractNumber");
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "contracts.conditions.edit" })
+    );
+    await screen.findByRole("dialog");
+
+    fireEvent.change(
+      screen.getByLabelText("contracts.adjustConditions.priceLabel"),
+      { target: { value: "420000" } }
+    );
+    fireEvent.change(
+      screen.getByLabelText("contracts.adjustConditions.primaAmountLabel"),
+      { target: { value: "168000" } }
+    );
+    fireEvent.submit(screen.getByRole("dialog").querySelector("form"));
+
+    await waitFor(() => {
+      expect(contractsApi.updateContractConditions).toHaveBeenCalledWith(
+        "contract-guid",
+        {
+          lot_price: 420000,
+          down_payment_percent: 40,
+          reserve_amount: 100000,
+          payment_term: 12,
+        }
+      );
+    });
+    expect(contractsApi.getByGuid).toHaveBeenCalledTimes(2);
+  });
+
+  it("blocks a prima below the configured minimum", async () => {
+    renderDetail();
+    await screen.findByText("contracts.contractNumber");
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "contracts.conditions.edit" })
+    );
+    await screen.findByRole("dialog");
+
+    const percentInput = screen.getByLabelText(
+      "contracts.adjustConditions.primaAmountLabel"
+    );
+    fireEvent.change(percentInput, { target: { value: "5000" } });
+    expect(percentInput).toHaveValue(5000);
+    fireEvent.submit(screen.getByRole("dialog").querySelector("form"));
+
+    expect(contractsApi.updateContractConditions).not.toHaveBeenCalled();
+    expect(
+      screen.getByText("contracts.adjustConditions.percentError")
+    ).toBeInTheDocument();
+  });
+
+  it("keeps the sheet open when the schedule has payments in review", async () => {
+    contractsApi.updateContractConditions.mockRejectedValueOnce({
+      code: "PAYMENTS_IN_REVIEW",
+      status: 409,
+    });
+    renderDetail();
+    await screen.findByText("contracts.contractNumber");
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "contracts.conditions.edit" })
+    );
+    await screen.findByRole("dialog");
+    fireEvent.click(
+      screen.getByRole("button", { name: "contracts.adjustConditions.save" })
+    );
+
+    expect(
+      await screen.findByText("contracts.adjustConditions.paymentsInReview")
+    ).toBeInTheDocument();
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("hides the adjustment entry for cancelled contracts and sellers", async () => {
+    const { unmount } = renderDetail({
+      value: { ...contract, status: "cancelled" },
+    });
+    await screen.findByText("contracts.contractNumber");
+    expect(
+      screen.queryByRole("button", { name: "contracts.conditions.edit" })
+    ).not.toBeInTheDocument();
+    unmount();
+
+    renderDetail({ role: "seller" });
+    await screen.findByText("contracts.contractNumber");
+    expect(
+      screen.queryByRole("button", { name: "contracts.conditions.edit" })
+    ).not.toBeInTheDocument();
+  });
+});
+
+describe("ContractDetail paid progress", () => {
+  it("shows the paid progress on an active contract", async () => {
+    renderDetail();
+    await screen.findByText("contracts.contractNumber");
+
+    expect(
+      screen.getByRole("img", { name: "contracts.paidProgress" })
+    ).toBeInTheDocument();
+  });
+
+  it("hides the paid progress when the contract is not active", async () => {
+    renderDetail({ value: { ...contract, status: "cancelled" } });
+    await screen.findByText("contracts.contractNumber");
+
+    expect(
+      screen.queryByRole("img", { name: "contracts.paidProgress" })
+    ).not.toBeInTheDocument();
+  });
+});
+
 describe("ContractDetail bank and cash specifics", () => {
   const bankContract = {
     ...baseContract,
@@ -455,17 +646,18 @@ describe("ContractDetail bank and cash specifics", () => {
     max_payment_date: "2027-02-01",
   };
 
-  it("treats bank as a prima-bearing modality in the terms card", async () => {
-    renderDetail({ value: bankContract });
+  it("shows the conditional bank row and the prima percentage in the conditions card", async () => {
+    renderDetail({ value: { ...bankContract, bank_name: "Banpaís" } });
     await screen.findByText("contracts.contractNumber");
 
+    expect(screen.getByText("contracts.conditions.bank")).toBeInTheDocument();
+    expect(screen.getByText("Banpaís")).toBeInTheDocument();
     expect(screen.getByText("contracts.downPayment")).toBeInTheDocument();
-    const primaBalances = screen.getAllByText("L 45,000");
-    expect(primaBalances.length).toBeGreaterThan(0);
-    expect(screen.getByText("contracts.primaBalance")).toBeInTheDocument();
-    expect(screen.getByText("L 310,000")).toBeInTheDocument();
-    expect(screen.getByText("contracts.financed")).toBeInTheDocument();
     expect(screen.getByText("L 90,000")).toBeInTheDocument();
+    expect(screen.getByText("· 23%")).toBeInTheDocument();
+    expect(screen.queryByText("contracts.rate")).not.toBeInTheDocument();
+    expect(screen.queryByText("contracts.primaBalance")).not.toBeInTheDocument();
+    expect(screen.queryByText("contracts.financed")).not.toBeInTheDocument();
   });
 
   it("keeps zero-prima legacy bank contracts without a prima row", async () => {

@@ -30,6 +30,10 @@ function Reserve() {
     generalSettings.down_payment_min_percent,
     DEFAULT_GENERAL_SETTINGS.down_payment_min_percent
   );
+  const downPaymentDefaultPercent = resolveSettingsNumber(
+    generalSettings.down_payment_default_percent,
+    DEFAULT_GENERAL_SETTINGS.down_payment_default_percent
+  );
   const downPaymentMaxPercent = resolveSettingsNumber(
     generalSettings.down_payment_max_percent,
     DEFAULT_GENERAL_SETTINGS.down_payment_max_percent
@@ -319,6 +323,7 @@ function Reserve() {
               projectName={projectName}
               minReservePercent={minReservePercent}
               downPaymentMinPercent={downPaymentMinPercent}
+              downPaymentDefaultPercent={downPaymentDefaultPercent}
               downPaymentMaxPercent={downPaymentMaxPercent}
               paymentTermMin={paymentTermMin}
               paymentTermMax={paymentTermMax}

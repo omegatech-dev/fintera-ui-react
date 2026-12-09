@@ -43,6 +43,25 @@ afterEach(() => {
 });
 
 describe("ReassignDialog", () => {
+  it("renders as a right panel with a close control", () => {
+    render(
+      <ReassignDialog
+        open
+        contract={pendingContract}
+        onClose={vi.fn()}
+        onSubmit={vi.fn()}
+      />
+    );
+
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "common.close" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "contracts.assignment.dialogTitle" })
+    ).toBeInTheDocument();
+  });
+
   it("submits a manual assignment to the selected seller", async () => {
     const onSubmit = vi.fn();
     render(

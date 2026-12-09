@@ -17,6 +17,7 @@ function Dialog({
   onClose,
   title,
   description,
+  ariaLabel,
   size = "md",
   side = "center",
   flush = false,
@@ -100,6 +101,7 @@ function Dialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
+        aria-label={!title && ariaLabel ? ariaLabel : undefined}
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
         className={
@@ -135,6 +137,7 @@ Dialog.propTypes = {
   onClose: PropTypes.func,
   title: PropTypes.node,
   description: PropTypes.node,
+  ariaLabel: PropTypes.string,
   size: PropTypes.oneOf(["sm", "md", "lg", "xl"]),
   side: PropTypes.oneOf(["center", "right"]),
   flush: PropTypes.bool,

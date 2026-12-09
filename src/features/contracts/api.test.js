@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../lib/apiClient", () => ({
-  apiClient: { get: vi.fn(), post: vi.fn() },
+  apiClient: { get: vi.fn(), post: vi.fn(), patch: vi.fn() },
 }));
 
 import { apiClient } from "../../lib/apiClient";
@@ -56,6 +56,25 @@ describe("contractsApi identity documents", () => {
     expect(apiClient.get).toHaveBeenCalledWith(
       "/api/v1/identity_documents/3/preview",
       { responseType: "blob" }
+    );
+  });
+});
+
+describe("contractsApi conditions adjustment", () => {
+  beforeEach(() => {
+    apiClient.patch.mockReset();
+    apiClient.patch.mockResolvedValue({});
+  });
+
+  it("sends the negotiated price and prima percentage by contract GUID", async () => {
+    await contractsApi.updateContractConditions("guid-9", {
+      lot_price: 400000,
+      down_payment_percent: 50,
+    });
+
+    expect(apiClient.patch).toHaveBeenCalledWith(
+      "/api/v1/contracts/guid-9/conditions",
+      { lot_price: 400000, down_payment_percent: 50 }
     );
   });
 });

@@ -226,6 +226,7 @@ describe("normalizeGeneralSettings", () => {
       reservation_min_amount: "7500",
       reservation_min_percent: "60",
       down_payment_min_percent: "25",
+      down_payment_default_percent: "50",
       down_payment_max_percent: "75",
       payment_term_min: "6",
       payment_term_max: "48",
@@ -238,6 +239,7 @@ describe("normalizeGeneralSettings", () => {
     expect(normalized.reservation_min_amount).toBe(7500);
     expect(normalized.reservation_min_percent).toBe(60);
     expect(normalized.down_payment_min_percent).toBe(25);
+    expect(normalized.down_payment_default_percent).toBe(50);
     expect(normalized.down_payment_max_percent).toBe(75);
     expect(normalized.payment_term_min).toBe(6);
     expect(normalized.payment_term_max).toBe(48);
@@ -250,12 +252,29 @@ describe("normalizeGeneralSettings", () => {
     const normalized = normalizeGeneralSettings({});
 
     expect(normalized.reservation_min_percent).toBe(50);
-    expect(normalized.down_payment_min_percent).toBe(20);
+    expect(normalized.down_payment_min_percent).toBe(10);
+    expect(normalized.down_payment_default_percent).toBe(50);
     expect(normalized.down_payment_max_percent).toBe(80);
     expect(normalized.payment_term_min).toBe(3);
     expect(normalized.payment_term_max).toBe(24);
     expect(normalized.require_identity_document).toBe(true);
     expect(normalized.require_tax_document).toBe(true);
+  });
+
+  it("clamps the default prima into the configured range", () => {
+    const above = normalizeGeneralSettings({
+      down_payment_min_percent: 20,
+      down_payment_default_percent: 90,
+      down_payment_max_percent: 75,
+    });
+    expect(above.down_payment_default_percent).toBe(75);
+
+    const below = normalizeGeneralSettings({
+      down_payment_min_percent: 30,
+      down_payment_default_percent: 10,
+      down_payment_max_percent: 75,
+    });
+    expect(below.down_payment_default_percent).toBe(30);
   });
 
   it("normalizes the document requirement booleans", () => {

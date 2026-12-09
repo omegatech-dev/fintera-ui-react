@@ -11,6 +11,11 @@ import {
 import { useLocale } from "../../../contexts/LocaleContext";
 import AuthContext from "../../../contexts/AuthContext";
 import { useToast } from "../../../contexts/ToastContext";
+import {
+  DEFAULT_GENERAL_SETTINGS,
+  resolveSettingsNumber,
+  useGeneralSettings,
+} from "../../../contexts/generalSettings";
 import useDebounce from "@/hooks/useDebounce";
 import { confirmDialog } from "@/shared/ui/ConfirmProvider";
 import { contractsApi } from "../api";
@@ -27,6 +32,7 @@ import ContractStats from "../components/ContractStats";
 import ContractMobileCard from "../components/ContractItem/ContractMobileCard";
 import PaymentScheduleModal from "../components/PaymentScheduleModal";
 import RejectionModal from "../components/RejectionModal";
+import AdjustConditionsSheet from "../components/AdjustConditionsSheet";
 import {
   Button,
   Card,
@@ -95,8 +101,34 @@ function Contract() {
   const { user } = useContext(AuthContext);
   const { t } = useLocale();
   const { showToast } = useToast();
+  const { settings: generalSettings } = useGeneralSettings();
   const navigate = useNavigate();
   const userRole = user?.role;
+
+  const downPaymentMinPercent = resolveSettingsNumber(
+    generalSettings.down_payment_min_percent,
+    DEFAULT_GENERAL_SETTINGS.down_payment_min_percent
+  );
+  const downPaymentDefaultPercent = resolveSettingsNumber(
+    generalSettings.down_payment_default_percent,
+    DEFAULT_GENERAL_SETTINGS.down_payment_default_percent
+  );
+  const downPaymentMaxPercent = resolveSettingsNumber(
+    generalSettings.down_payment_max_percent,
+    DEFAULT_GENERAL_SETTINGS.down_payment_max_percent
+  );
+  const reservationMinPercent = resolveSettingsNumber(
+    generalSettings.reservation_min_percent,
+    DEFAULT_GENERAL_SETTINGS.reservation_min_percent
+  );
+  const paymentTermMin = resolveSettingsNumber(
+    generalSettings.payment_term_min,
+    DEFAULT_GENERAL_SETTINGS.payment_term_min
+  );
+  const paymentTermMax = resolveSettingsNumber(
+    generalSettings.payment_term_max,
+    DEFAULT_GENERAL_SETTINGS.payment_term_max
+  );
 
   const [contracts, setContracts] = useState([]);
   const [page, setPage] = useState(1);
@@ -183,6 +215,8 @@ function Contract() {
   const [rejectionContract, setRejectionContract] = useState(null);
   const [actionLoading, setActionLoading] = useState(false);
   const [approvingId, setApprovingId] = useState(null);
+  const [approvalContract, setApprovalContract] = useState(null);
+  const [approvalError, setApprovalError] = useState("");
   const [deleteLoading, setDeleteLoading] = useState(false);
 
   const filters = useMemo(() => {
@@ -316,25 +350,49 @@ function Contract() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
-  const handleApprove = useCallback(
+  const openApproval = useCallback(
     async (contract) => {
-      if (!contract.id) {
+      if (!contract?.id) {
         showToast(t("contracts.approveError"), "error");
         return;
       }
-      setApprovingId(contract.id);
+      setApprovalError("");
+      if (!contract.guid) {
+        setApprovalContract(contract);
+        return;
+      }
       try {
-        await contractsApi.approve(contract.project_id, contract.lot_id, contract.id);
+        const response = await contractsApi.getByGuid(contract.guid);
+        setApprovalContract(response?.contract || response || contract);
+      } catch {
+        setApprovalContract(contract);
+      }
+    },
+    [showToast, t]
+  );
+
+  const submitApproval = useCallback(
+    async (payload) => {
+      if (!approvalContract?.id) return;
+      setApprovingId(approvalContract.id);
+      setApprovalError("");
+      try {
+        await contractsApi.approve(
+          approvalContract.project_id,
+          approvalContract.lot_id,
+          approvalContract.id,
+          payload
+        );
         showToast(t("contracts.approvedSuccess"), "success");
+        setApprovalContract(null);
         refreshContracts();
       } catch (err) {
-        const detail = err?.message && err.message !== "Something went wrong" ? ` ${err.message}` : "";
-        showToast(`${t("contracts.approveError")}${detail}`, "error");
+        setApprovalError(err?.message || t("contracts.approveError"));
       } finally {
         setApprovingId(null);
       }
     },
-    [refreshContracts, showToast, t]
+    [approvalContract, refreshContracts, showToast, t]
   );
 
   const handleReject = useCallback(
@@ -562,7 +620,7 @@ function Contract() {
                 size="sm"
                 loading={approvingId === contract.id}
                 disabled={approvingId === contract.id}
-                onClick={() => handleApprove(contract)}
+                onClick={() => openApproval(contract)}
               >
                 {t("contracts.approve")}
               </Button>
@@ -580,7 +638,7 @@ function Contract() {
     return base;
   }, [
     approvingId,
-    handleApprove,
+    openApproval,
     handleDeleteContract,
     hasNextPaymentColumn,
     navigate,
@@ -776,7 +834,7 @@ function Contract() {
                       formatDate={formatDate}
                       handleApprove={(event) => {
                         event?.stopPropagation();
-                        handleApprove(contract);
+                        openApproval(contract);
                       }}
                       handleDeleteContract={(event) => {
                         event?.stopPropagation();
@@ -820,6 +878,22 @@ function Contract() {
             onPaymentSuccess={refreshContracts}
           />
         )}
+
+        <AdjustConditionsSheet
+          open={!!approvalContract}
+          contract={approvalContract}
+          mode="approve"
+          loading={approvingId === approvalContract?.id}
+          submitError={approvalError}
+          minPercent={downPaymentMinPercent}
+          defaultPercent={downPaymentDefaultPercent}
+          maxPercent={downPaymentMaxPercent}
+          reservationMinPercent={reservationMinPercent}
+          paymentTermMin={paymentTermMin}
+          paymentTermMax={paymentTermMax}
+          onClose={() => setApprovalContract(null)}
+          onSubmit={submitApproval}
+        />
 
         <RejectionModal
           isOpen={!!rejectionContract}

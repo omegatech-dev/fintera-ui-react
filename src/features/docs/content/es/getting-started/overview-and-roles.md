@@ -1,6 +1,6 @@
 # Descripción general y roles
 
-Fintera es un sistema administrativo para el financiamiento de bienes raíces. Administra **proyectos**, sus **lotes**, los **contratos** que venden esos lotes y los **pagos** que cobran el dinero.
+La plataforma es un sistema administrativo para el financiamiento de bienes raíces. Administra **proyectos**, sus **lotes**, los **contratos** que venden esos lotes y los **pagos** que cobran el dinero.
 
 ## Menú del administrador
 

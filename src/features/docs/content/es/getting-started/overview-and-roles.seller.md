@@ -29,7 +29,7 @@ El lote pasa a **reservado** y el contrato inicia en estado **pendiente**. El ve
 ## Agregar y seguir clientes
 
 - **Mis clientes** lista los clientes de tus propios contratos. Usa el buscador para filtrar por nombre, teléfono o identidad.
-- **Agregar cliente** abre el formulario de cliente histórico. Úsalo para registrar un cliente y una venta anteriores a tu uso de Fintera. Hasta que un administrador lo valide, el registro aparece como **Histórico · por validar**.
+- **Agregar cliente** abre el formulario de cliente histórico. Úsalo para registrar un cliente y una venta anteriores a tu uso de la plataforma. Hasta que un administrador lo valide, el registro aparece como **Histórico · por validar**.
 - **Importar CSV** carga varios clientes históricos a la vez desde una hoja de cálculo.
 
 Los clientes nuevos de una venta activa se crean dentro del asistente de reserva.

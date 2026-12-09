@@ -1,9 +1,11 @@
 import Login from "../../components/signin";
 import { BrandingLogo } from "@/shared/branding";
 import { useLocale } from "@/contexts/LocaleContext";
+import { useBranding } from "@/contexts/branding";
 
 function SignIn() {
   const { t } = useLocale();
+  const { branding } = useBranding();
 
   const bullets = [
     t("signin.bulletContracts") || "Un solo lugar para contratos y pagos",
@@ -18,7 +20,7 @@ function SignIn() {
           <BrandingLogo
             variant="dark"
             className="h-9 w-auto"
-            alt={t("common.appName") || "Fintera"}
+            alt={branding.app_name || t("common.appName")}
           />
         </div>
 

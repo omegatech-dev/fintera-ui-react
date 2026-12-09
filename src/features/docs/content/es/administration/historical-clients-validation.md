@@ -1,6 +1,6 @@
 # Validar clientes históricos
 
-Un **cliente histórico** es un cliente y una venta anteriores a que el equipo empezara a usar Fintera. Los vendedores registran estos datos en lugar de crear una reserva, así que no pasan por proyectos, lotes ni el flujo de reservas.
+Un **cliente histórico** es un cliente y una venta anteriores a que el equipo empezara a usar la plataforma. Los vendedores registran estos datos en lugar de crear una reserva, así que no pasan por proyectos, lotes ni el flujo de reservas.
 
 Los registros normalmente empiezan con una **importación CSV**, que no trae respaldo. Después de importar, el vendedor edita cada registro para adjuntar la **foto de respaldo** (contrato, recibo o comprobante de pago). El archivo subido es el documento real: el administrador lo revisa en la cola de validación antes de validar el registro. El respaldo es opcional para migraciones.
 
@@ -90,7 +90,7 @@ El registro sigue siendo una venta histórica. Su comisión sigue incluida en lo
 
 ## Cómo se elige la tasa de comisión histórica
 
-Cuando un vendedor registra una venta histórica, Fintera resuelve la tasa así:
+Cuando un vendedor registra una venta histórica, la plataforma resuelve la tasa así:
 
 1. La **excepción por vendedor**, cuando el administrador configuró una.
 2. De lo contrario, la **tasa global por defecto**.

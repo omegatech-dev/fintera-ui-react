@@ -2386,6 +2386,8 @@
       "force_change_password": "Force password change",
       "update_picture": "Update photo",
       "toggle_status": "Change status",
+      "assign": "Assign",
+      "expire": "Expire",
       "assign_none": "Assign none"
     },
     "models": {
@@ -2430,6 +2432,8 @@
       "force_change_password": "forced a password change",
       "update_picture": "updated the photo",
       "toggle_status": "changed the status",
+      "assign": "assigned",
+      "expire": "expired",
       "assign_none": "assigned none"
     },
     "entityPhrases": {

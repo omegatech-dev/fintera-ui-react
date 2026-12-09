@@ -8,6 +8,12 @@ import {
     formatCurrency as formatCurrencyIntl,
     formatDate,
 } from '@/shared/utils/formatters';
+import ReceiptBankField from '@/shared/forms/ReceiptBankField';
+import {
+    isReceiptBankValid,
+    OTHER_BANK_VALUE,
+} from '@/shared/forms/receiptBank';
+import { useFinancingBanks } from '@/features/banks/hooks/useFinancingBanks';
 
 import { paymentsApi } from "@/features/payments/api";
 
@@ -22,9 +28,13 @@ function TimelinePaymentCard({ payment, onPaymentSuccess, cardId }) {
     const { t } = useLocale();
     const { showToast } = useToast();
 
+    const { banks } = useFinancingBanks({ activeOnly: true });
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedFile, setSelectedFile] = useState(null);
+    const [bankId, setBankId] = useState('');
+    const [bankName, setBankName] = useState('');
     const [isUploading, setIsUploading] = useState(false);
+    const bankIsValid = isReceiptBankValid(bankId, bankName);
 
     const { id, amount, due_date, status, interest_amount, paid_amount, is_overpayment, contract, description, project_name, lot_name, rejection_reason, rejection_reason_notes, reason } = payment;
     const statusLower = (status || '').toLowerCase();
@@ -56,11 +66,20 @@ function TimelinePaymentCard({ payment, onPaymentSuccess, cardId }) {
 
     const handleUpload = async () => {
         if (!selectedFile) return;
+        if (!bankIsValid) {
+            showToast(t('receiptBank.required'), 'error');
+            return;
+        }
         setIsUploading(true);
         try {
             const formData = new FormData();
             formData.append('receipt', selectedFile);
             formData.append('paid_amount', totalDue.toString());
+            if (bankId && bankId !== OTHER_BANK_VALUE) {
+                formData.append('bank_id', bankId);
+            } else if (bankName.trim()) {
+                formData.append('bank_name', bankName.trim());
+            }
 
             await paymentsApi.uploadReceipt(id, formData);
 
@@ -68,6 +87,8 @@ function TimelinePaymentCard({ payment, onPaymentSuccess, cardId }) {
             setIsModalOpen(false);
             onPaymentSuccess?.();
             setSelectedFile(null);
+            setBankId('');
+            setBankName('');
         } catch (err) {
             showToast(err.message || t('payments.paymentError'), "error");
         } finally {
@@ -225,6 +246,18 @@ function TimelinePaymentCard({ payment, onPaymentSuccess, cardId }) {
                             <p className="text-body text-ink-2">
                                 {t('payments.uploadReceiptDescription')}
                             </p>
+                            <ReceiptBankField
+                                banks={banks}
+                                bankId={bankId}
+                                bankName={bankName}
+                                onChange={({ bankId: nextId, bankName: nextName }) => {
+                                    setBankId(nextId);
+                                    setBankName(nextName);
+                                }}
+                                required
+                                error={!bankIsValid ? t('receiptBank.required') : ''}
+                                idPrefix={`timeline-receipt-bank-${id}`}
+                            />
                             <div className="relative">
                                 <input
                                     type="file"
@@ -261,7 +294,7 @@ function TimelinePaymentCard({ payment, onPaymentSuccess, cardId }) {
                             <button
                                 type="button"
                                 onClick={handleUpload}
-                                disabled={!selectedFile || isUploading}
+                                disabled={!selectedFile || isUploading || !bankIsValid}
                                 className="flex-[2] rounded-control bg-brand px-5 py-3 text-label font-semibold text-white transition-colors hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 {isUploading ? t('common.processing') : t('payments.confirm')}

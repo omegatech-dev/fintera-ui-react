@@ -10,6 +10,9 @@ describe("router settings routes", () => {
     expect(matchedPaths("/settings")).toContain("/settings");
     expect(matchedPaths("/settings/general")).toContain("/settings/general");
     expect(matchedPaths("/settings/finance")).toContain("/settings/finance");
+    expect(matchedPaths("/settings/finance/banks")).toContain(
+      "/settings/finance/banks"
+    );
     expect(matchedPaths("/settings/notifications")).toContain(
       "/settings/notifications"
     );

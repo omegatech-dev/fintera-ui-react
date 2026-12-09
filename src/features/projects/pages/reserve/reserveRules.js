@@ -18,6 +18,24 @@ export const minimumReserveAmount = (prima, minPercent) => {
   return (primaAmount * percent) / 100;
 };
 
+/**
+ * The reservation amount the wizard starts from for a prima.
+ *
+ * The deployment configures a target, but it only seeds the input: it is
+ * clamped onto `[minimum, prima]`, and the nearest bound is used when the
+ * target falls outside that range. An unusable target falls back to the
+ * minimum.
+ */
+export const seedReserveAmount = (prima, minPercent, target) => {
+  const primaAmount = Number(prima);
+  if (!Number.isFinite(primaAmount) || primaAmount <= 0) return 0;
+  const minimum = minimumReserveAmount(primaAmount, minPercent);
+  const floor = Math.min(primaAmount, minimum);
+  const requested = Number(target);
+  if (!Number.isFinite(requested) || requested <= 0) return floor;
+  return Math.min(primaAmount, Math.max(floor, requested));
+};
+
 // The reservation is an advance applied to the prima: it must cover at least
 // reservation_min_percent of it and can never exceed it. Without a prima
 // (bank/cash deals) only the required check applies.

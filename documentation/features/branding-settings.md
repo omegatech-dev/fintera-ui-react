@@ -9,7 +9,8 @@ Settings area. Personal account settings remain separate.
 | --- | --- |
 | `/settings` | Redirects to `/settings/general` |
 | `/settings/general` | Application name, support contacts, legal details, locale and timezone |
-| `/settings/finance` | Currency, prima/reserva percentages, payment-term range, hold hours and due windows |
+| `/settings/finance` | Currency, prima/reserva percentages, reservation target, direct markup, payment-term range, hold hours and due windows |
+| `/settings/finance/banks` | Financing bank catalog: names, reference down-payment percentages and activation |
 | `/settings/notifications` | Customer email notifications and reminder settings |
 | `/settings/branding` | Light/dark logos, guidance, and live previews |
 | `/settings/user/:userId` | Personal account settings, unchanged |
@@ -35,9 +36,14 @@ nested cards:
 
 `/settings/finance` (`src/features/branding/pages/finance.jsx`, rendered by
 `FinanceSettingsForm`) owns the money rules: default currency, prima min/max
-percent of the lot price, reservation minimum percent of the prima, payment-term
-min/max, reservation hold hours, and the reservation/down-payment due windows.
-The down-payment windows must be at least the reservation window.
+percent of the lot price, reservation minimum percent of the prima, reservation
+target amount, direct financing markup, payment-term min/max, reservation hold
+hours, and the reservation/down-payment due windows. The down-payment windows
+must be at least the reservation window. The reservation target only seeds the
+wizard, and the markup is the default snapshotted by new projects; neither
+rewrites existing contracts. The section links to the financing bank catalog
+(`/settings/finance/banks`), which owns the accepted banks and their reference
+down-payment percentages.
 
 `/settings/notifications` (`src/features/branding/pages/notifications.jsx`) owns
 **Notifications** — email notifications, overdue reminders, and upcoming
@@ -77,7 +83,7 @@ the same settings context.
 | Group | Fields |
 | --- | --- |
 | Support/legal | `support_whatsapp`, `support_email`, `legal_name`, `legal_tax_id`, `legal_address`, `website`, `terms_effective_date` |
-| Finance | `default_currency`, `down_payment_min_percent`, `down_payment_max_percent`, `reservation_min_percent`, `payment_term_min`, `payment_term_max`, `reservation_hold_hours`, `reservation_due_days`, `down_payment_due_days`, `down_payment_due_days_with_reservation` |
+| Finance | `default_currency`, `down_payment_min_percent`, `down_payment_max_percent`, `reservation_min_percent`, `reservation_target_amount`, `direct_financing_markup_percent`, `payment_term_min`, `payment_term_max`, `reservation_hold_hours`, `reservation_due_days`, `down_payment_due_days`, `down_payment_due_days_with_reservation` |
 | Notifications | `email_notifications_enabled`, `upcoming_reminder_days`, `overdue_reminders_enabled` |
 | Regional | `default_locale`, `timezone` |
 
@@ -89,10 +95,11 @@ prima and is never subtracted again. The reservation wizard, the payment
 schedule modal/summary and the contract detail all follow it (bank/cash keep
 treating the prima as zero).
 
-Defaults preserve the previous behavior: 48 hold hours, 50% minimum reserve of
-the prima, 7/14/21 due days, prima 20–80% of the price, terms 3–24 months, one
-upcoming reminder day, notifications enabled, HNL, `es`,
-and `America/Tegucigalpa`. Empty contact/legal values fall back to the current
+Defaults preserve the previous behavior plus the financing policy: 48 hold
+hours, 50% minimum reserve of the prima, 7/14/21 due days, prima 20–80% of the
+price, terms 3–24 months, a 100,000 reservation target, a 10% direct financing
+markup, one upcoming reminder day, notifications enabled, HNL, `es`, and
+`America/Tegucigalpa`. Empty contact/legal values fall back to the current
 hardcoded details: `support@omegatech.dev`, `+50431848112`, “Omegatech S. de
 R.L.” and `https://omegatech.dev/`.
 

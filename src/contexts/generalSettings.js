@@ -23,6 +23,11 @@ export const DEFAULT_GENERAL_SETTINGS = {
   // The key is kept so cached and legacy payloads stay numeric.
   reservation_min_amount: 5000,
   reservation_min_percent: 50,
+  // Seeds the reservation amount in the wizard; it is not a validation rule.
+  reservation_target_amount: 100000,
+  // Deployment default snapshotted by new projects and applied to direct
+  // financing contracts.
+  direct_financing_markup_percent: 10,
   reservation_due_days: 7,
   down_payment_due_days: 14,
   down_payment_due_days_with_reservation: 21,
@@ -50,6 +55,8 @@ const NUMBER_FIELDS = [
   "reservation_hold_hours",
   "reservation_min_amount",
   "reservation_min_percent",
+  "reservation_target_amount",
+  "direct_financing_markup_percent",
   "reservation_due_days",
   "down_payment_due_days",
   "down_payment_due_days_with_reservation",

@@ -26,6 +26,7 @@ import {
   normalizeSellerList,
   sellerName,
 } from "@/features/seller/utils/assignment";
+import { useFinancingBanks } from "@/features/banks/hooks/useFinancingBanks";
 import { formatStatus } from "../../../shared/utils/formatStatus";
 import { formatDate } from "../../../shared/utils/formatters";
 import ContractStats from "../components/ContractStats";
@@ -164,10 +165,13 @@ function Contract() {
   const [financingTypeFilter, setFinancingTypeFilter] = useState(
     () => financingTypeFromUrl(searchParams.get("financing_type") || "")
   );
-  const [bankName, setBankName] = useState(
-    () => searchParams.get("bank_name") || ""
+  const [bankId, setBankId] = useState(
+    () => searchParams.get("bank_id") || ""
   );
-  const debouncedBankName = useDebounce(bankName, 400);
+  const { banks: financingBanks } = useFinancingBanks({ activeOnly: true });
+  const selectedBank = financingBanks.find(
+    (bank) => String(bank.id) === String(bankId)
+  );
   const [sellers, setSellers] = useState([]);
 
   useEffect(() => {
@@ -197,9 +201,21 @@ function Contract() {
     const typeFromUrl = financingTypeFromUrl(searchParams.get("financing_type") || "");
     setFinancingTypeFilter((current) => (current === typeFromUrl ? current : typeFromUrl));
     const bankFromUrl =
-      typeFromUrl === "bank" ? searchParams.get("bank_name") || "" : "";
-    setBankName((current) => (current === bankFromUrl ? current : bankFromUrl));
+      typeFromUrl === "bank" ? searchParams.get("bank_id") || "" : "";
+    setBankId((current) => (current === bankFromUrl ? current : bankFromUrl));
   }, [searchParams]);
+
+  // Deep links saved before the registry filter may carry `bank_name`; map it
+  // to the matching registry id once the catalog is available.
+  useEffect(() => {
+    if (bankId || !financingBanks.length) return;
+    const legacyName = searchParams.get("bank_name");
+    if (!legacyName) return;
+    const match = financingBanks.find((bank) =>
+      bank.name.toLowerCase().includes(legacyName.trim().toLowerCase())
+    );
+    if (match) setBankId(String(match.id));
+  }, [bankId, financingBanks, searchParams]);
 
   const handleSellerChange = useCallback(
     (value) => {
@@ -222,13 +238,16 @@ function Contract() {
     (value) => {
       setFinancingTypeFilter(value);
       setPage(1);
-      if (value !== "bank") setBankName("");
+      if (value !== "bank") setBankId("");
       setSearchParams(
         (previous) => {
           const next = new URLSearchParams(previous);
           if (value) next.set("financing_type", value);
           else next.delete("financing_type");
-          if (value !== "bank") next.delete("bank_name");
+          if (value !== "bank") {
+            next.delete("bank_id");
+            next.delete("bank_name");
+          }
           return next;
         },
         { replace: true }
@@ -237,21 +256,26 @@ function Contract() {
     [setSearchParams]
   );
 
-  const handleBankNameChange = useCallback(
+  const handleBankChange = useCallback(
     (value) => {
-      setBankName(value);
+      setBankId(value);
       setPage(1);
+      const bank = financingBanks.find(
+        (item) => String(item.id) === String(value)
+      );
       setSearchParams(
         (previous) => {
           const next = new URLSearchParams(previous);
-          if (value.trim()) next.set("bank_name", value);
+          if (value) next.set("bank_id", value);
+          else next.delete("bank_id");
+          if (bank) next.set("bank_name", bank.name);
           else next.delete("bank_name");
           return next;
         },
         { replace: true }
       );
     },
-    [setSearchParams]
+    [financingBanks, setSearchParams]
   );
 
   const [stats, setStats] = useState({
@@ -291,10 +315,12 @@ function Contract() {
     if (startDate) obj.start_date = startDate;
     if (endDate) obj.end_date = endDate;
     if (financingTypeFilter) obj.financing_type = financingTypeFilter;
-    // The bank narrows only bank financing; the API still matches it as a
-    // partial, case-insensitive name because contracts store free text.
-    if (financingTypeFilter === "bank" && debouncedBankName.trim()) {
-      obj.bank_name = debouncedBankName.trim();
+    // The registry bank narrows bank financing. `bank_id` is the source of
+    // truth; `bank_name` keeps older API builds (which only matched the stored
+    // label) working without changing the selected bank.
+    if (financingTypeFilter === "bank" && bankId) {
+      obj.bank_id = bankId;
+      if (selectedBank) obj.bank_name = selectedBank.name;
     }
     // Admin only: the API ignores seller_id for sellers, who already see their
     // own scope, so sending it here never widens anyone's view.
@@ -306,7 +332,8 @@ function Contract() {
     startDate,
     endDate,
     financingTypeFilter,
-    debouncedBankName,
+    bankId,
+    selectedBank,
     sellerFilter,
     userRole,
   ]);
@@ -583,6 +610,15 @@ function Contract() {
         ),
       },
       {
+        key: "bank_name",
+        header: t("contracts.bank"),
+        render: (contract) => (
+          <span className="text-body text-ink-2">
+            {contract.bank_name || "—"}
+          </span>
+        ),
+      },
+      {
         key: "balance",
         header: t("contracts.balance"),
         align: "right",
@@ -819,14 +855,14 @@ function Contract() {
                 </button>
               </span>
             )}
-            {financingTypeFilter === "bank" && bankName.trim() && (
+            {financingTypeFilter === "bank" && selectedBank && (
               <span className="inline-flex h-8 max-w-full items-center gap-1 rounded-chip bg-brand-soft pl-3 text-label font-semibold text-brand-strong">
                 <span className="truncate">
-                  {t("contracts.filters.bankLabel")}: {bankName.trim()}
+                  {t("contracts.filters.bankLabel")}: {selectedBank.name}
                 </span>
                 <button
                   type="button"
-                  onClick={() => handleBankNameChange("")}
+                  onClick={() => handleBankChange("")}
                   aria-label={t("contracts.filters.clearBank")}
                   title={t("contracts.filters.clearBank")}
                   className="mr-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-chip text-brand-strong transition-colors hover:bg-brand/15"
@@ -874,14 +910,19 @@ function Contract() {
                 <span className="whitespace-nowrap">
                   {t("contracts.filters.bankLabel")}
                 </span>
-                <input
-                  type="text"
-                  value={bankName}
-                  onChange={(event) => handleBankNameChange(event.target.value)}
-                  placeholder={t("contracts.filters.bankPlaceholder")}
-                  className="w-36 bg-transparent text-label text-ink outline-none placeholder:text-ink-3"
+                <Select
+                  value={bankId}
+                  onChange={(event) => handleBankChange(event.target.value)}
+                  className="h-9 border-0 bg-transparent px-0 text-label"
                   aria-label={t("contracts.filters.bankLabel")}
-                />
+                >
+                  <option value="">{t("contracts.filters.allBanks")}</option>
+                  {financingBanks.map((bank) => (
+                    <option key={bank.id} value={bank.id}>
+                      {bank.name}
+                    </option>
+                  ))}
+                </Select>
               </label>
             )}
             {userRole === "admin" && (

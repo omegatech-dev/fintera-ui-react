@@ -18,6 +18,7 @@ import { composeReminderMessage } from "@/features/seller/utils/messages";
 import { paymentLateFee } from "@/features/seller/utils/format";
 import SellerLinkRow from "@/features/seller/components/SellerLinkRow";
 import RegisterCollectionPanel from "@/features/seller/components/RegisterCollectionPanel";
+import { OTHER_BANK_VALUE } from "@/shared/forms/receiptBank";
 import { dashboardApi } from "../api";
 import {
   commissionSummary,
@@ -325,6 +326,14 @@ const SellerDashboard = ({ user }) => {
         formData.append("authorization_number", payload.reference);
       }
       if (payload.note) formData.append("note", payload.note);
+      if (
+        payload.receiptBankId &&
+        payload.receiptBankId !== OTHER_BANK_VALUE
+      ) {
+        formData.append("bank_id", payload.receiptBankId);
+      } else if (payload.receiptBankName?.trim()) {
+        formData.append("bank_name", payload.receiptBankName.trim());
+      }
       await paymentsApi.uploadReceipt(paymentId, formData);
 
       showToast(t("seller.collectionSubmitted"));

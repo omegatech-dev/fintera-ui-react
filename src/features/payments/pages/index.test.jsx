@@ -35,6 +35,14 @@ vi.mock("@/hooks/useDebounce", () => ({
   default: (value) => value,
 }));
 
+vi.mock("@/features/banks/hooks/useFinancingBanks", () => ({
+  useFinancingBanks: () => ({
+    banks: [{ id: 4, name: "BAC Credomatic" }],
+    loading: false,
+    error: null,
+  }),
+}));
+
 vi.mock("framer-motion", () => {
   const Motion = ({ children }) => <div>{children}</div>;
   return {
@@ -276,6 +284,49 @@ describe("Payments overdue age filter", () => {
   });
 });
 
+describe("Payments page bank filter", () => {
+  beforeEach(() => {
+    paymentsApi.list.mockReset();
+    paymentsApi.getStats.mockReset();
+
+    paymentsApi.getStats.mockResolvedValue({
+      pending_this_month: 0,
+      collected_this_month: 0,
+      total_overdue: 0,
+      total_count: 1,
+      pending_count: 0,
+      overdue_count: 0,
+      paid_count: 0,
+    });
+    paymentsApi.list.mockResolvedValue({
+      payments: [pendingPayment],
+      pagination: { page: 1, per_page: 20, total: 1, total_pages: 1 },
+    });
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("filters the payment list by receipt bank", async () => {
+    renderPage();
+
+    await waitFor(() =>
+      expect(screen.getAllByText("#11").length).toBeGreaterThan(0)
+    );
+
+    fireEvent.change(
+      screen.getByRole("combobox", { name: "payments.bankFilter" }),
+      { target: { value: "4" } }
+    );
+
+    await waitFor(() => {
+      const lastParams = paymentsApi.list.mock.calls.at(-1)[0];
+      expect(lastParams).toEqual(expect.objectContaining({ bank_id: "4" }));
+    });
+  });
+});
+
 describe("Payments page apply shortcut", () => {
   beforeEach(() => {
     paymentsApi.list.mockReset();
@@ -300,6 +351,45 @@ describe("Payments page apply shortcut", () => {
 
   afterEach(() => {
     cleanup();
+  });
+
+  it("requires the receipt bank when the admin attaches a new receipt", async () => {
+    paymentsApi.uploadReceipt.mockResolvedValue({});
+    renderPage();
+
+    await waitFor(() =>
+      expect(screen.getAllByText("#11").length).toBeGreaterThan(0)
+    );
+
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "payments.viewPayment" })[0]
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "payments.applyPayment" })
+    );
+
+    const fileInput = document.querySelector('input[type="file"]');
+    fireEvent.change(fileInput, {
+      target: {
+        files: [new File(["receipt"], "receipt.png", { type: "image/png" })],
+      },
+    });
+
+    const apply = screen.getAllByRole("button", {
+      name: "payments.applyPayment",
+    }).at(-1);
+    expect(apply).toBeDisabled();
+
+    fireEvent.change(screen.getByLabelText(/receiptBank.label/), {
+      target: { value: "4" },
+    });
+    expect(apply).toBeEnabled();
+    fireEvent.click(apply);
+
+    await waitFor(() => expect(paymentsApi.uploadReceipt).toHaveBeenCalled());
+    const [, formData] = paymentsApi.uploadReceipt.mock.calls[0];
+    expect(formData.get("bank_id")).toBe("4");
+    expect(formData.get("receipt")).toBeInstanceOf(File);
   });
 
   it("warns and applies a pending payment from the review modal", async () => {

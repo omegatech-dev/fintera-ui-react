@@ -180,6 +180,18 @@ describe("PaymentItem receipt metadata", () => {
       screen.queryByText(translations["payments.payerAccount"])
     ).not.toBeInTheDocument();
   });
+
+  it("shows the receipt bank in the detail modal", () => {
+    render(
+      <PaymentDetailModal
+        payment={{ ...receiptPayment, bank_name: "Banco Atlántida" }}
+        onClose={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText("payments.bank")).toBeInTheDocument();
+    expect(screen.getByText("Banco Atlántida")).toBeInTheDocument();
+  });
 });
 
 describe("PaymentItem contract reference", () => {
@@ -481,6 +493,53 @@ describe("PaymentItem declared collection amount", () => {
     expect(screen.getAllByText("L 95,000")).toHaveLength(2);
     expect(screen.getByText(translations["payments.totalToCredit"])).toBeInTheDocument();
     expect(screen.queryByText("L 200,000")).not.toBeInTheDocument();
+  });
+});
+
+describe("PaymentItem receipt bank", () => {
+  afterEach(() => {
+    cleanup();
+    paymentsApi.uploadReceipt.mockReset();
+    paymentsApi.approve.mockReset();
+  });
+
+  it("requires the originating bank when an admin attaches a receipt", async () => {
+    paymentsApi.uploadReceipt.mockResolvedValue({});
+    paymentsApi.approve.mockResolvedValue({});
+
+    render(
+      <PaymentItem
+        paymentInfo={{ ...basePayment, contract: { status: "approved" } }}
+        userRole="admin"
+        refreshPayments={vi.fn()}
+        banks={[{ id: 1, name: "BAC Credomatic" }]}
+        isMobileCard
+      />
+    );
+    fireEvent.click(screen.getByRole("button", { name: /aprobar/i }));
+
+    const fileInput = document.querySelector('input[type="file"]');
+    fireEvent.change(fileInput, {
+      target: {
+        files: [new File(["x"], "receipt.png", { type: "image/png" })],
+      },
+    });
+
+    const approve = screen.getByRole("button", {
+      name: translations["payments.approvePayment"],
+    });
+    expect(approve).toBeDisabled();
+
+    fireEvent.change(screen.getByLabelText(/receiptBank.label/), {
+      target: { value: "1" },
+    });
+    expect(approve).toBeEnabled();
+    fireEvent.click(approve);
+
+    await waitFor(() => expect(paymentsApi.uploadReceipt).toHaveBeenCalled());
+    const [, formData] = paymentsApi.uploadReceipt.mock.calls[0];
+    expect(formData.get("bank_id")).toBe("1");
+    expect(formData.get("receipt")).toBeInstanceOf(File);
   });
 });
 

@@ -55,6 +55,21 @@ vi.mock("@/features/commissions/api", () => ({
   commissionsApi: { list: vi.fn() },
 }));
 
+vi.mock("@/features/banks/hooks/useFinancingBanks", () => ({
+  useFinancingBanks: () => ({
+    banks: [
+      {
+        id: 1,
+        name: "BAC Credomatic",
+        reference_down_payment_percent: 10,
+        active: true,
+      },
+    ],
+    loading: false,
+    error: null,
+  }),
+}));
+
 vi.mock("@/shared/api/reports", () => ({
   reportsApi: { downloadUserBalancePDF: vi.fn() },
 }));
@@ -299,6 +314,9 @@ describe("Seller workspace collections", () => {
         ],
       },
     });
+    fireEvent.change(screen.getByLabelText(/Originating bank/), {
+      target: { value: "1" },
+    });
 
     expect(submit).toBeEnabled();
     fireEvent.click(submit);
@@ -333,6 +351,9 @@ describe("Seller workspace collections", () => {
       target: {
         files: [new File(["receipt"], "comprobante.pdf")],
       },
+    });
+    fireEvent.change(screen.getByLabelText(/Originating bank/), {
+      target: { value: "1" },
     });
     fireEvent.click(
       screen.getByRole("button", { name: "Register collection" })

@@ -43,6 +43,17 @@ const icons = {
       <path d="M6 9.5v5M18 9.5v5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
   ),
+  banks: (
+    <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4" aria-hidden="true">
+      <path
+        d="M4 9.5 12 5l8 4.5M5 10.5v7M9.5 10.5v7M14.5 10.5v7M19 10.5v7M3.5 19.5h17"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  ),
   bell: (
     <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4" aria-hidden="true">
       <path
@@ -173,6 +184,11 @@ function SettingsNav({ showOrganization = false, ariaLabel }) {
                 to: "/settings/finance",
                 label: t("settings.admin.finance"),
                 icon: icons.finance,
+              },
+              {
+                to: "/settings/finance/banks",
+                label: t("settings.admin.financingBanks"),
+                icon: icons.banks,
               },
               {
                 to: "/settings/notifications",

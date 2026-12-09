@@ -2,6 +2,7 @@ import PropTypes from "prop-types";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useToast } from "@/contexts/ToastContext";
 import { Button, Card, Chip } from "@/shared/ui";
+import ReceiptBankField from "@/shared/forms/ReceiptBankField";
 import { formatBytes } from "../../components/media/mediaFiles";
 import ReserveStepFooter from "./ReserveStepFooter";
 import {
@@ -96,6 +97,10 @@ function ReserveStepDocuments({
   reservationReceipt,
   onReceiptFileChange,
   onRemoveReceipt,
+  banks = [],
+  receiptBankId = "",
+  receiptBankName = "",
+  onReceiptBankChange,
   paymentAccounts = [],
   requirements = {},
   errors = {},
@@ -322,6 +327,19 @@ function ReserveStepDocuments({
           </div>
         </div>
 
+        <div className="rounded-control border border-line bg-surface px-3.5 py-3">
+          <ReceiptBankField
+            banks={banks}
+            bankId={receiptBankId}
+            bankName={receiptBankName}
+            onChange={onReceiptBankChange}
+            error={errors.receiptBank}
+            required={Boolean(reservationReceipt)}
+            idPrefix="reservation-receipt-bank"
+            label={t("reservations.sellerWizard.receiptBankLabel")}
+          />
+        </div>
+
         <p className="text-micro font-medium text-ink-3">
           {t("reservations.sellerWizard.documentsHint")}
         </p>
@@ -421,6 +439,10 @@ ReserveStepDocuments.propTypes = {
   reservationReceipt: PropTypes.object,
   onReceiptFileChange: PropTypes.func.isRequired,
   onRemoveReceipt: PropTypes.func.isRequired,
+  banks: PropTypes.array,
+  receiptBankId: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+  receiptBankName: PropTypes.string,
+  onReceiptBankChange: PropTypes.func.isRequired,
   paymentAccounts: PropTypes.array,
   requirements: PropTypes.shape({
     identity: PropTypes.bool,

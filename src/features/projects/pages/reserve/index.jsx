@@ -15,6 +15,8 @@ import {
   areaUnitLabel,
   convertAreaFromM2,
 } from "@/shared/utils/units";
+import { useFinancingBanks } from "@/features/banks/hooks/useFinancingBanks";
+import { OTHER_BANK_VALUE } from "@/shared/forms/receiptBank";
 import ReserveWizard from "./ReserveWizard";
 import { clearReserveDraft } from "./useReserveDraft";
 
@@ -38,6 +40,20 @@ function Reserve() {
     generalSettings.down_payment_max_percent,
     DEFAULT_GENERAL_SETTINGS.down_payment_max_percent
   );
+  const reservationTargetAmount = resolveSettingsNumber(
+    generalSettings.reservation_target_amount,
+    DEFAULT_GENERAL_SETTINGS.reservation_target_amount
+  );
+  const directFinancingMarkupPercent = resolveSettingsNumber(
+    generalSettings.direct_financing_markup_percent,
+    DEFAULT_GENERAL_SETTINGS.direct_financing_markup_percent
+  );
+  const {
+    banks,
+    loading: banksLoading,
+    error: banksError,
+    retry: retryBanks,
+  } = useFinancingBanks({ activeOnly: true });
   const paymentTermMin = resolveSettingsNumber(
     generalSettings.payment_term_min,
     DEFAULT_GENERAL_SETTINGS.payment_term_min
@@ -88,6 +104,8 @@ function Reserve() {
   const [projectCommissionRateDirect, setProjectCommissionRateDirect] = useState(0);
   const [projectCommissionRateBank, setProjectCommissionRateBank] = useState(0);
   const [projectCommissionRateCash, setProjectCommissionRateCash] = useState(0);
+  const [projectDirectMarkupPercent, setProjectDirectMarkupPercent] =
+    useState(null);
   const [paymentAccounts, setPaymentAccounts] = useState([]);
   const [headerLoading, setHeaderLoading] = useState(true);
   const [generatedGuid, setGeneratedGuid] = useState("");
@@ -151,6 +169,14 @@ function Reserve() {
         setProjectCommissionRateDirect(Number(projData.commission_rate_direct) || 0);
         setProjectCommissionRateBank(Number(projData.commission_rate_bank) || 0);
         setProjectCommissionRateCash(Number(projData.commission_rate_cash) || 0);
+        const rawMarkup = projData.direct_financing_markup_percent;
+        const markupValue =
+          rawMarkup === null || rawMarkup === undefined || rawMarkup === ""
+            ? null
+            : Number(rawMarkup);
+        setProjectDirectMarkupPercent(
+          Number.isFinite(markupValue) ? markupValue : null
+        );
       } catch (err) {
         console.error(err);
       } finally {
@@ -172,6 +198,9 @@ function Reserve() {
     formData.append("contract[payment_term]", payload.paymentTerm);
     formData.append("contract[financing_type]", payload.financingType);
     formData.append("contract[reserve_amount]", payload.reserveAmount);
+    if (payload.financingType === "bank" && payload.bankId) {
+      formData.append("contract[bank_id]", payload.bankId);
+    }
     formData.append("contract[down_payment]", payload.downPayment || "0");
     formData.append("contract[guid]", generatedGuid);
     // Only cash collects a payment date at reservation time; the bank sets
@@ -221,6 +250,14 @@ function Reserve() {
         try {
           const receiptData = new FormData();
           receiptData.append("receipt", payload.reservationReceipt);
+          if (
+            payload.receiptBankId &&
+            payload.receiptBankId !== OTHER_BANK_VALUE
+          ) {
+            receiptData.append("bank_id", payload.receiptBankId);
+          } else if (payload.receiptBankName?.trim()) {
+            receiptData.append("bank_name", payload.receiptBankName.trim());
+          }
           await paymentsApi.uploadReceipt(reservationPaymentId, receiptData);
           showToast(t("reservations.contractCreatedSuccess"), "success");
         } catch {
@@ -322,6 +359,10 @@ function Reserve() {
               lotId={lot_id}
               projectName={projectName}
               minReservePercent={minReservePercent}
+              reservationTargetAmount={reservationTargetAmount}
+              directFinancingMarkupPercent={
+                projectDirectMarkupPercent ?? directFinancingMarkupPercent
+              }
               downPaymentMinPercent={downPaymentMinPercent}
               downPaymentDefaultPercent={downPaymentDefaultPercent}
               downPaymentMaxPercent={downPaymentMaxPercent}
@@ -333,6 +374,10 @@ function Reserve() {
               cashPaymentDueMonths={cashPaymentDueMonths}
               requireIdentityDocument={requireIdentityDocument}
               requireTaxDocument={requireTaxDocument}
+              banks={banks}
+              banksLoading={banksLoading}
+              banksError={banksError}
+              onRetryBanks={retryBanks}
               currency={defaultCurrency}
               submitting={formSubmitting}
               submitError={error}

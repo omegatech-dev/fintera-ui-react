@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   minimumReserveAmount,
   pricingErrorToFieldError,
+  seedReserveAmount,
   validateClient,
   validateRequiredDocuments,
   validateReserveAmount,
@@ -19,6 +20,26 @@ describe("minimumReserveAmount", () => {
     expect(minimumReserveAmount(100000, 50)).toBe(50000);
     expect(minimumReserveAmount(0, 50)).toBe(0);
     expect(minimumReserveAmount("not-a-number", 50)).toBe(0);
+  });
+});
+
+describe("seedReserveAmount", () => {
+  it("uses the target when it fits the prima range", () => {
+    expect(seedReserveAmount(150000, 50, 100000)).toBe(100000);
+  });
+
+  it("caps a target above the prima", () => {
+    expect(seedReserveAmount(60000, 50, 100000)).toBe(60000);
+  });
+
+  it("raises a target below the minimum", () => {
+    expect(seedReserveAmount(150000, 50, 20000)).toBe(75000);
+  });
+
+  it("falls back to the minimum without a usable target", () => {
+    expect(seedReserveAmount(150000, 50, undefined)).toBe(75000);
+    expect(seedReserveAmount(150000, 50, 0)).toBe(75000);
+    expect(seedReserveAmount(0, 50, 100000)).toBe(0);
   });
 });
 

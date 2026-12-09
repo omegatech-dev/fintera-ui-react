@@ -32,6 +32,7 @@ Technical documentation for the FinteraUI frontend.
 - [Seller collections](features/seller-collections.md)
 - [Pagination](features/pagination.md)
 - [Bank/cash reservation](features/bank-cash-reservation.md)
+- [Financing banks, reservation target and direct markup](features/financing-banks.md)
 - [Project media](features/project-media.md)
 - [Project CSV import](features/project-import.md)
 - [Project publishing](features/project-publishing.md)

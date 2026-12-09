@@ -55,6 +55,7 @@ import { buildCommissionKpis } from "./commissions/utils";
 import SellerKpis from "../components/SellerKpis";
 import WorkspaceTableCard from "../components/WorkspaceTableCard";
 import RegisterCollectionPanel from "../components/RegisterCollectionPanel";
+import { OTHER_BANK_VALUE } from "@/shared/forms/receiptBank";
 import MobileCard from "../components/MobileCard";
 import OriginChip from "../components/OriginChip";
 import HistoricalImportSheet from "../components/HistoricalImportSheet";
@@ -290,6 +291,14 @@ function SellerWorkspace() {
         formData.append("authorization_number", payload.reference);
       }
       if (payload.note) formData.append("note", payload.note);
+      if (
+        payload.receiptBankId &&
+        payload.receiptBankId !== OTHER_BANK_VALUE
+      ) {
+        formData.append("bank_id", payload.receiptBankId);
+      } else if (payload.receiptBankName?.trim()) {
+        formData.append("bank_name", payload.receiptBankName.trim());
+      }
       await paymentsApi.uploadReceipt(paymentId, formData);
 
       setSubmitted((prev) => new Set(prev).add(paymentId));

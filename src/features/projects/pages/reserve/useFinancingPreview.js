@@ -30,6 +30,8 @@ export function useFinancingPreview({
   paymentTerm,
   financingType,
   maxPaymentDate,
+  projectId,
+  bankId,
   enabled = false,
   debounceMs = FINANCING_PREVIEW_DEBOUNCE_MS,
 }) {
@@ -62,6 +64,15 @@ export function useFinancingPreview({
         payment_term: paymentTerm,
         financing_type: financingType,
       };
+      // `price` is the list price; the API applies the project markup when it
+      // receives the project id and the bank's fixed prima when it receives
+      // the bank id.
+      if (projectId !== undefined && projectId !== null && projectId !== "") {
+        params.project_id = projectId;
+      }
+      if (bankId !== undefined && bankId !== null && bankId !== "") {
+        params.bank_id = bankId;
+      }
       // Only cash collects a payment date inside the wizard; the bank sets
       // its own later, so its preview never carries one.
       if (maxPaymentDate) params.max_payment_date = maxPaymentDate;
@@ -101,6 +112,8 @@ export function useFinancingPreview({
     paymentTerm,
     financingType,
     maxPaymentDate,
+    projectId,
+    bankId,
     debounceMs,
   ]);
 

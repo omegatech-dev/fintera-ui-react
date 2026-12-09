@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  applyDirectMarkup,
   buildBalancePlan,
   buildPaymentPlan,
   buildPreviewPlan,
+  installmentAmounts,
+  roundToNearest,
 } from "./reserveMath";
 
 const previewFixture = {
@@ -51,7 +54,59 @@ const previewFixture = {
   },
 };
 
+describe("direct markup and installment rounding", () => {
+  it("rounds to the nearest step", () => {
+    expect(roundToNearest(1357400, 1000)).toBe(1357000);
+    expect(roundToNearest(73333.33, 100)).toBe(73300);
+    expect(roundToNearest("nope", 100)).toBe(0);
+  });
+
+  it("applies the project markup to the list price", () => {
+    expect(applyDirectMarkup(1000000, 10)).toBe(1100000);
+    expect(applyDirectMarkup(1234000, 10)).toBe(1357000);
+    expect(applyDirectMarkup(1000000, 0)).toBe(1000000);
+  });
+
+  it("rounds installments to hundreds and lets the last absorb the remainder", () => {
+    const plan = installmentAmounts(880000, 12);
+
+    expect(plan.regular).toBe(73300);
+    expect(plan.amounts).toHaveLength(12);
+    expect(plan.amounts[0]).toBe(73300);
+    expect(plan.amounts[10]).toBe(73300);
+    expect(plan.amounts[11]).toBe(73700);
+    expect(plan.amounts.reduce((sum, value) => sum + value, 0)).toBe(880000);
+  });
+
+  it("falls back to the exact division for tiny plans", () => {
+    const plan = installmentAmounts(50, 12);
+
+    expect(plan.regular).toBeCloseTo(50 / 12, 5);
+    expect(plan.amounts.reduce((sum, value) => sum + value, 0)).toBeCloseTo(
+      50,
+      5
+    );
+  });
+});
+
 describe("buildPaymentPlan", () => {
+  it("uses the marked-up financed price and rounded installments", () => {
+    const plan = buildPaymentPlan({
+      price: 1000000,
+      financedPrice: 1100000,
+      prima: 220000,
+      reserve: 110000,
+      term: 12,
+      downPaymentDueDays: 21,
+    });
+
+    expect(plan.financed).toBe(880000);
+    expect(plan.monthly).toBe(73300);
+    expect(plan.firstAmount).toBe(73300);
+    expect(plan.secondAmount).toBe(73300);
+    expect(plan.remainingAmount).toBe(73300 * 9 + 73700);
+  });
+
   it("keeps the local plan shape aligned with the preview plan", () => {
     const plan = buildPaymentPlan({
       price: 750000,

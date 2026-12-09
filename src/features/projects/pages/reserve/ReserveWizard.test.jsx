@@ -126,6 +126,21 @@ const lot = {
   commissionRates: { direct: 5, bank: 4, cash: 3 },
 };
 
+const banks = [
+  {
+    id: 1,
+    name: "BAC Credomatic",
+    reference_down_payment_percent: 10,
+    active: true,
+  },
+  {
+    id: 2,
+    name: "Banco Atlántida",
+    reference_down_payment_percent: 15,
+    active: true,
+  },
+];
+
 const fmt = (value, currency = "HNL") =>
   Number(value).toLocaleString(undefined, {
     style: "currency",
@@ -158,6 +173,8 @@ const renderWizard = (props = {}, { sellerUser } = {}) => {
       currency="HNL"
       requireIdentityDocument={false}
       requireTaxDocument={false}
+      directFinancingMarkupPercent={0}
+      banks={banks}
       {...props}
       onSubmit={onSubmit}
       onDraftSaved={onDraftSaved}
@@ -200,6 +217,18 @@ const continueToDocuments = () => {
   fireEvent.click(
     screen.getByRole("button", { name: "Continue to documents" })
   );
+};
+
+const selectBank = (id = "1") => {
+  fireEvent.change(screen.getByLabelText(/Financing bank/), {
+    target: { value: id },
+  });
+};
+
+const selectReceiptBank = (id = "1") => {
+  fireEvent.change(screen.getByLabelText(/Originating bank/), {
+    target: { value: id },
+  });
 };
 
 const reachFinancing = async () => {
@@ -612,28 +641,66 @@ describe("ReserveWizard financing rules", () => {
     expect(screen.getByLabelText("Initial down payment").value).toBe("75000");
   });
 
-  it("seeds bank with the policy prima and reserve and requires no date", async () => {
+  it("fixes the bank prima at the selected bank reference and re-clamps the reserve", async () => {
     renderWizard();
     await reachFinancing();
 
     fireEvent.click(screen.getByRole("radio", { name: "Bank" }));
+    selectBank("1");
 
     const prima = screen.getByLabelText("Initial down payment");
     const reserve = screen.getByLabelText("Reservation amount");
-    expect(prima.value).toBe("375000");
-    expect(prima).toHaveAttribute("min", "75000");
-    expect(prima).toHaveAttribute("max", "600000");
-    expect(reserve.value).toBe("187500");
-    expect(reserve).toHaveAttribute("min", "187500");
-    expect(reserve).toHaveAttribute("max", "375000");
+    expect(prima.value).toBe("75000");
+    expect(prima).toHaveAttribute("readonly");
+    expect(reserve.value).toBe("75000");
+    expect(reserve).toHaveAttribute("min", "37500");
+    expect(reserve).toHaveAttribute("max", "75000");
     expect(
       screen.queryByLabelText(/Maximum payment date/)
     ).not.toBeInTheDocument();
+
+    selectBank("2");
+    expect(screen.getByLabelText("Initial down payment").value).toBe("112500");
+    expect(screen.getByLabelText("Reservation amount").value).toBe("75000");
 
     continueToDocuments();
     expect(
       await screen.findByRole("heading", { name: "Documents" })
     ).toBeInTheDocument();
+  });
+
+  it("blocks bank financing until an active bank is selected", async () => {
+    renderWizard();
+    await reachFinancing();
+
+    fireEvent.click(screen.getByRole("radio", { name: "Bank" }));
+    continueToDocuments();
+
+    expect(
+      screen.getByRole("heading", { name: "Financing plan" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(t("reservations.sellerWizard.bankRequired"))
+    ).toBeInTheDocument();
+  });
+
+  it("computes the direct prima window from the financed price", async () => {
+    renderWizard({
+      lot: { ...lot, price: 1000000 },
+      directFinancingMarkupPercent: 10,
+      downPaymentMinPercent: 20,
+      reservationTargetAmount: 100000,
+    });
+    await reachFinancing();
+
+    const prima = screen.getByLabelText("Initial down payment");
+    const reserve = screen.getByLabelText("Reservation amount");
+    expect(prima.value).toBe("550000");
+    expect(prima).toHaveAttribute("min", "220000");
+    expect(prima).toHaveAttribute("max", "880000");
+    expect(reserve.value).toBe("275000");
+    expect(reserve).toHaveAttribute("min", "275000");
+    expect(reserve).toHaveAttribute("max", "550000");
   });
 
   it("seeds cash with the policy prima, the configured due date and submits the cash payload", async () => {
@@ -701,6 +768,7 @@ describe("ReserveWizard financing rules", () => {
     await reachFinancing();
 
     fireEvent.click(screen.getByRole("radio", { name: "Bank" }));
+    selectBank("1");
     continueToDocuments();
     expect(
       await screen.findByRole("heading", { name: "Documents" })
@@ -710,8 +778,9 @@ describe("ReserveWizard financing rules", () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
     expect(onSubmit.mock.calls[0][0]).toMatchObject({
       financingType: "bank",
-      downPayment: "375000",
-      reserveAmount: "187500",
+      bankId: "1",
+      downPayment: "75000",
+      reserveAmount: "75000",
       maxPaymentDate: "",
     });
   });
@@ -721,6 +790,10 @@ describe("ReserveWizard financing rules", () => {
     await reachFinancing();
 
     fireEvent.click(screen.getByRole("radio", { name: "Bank" }));
+    selectBank("2");
+    fireEvent.change(screen.getByLabelText("Reservation amount"), {
+      target: { value: "56250" },
+    });
 
     expect(screen.getByText("Down payment (complement)")).toBeInTheDocument();
     expect(screen.getByText("Balance (single payment)")).toBeInTheDocument();
@@ -796,6 +869,7 @@ describe("ReserveWizard financing rules", () => {
         expect(financingPreviewAPI.preview).toHaveBeenCalledWith(
           {
             price: 750000,
+            project_id: "14",
             reserve: 187500,
             down_payment: 375000,
             payment_term: 3,
@@ -822,6 +896,7 @@ describe("ReserveWizard financing rules", () => {
         expect(financingPreviewAPI.preview).toHaveBeenCalledWith(
           {
             price: 750000,
+            project_id: "14",
             reserve: 187500,
             down_payment: 375000,
             payment_term: 12,
@@ -858,7 +933,7 @@ describe("ReserveWizard financing rules", () => {
       timeout: 2500,
     });
     const rows = screen.getByText("Installment 1 of 12").closest("section");
-    expect(within(rows).getAllByText(/31,250/).length).toBeGreaterThan(1);
+    expect(within(rows).getAllByText(/31,300/).length).toBeGreaterThan(1);
   });
 
   it("surfaces a preview pricing code as the matching field error without hiding the plan", async () => {
@@ -993,10 +1068,12 @@ describe("ReserveWizard documents step", () => {
     });
     expect(screen.getAllByText(/receipt\.png/).length).toBeGreaterThan(0);
 
+    selectReceiptBank("1");
     fireEvent.click(screen.getByRole("button", { name: "Create reservation" }));
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
     const payload = onSubmit.mock.calls[0][0];
     expect(payload.reservationReceipt.name).toBe("receipt.png");
+    expect(payload.receiptBankId).toBe("1");
   });
 
   it("rejects a reservation receipt above the size limit with an inline error", async () => {

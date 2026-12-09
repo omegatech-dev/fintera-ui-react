@@ -5,7 +5,11 @@ import { faImage } from "@fortawesome/free-solid-svg-icons";
 import { projectsApi } from "../../api";
 import ProjectForm from "../../components/ProjectForm";
 import { useLocale } from "@/contexts/LocaleContext";
-import { useGeneralSettings } from "@/contexts/generalSettings";
+import {
+  DEFAULT_GENERAL_SETTINGS,
+  resolveSettingsNumber,
+  useGeneralSettings,
+} from "@/contexts/generalSettings";
 import { getDefaultCurrency } from "@/shared/utils/formatSettings";
 import { Card, Chip, SaveBar } from "@/shared/ui";
 
@@ -23,23 +27,51 @@ const INITIAL_VALUES = {
   commission_rate_direct: 4,
   commission_rate_bank: 6,
   commission_rate_cash: 7,
+  direct_financing_markup_percent: 0,
   delivery_date: "",
   project_type: "residential",
 };
+
+const isValidPercent = (value) =>
+  String(value ?? "").trim() !== "" &&
+  Number.isFinite(Number(value)) &&
+  Number(value) >= 0 &&
+  Number(value) <= 100;
 
 const hasText = (value) => String(value ?? "").trim().length > 0;
 const hasNumber = (value) =>
   String(value ?? "").trim() !== "" && Number.isFinite(Number(value));
 
 function CreateProject() {
-  const [values, setValues] = useState(INITIAL_VALUES);
-  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { t } = useLocale();
   const { settings } = useGeneralSettings();
   const currency = settings.default_currency || getDefaultCurrency();
+  const deploymentMarkup = resolveSettingsNumber(
+    settings.direct_financing_markup_percent,
+    DEFAULT_GENERAL_SETTINGS.direct_financing_markup_percent
+  );
+  const [values, setValues] = useState(() => ({
+    ...INITIAL_VALUES,
+    direct_financing_markup_percent: deploymentMarkup,
+  }));
+  const [baseline] = useState(() =>
+    JSON.stringify({
+      ...INITIAL_VALUES,
+      direct_financing_markup_percent: deploymentMarkup,
+    })
+  );
+  const [loading, setLoading] = useState(false);
 
-  const dirty = JSON.stringify(values) !== JSON.stringify(INITIAL_VALUES);
+  const dirty = JSON.stringify(values) !== baseline;
+  const markupIsValid = isValidPercent(
+    values.direct_financing_markup_percent
+  );
+  const errors = {
+    direct_financing_markup_percent: markupIsValid
+      ? undefined
+      : t("projects.directFinancingMarkupInvalid"),
+  };
   const isValid =
     hasText(values.name) &&
     hasText(values.description) &&
@@ -51,7 +83,8 @@ function CreateProject() {
       values.commission_rate_direct,
       values.commission_rate_bank,
       values.commission_rate_cash,
-    ].every(hasNumber);
+    ].every(hasNumber) &&
+    markupIsValid;
 
   const handleChange = (field, value) => {
     setValues((previous) => ({ ...previous, [field]: value }));
@@ -59,6 +92,7 @@ function CreateProject() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (!markupIsValid) return;
     setLoading(true);
 
     try {
@@ -76,6 +110,9 @@ function CreateProject() {
           commission_rate_direct: Number(values.commission_rate_direct),
           commission_rate_bank: Number(values.commission_rate_bank),
           commission_rate_cash: Number(values.commission_rate_cash),
+          direct_financing_markup_percent: Number(
+            values.direct_financing_markup_percent
+          ),
           delivery_date: values.delivery_date || null,
           project_type: values.project_type,
         },
@@ -125,6 +162,7 @@ function CreateProject() {
               onChange={handleChange}
               onSubmit={handleSubmit}
               currency={currency}
+              errors={errors}
             />
           </div>
 

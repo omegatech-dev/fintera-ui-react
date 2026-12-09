@@ -127,6 +127,7 @@ function ReserveWizard({
   projectName,
   minReservePercent = DEFAULT_GENERAL_SETTINGS.reservation_min_percent,
   downPaymentMinPercent = DEFAULT_GENERAL_SETTINGS.down_payment_min_percent,
+  downPaymentDefaultPercent = DEFAULT_GENERAL_SETTINGS.down_payment_default_percent,
   downPaymentMaxPercent = DEFAULT_GENERAL_SETTINGS.down_payment_max_percent,
   paymentTermMin = DEFAULT_GENERAL_SETTINGS.payment_term_min,
   paymentTermMax = DEFAULT_GENERAL_SETTINGS.payment_term_max,
@@ -190,7 +191,16 @@ function ReserveWizard({
       DEFAULT_GENERAL_SETTINGS.down_payment_max_percent,
     100
   );
+  const primaDefaultPercent = Math.min(
+    Math.max(
+      toNumber(downPaymentDefaultPercent) ||
+        DEFAULT_GENERAL_SETTINGS.down_payment_default_percent,
+      primaMinPercent
+    ),
+    primaMaxPercent
+  );
   const minPrimaAmount = (lotPrice * primaMinPercent) / 100;
+  const defaultPrimaAmount = (lotPrice * primaDefaultPercent) / 100;
   const maxPrimaAmount = (lotPrice * primaMaxPercent) / 100;
   const holdHours = Math.max(Math.trunc(toNumber(reservationHoldHours)), 0);
   const dueDays = Math.max(Math.trunc(toNumber(downPaymentDueDays)), 0);
@@ -314,7 +324,7 @@ function ReserveWizard({
 
       if (nextType === "direct") {
         const prima = clampValue(
-          nextPrima === "" ? minPrimaAmount : nextPrima,
+          nextPrima === "" ? defaultPrimaAmount : nextPrima,
           minPrimaAmount,
           maxPrimaAmount
         );
@@ -333,7 +343,7 @@ function ReserveWizard({
         // invalid plan.
         const prima = clampValue(
           nextPrima === "" || toNumber(nextPrima) <= 0
-            ? minPrimaAmount
+            ? defaultPrimaAmount
             : nextPrima,
           minPrimaAmount,
           maxPrimaAmount
@@ -374,7 +384,14 @@ function ReserveWizard({
       setNote(typeof saved.note === "string" ? saved.note : "");
       setErrors({});
     },
-    [maxPrimaAmount, minPrimaAmount, minReservePercent, paymentTermMax, paymentTermMin]
+    [
+      defaultPrimaAmount,
+      maxPrimaAmount,
+      minPrimaAmount,
+      minReservePercent,
+      paymentTermMax,
+      paymentTermMin,
+    ]
   );
 
   const draftState = useMemo(
@@ -430,19 +447,19 @@ function ReserveWizard({
       const value = Number(prev);
       return prev !== "" && Number.isFinite(value) && value > 0
         ? prev
-        : String(minPrimaAmount);
+        : String(defaultPrimaAmount);
     });
     setReserveAmount((prev) => {
       const value = Number(prev);
       return prev !== "" && Number.isFinite(value) && value > 0
         ? prev
-        : String(minimumReserveAmount(minPrimaAmount, minReservePercent));
+        : String(minimumReserveAmount(defaultPrimaAmount, minReservePercent));
     });
   }, [
+    defaultPrimaAmount,
     draft.restored,
     financingType,
     lotPrice,
-    minPrimaAmount,
     minReservePercent,
   ]);
 
@@ -660,19 +677,19 @@ function ReserveWizard({
           !Number.isFinite(value) ||
           value < minPrimaAmount ||
           value > maxPrimaAmount
-          ? String(minPrimaAmount)
+          ? String(defaultPrimaAmount)
           : prev;
       });
       setReserveAmount((prev) => {
         const value = Number(prev);
         const reserveMin = minimumReserveAmount(
-          minPrimaAmount,
+          defaultPrimaAmount,
           minReservePercent
         );
         return !prev ||
           !Number.isFinite(value) ||
           value < reserveMin ||
-          value > minPrimaAmount
+          value > defaultPrimaAmount
           ? String(reserveMin)
           : prev;
       });
@@ -695,7 +712,7 @@ function ReserveWizard({
         !Number.isFinite(currentPrima) ||
         currentPrima < minPrimaAmount ||
         currentPrima > maxPrimaAmount
-          ? minPrimaAmount
+          ? defaultPrimaAmount
           : currentPrima;
       setDownPayment(String(seededPrima));
       const reserveMin = minimumReserveAmount(
@@ -1158,6 +1175,7 @@ ReserveWizard.propTypes = {
   projectName: PropTypes.string,
   minReservePercent: PropTypes.number,
   downPaymentMinPercent: PropTypes.number,
+  downPaymentDefaultPercent: PropTypes.number,
   downPaymentMaxPercent: PropTypes.number,
   paymentTermMin: PropTypes.number,
   paymentTermMax: PropTypes.number,

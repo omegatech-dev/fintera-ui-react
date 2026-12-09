@@ -31,7 +31,8 @@ export const DEFAULT_GENERAL_SETTINGS = {
   bank_payment_due_months: 4,
   // Months between the reservation and the single cash balance payment.
   cash_payment_due_months: 6,
-  down_payment_min_percent: 20,
+  down_payment_min_percent: 10,
+  down_payment_default_percent: 50,
   down_payment_max_percent: 80,
   payment_term_min: 3,
   payment_term_max: 24,
@@ -55,6 +56,7 @@ const NUMBER_FIELDS = [
   "bank_payment_due_months",
   "cash_payment_due_months",
   "down_payment_min_percent",
+  "down_payment_default_percent",
   "down_payment_max_percent",
   "payment_term_min",
   "payment_term_max",
@@ -89,6 +91,17 @@ export const normalizeGeneralSettings = (raw = {}) => {
   BOOLEAN_FIELDS.forEach((field) => {
     next[field] = toBoolean(next[field], DEFAULT_GENERAL_SETTINGS[field]);
   });
+
+  // The default prima must always sit inside the configured window; an older
+  // payload without the key falls back to 50 and clamps into the saved range.
+  const primaMin = next.down_payment_min_percent;
+  const primaMax = next.down_payment_max_percent;
+  if (primaMin <= primaMax) {
+    next.down_payment_default_percent = Math.min(
+      Math.max(next.down_payment_default_percent, primaMin),
+      primaMax
+    );
+  }
 
   next.support_whatsapp =
     String(next.support_whatsapp || "").trim() ||

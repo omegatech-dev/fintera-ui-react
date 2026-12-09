@@ -27,6 +27,7 @@ const DOCUMENT_FIELDS = [
 const FIELDS = [
   "default_currency",
   "down_payment_min_percent",
+  "down_payment_default_percent",
   "down_payment_max_percent",
   "reservation_min_percent",
   "payment_term_min",
@@ -93,6 +94,7 @@ function FinanceSettingsForm() {
     const nextErrors = {};
     const currency = String(draft.default_currency || "").trim().toUpperCase();
     const primaMin = Number(draft.down_payment_min_percent);
+    const primaDefault = Number(draft.down_payment_default_percent);
     const primaMax = Number(draft.down_payment_max_percent);
     const reserveMin = Number(draft.reservation_min_percent);
     const termMin = Number(draft.payment_term_min);
@@ -114,6 +116,14 @@ function FinanceSettingsForm() {
       nextErrors.down_payment_max_percent = t("branding.finance.errorPercent");
     } else if (primaMin > primaMax) {
       nextErrors.down_payment_max_percent = t("branding.finance.errorOrder");
+    } else if (
+      !isValidPercent(primaDefault) ||
+      primaDefault < primaMin ||
+      primaDefault > primaMax
+    ) {
+      nextErrors.down_payment_default_percent = t(
+        "branding.finance.errorDefaultRange"
+      );
     }
     if (!isValidPercent(reserveMin)) {
       nextErrors.reservation_min_percent = t("branding.finance.errorPercent");
@@ -186,6 +196,7 @@ function FinanceSettingsForm() {
       const payload = {
         default_currency: currency,
         down_payment_min_percent: Math.round(primaMin),
+        down_payment_default_percent: Math.round(primaDefault),
         down_payment_max_percent: Math.round(primaMax),
         reservation_min_percent: reserveMin,
         payment_term_min: Math.round(termMin),
@@ -300,6 +311,38 @@ function FinanceSettingsForm() {
                 {errors.down_payment_min_percent && (
                   <p id="prima-min-error" role="alert" className={settingsErrorClass}>
                     {errors.down_payment_min_percent}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="prima-default" className={settingsLabelClass}>
+                  {t("branding.finance.primaDefault")}
+                </label>
+                <input
+                  id="prima-default"
+                  type="number"
+                  min="0"
+                  max="100"
+                  className={inputClass(errors.down_payment_default_percent)}
+                  value={draft.down_payment_default_percent ?? 50}
+                  onChange={(event) => {
+                    setField("down_payment_default_percent", event.target.value);
+                    clearError("down_payment_default_percent");
+                  }}
+                  aria-invalid={Boolean(errors.down_payment_default_percent)}
+                  aria-describedby="prima-default-help prima-default-error"
+                />
+                <p id="prima-default-help" className={settingsHelperClass}>
+                  {t("branding.finance.primaDefaultHint")}
+                </p>
+                {errors.down_payment_default_percent && (
+                  <p
+                    id="prima-default-error"
+                    role="alert"
+                    className={settingsErrorClass}
+                  >
+                    {errors.down_payment_default_percent}
                   </p>
                 )}
               </div>

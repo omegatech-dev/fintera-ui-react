@@ -120,6 +120,7 @@ beforeEach(() => {
   localStorage.clear();
   settingsHolder.settings = {
     ...DEFAULT_GENERAL_SETTINGS,
+    down_payment_default_percent: 20,
     require_identity_document: false,
     require_tax_document: false,
   };
@@ -307,6 +308,7 @@ describe("Reserve page submit errors", () => {
   it("blocks the request before the API when the policy requires documents", async () => {
     settingsHolder.settings = {
       ...DEFAULT_GENERAL_SETTINGS,
+    down_payment_default_percent: 20,
       require_identity_document: true,
       require_tax_document: false,
     };
@@ -461,6 +463,7 @@ describe("Reserve page financing payload", () => {
   it("sends the declared prima and the derived date from the configured cash window", async () => {
     settingsHolder.settings = {
       ...DEFAULT_GENERAL_SETTINGS,
+    down_payment_default_percent: 20,
       require_identity_document: false,
       require_tax_document: false,
       cash_payment_due_months: 9,

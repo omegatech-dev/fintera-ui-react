@@ -428,7 +428,7 @@ describe("ReserveWizard seller question", () => {
       await screen.findByLabelText("Reservation amount")
     ).toBeInTheDocument();
     expect(
-      screen.getByText(`Minimum 20%: ${fmt(150000, "USD")}`)
+      screen.getByText(`Minimum 10%: ${fmt(75000, "USD")}`)
     ).toBeInTheDocument();
   });
 });
@@ -499,7 +499,7 @@ describe("ReserveWizard client identity rules", () => {
 });
 
 describe("ReserveWizard financing rules", () => {
-  it("defaults the prima to the admin minimum and shows the payment plan", async () => {
+  it("defaults the prima to the configured default percentage and shows the payment plan", async () => {
     renderWizard();
     await reachFinancing();
 
@@ -507,12 +507,12 @@ describe("ReserveWizard financing rules", () => {
     const reserve = screen.getByLabelText("Reservation amount");
     const term = screen.getByLabelText("Financing term");
 
-    expect(prima.value).toBe("150000");
-    expect(prima).toHaveAttribute("min", "150000");
+    expect(prima.value).toBe("375000");
+    expect(prima).toHaveAttribute("min", "75000");
     expect(prima).toHaveAttribute("max", "600000");
-    expect(reserve.value).toBe("75000");
-    expect(reserve).toHaveAttribute("min", "75000");
-    expect(reserve).toHaveAttribute("max", "150000");
+    expect(reserve.value).toBe("187500");
+    expect(reserve).toHaveAttribute("min", "187500");
+    expect(reserve).toHaveAttribute("max", "375000");
     expect(term.value).toBe("12");
     expect(term).toHaveAttribute("min", "3");
     expect(term).toHaveAttribute("max", "24");
@@ -532,6 +532,25 @@ describe("ReserveWizard financing rules", () => {
     expect(
       screen.getByText(/Dates are estimates\. The balance is split into 12/)
     ).toBeInTheDocument();
+  });
+
+  it("uses a non-reference default and range from the configured settings", async () => {
+    renderWizard({
+      downPaymentMinPercent: 25,
+      downPaymentDefaultPercent: 60,
+      downPaymentMaxPercent: 75,
+    });
+    await reachFinancing();
+
+    const prima = screen.getByLabelText("Initial down payment");
+    expect(prima.value).toBe("450000");
+    expect(prima).toHaveAttribute("min", "187500");
+    expect(prima).toHaveAttribute("max", "562500");
+
+    fireEvent.change(prima, { target: { value: "1000" } });
+    expect(screen.getByLabelText("Initial down payment").value).toBe("187500");
+    fireEvent.change(prima, { target: { value: "700000" } });
+    expect(screen.getByLabelText("Initial down payment").value).toBe("562500");
   });
 
   it("shows the policy hours from the settings, not a hardcoded value", async () => {
@@ -590,7 +609,7 @@ describe("ReserveWizard financing rules", () => {
 
     const prima = screen.getByLabelText("Initial down payment");
     fireEvent.change(prima, { target: { value: "1000" } });
-    expect(screen.getByLabelText("Initial down payment").value).toBe("150000");
+    expect(screen.getByLabelText("Initial down payment").value).toBe("75000");
   });
 
   it("seeds bank with the policy prima and reserve and requires no date", async () => {
@@ -601,12 +620,12 @@ describe("ReserveWizard financing rules", () => {
 
     const prima = screen.getByLabelText("Initial down payment");
     const reserve = screen.getByLabelText("Reservation amount");
-    expect(prima.value).toBe("150000");
-    expect(prima).toHaveAttribute("min", "150000");
+    expect(prima.value).toBe("375000");
+    expect(prima).toHaveAttribute("min", "75000");
     expect(prima).toHaveAttribute("max", "600000");
-    expect(reserve.value).toBe("75000");
-    expect(reserve).toHaveAttribute("min", "75000");
-    expect(reserve).toHaveAttribute("max", "150000");
+    expect(reserve.value).toBe("187500");
+    expect(reserve).toHaveAttribute("min", "187500");
+    expect(reserve).toHaveAttribute("max", "375000");
     expect(
       screen.queryByLabelText(/Maximum payment date/)
     ).not.toBeInTheDocument();
@@ -625,12 +644,12 @@ describe("ReserveWizard financing rules", () => {
 
     const prima = screen.getByLabelText("Initial down payment");
     const reserve = screen.getByLabelText("Reservation amount");
-    expect(prima.value).toBe("150000");
-    expect(prima).toHaveAttribute("min", "150000");
+    expect(prima.value).toBe("375000");
+    expect(prima).toHaveAttribute("min", "75000");
     expect(prima).toHaveAttribute("max", "600000");
-    expect(reserve.value).toBe("75000");
-    expect(reserve).toHaveAttribute("min", "75000");
-    expect(reserve).toHaveAttribute("max", "150000");
+    expect(reserve.value).toBe("187500");
+    expect(reserve).toHaveAttribute("min", "187500");
+    expect(reserve).toHaveAttribute("max", "375000");
 
     // No selector: the due date comes from the configured months (default 6).
     expect(
@@ -647,8 +666,8 @@ describe("ReserveWizard financing rules", () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
     expect(onSubmit.mock.calls[0][0]).toMatchObject({
       financingType: "cash",
-      downPayment: "150000",
-      reserveAmount: "75000",
+      downPayment: "375000",
+      reserveAmount: "187500",
       maxPaymentDate: cashDate(6),
     });
   });
@@ -691,8 +710,8 @@ describe("ReserveWizard financing rules", () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
     expect(onSubmit.mock.calls[0][0]).toMatchObject({
       financingType: "bank",
-      downPayment: "150000",
-      reserveAmount: "75000",
+      downPayment: "375000",
+      reserveAmount: "187500",
       maxPaymentDate: "",
     });
   });
@@ -777,8 +796,8 @@ describe("ReserveWizard financing rules", () => {
         expect(financingPreviewAPI.preview).toHaveBeenCalledWith(
           {
             price: 750000,
-            reserve: 75000,
-            down_payment: 150000,
+            reserve: 187500,
+            down_payment: 375000,
             payment_term: 3,
             financing_type: "cash",
             max_payment_date: cashDate(6),
@@ -803,8 +822,8 @@ describe("ReserveWizard financing rules", () => {
         expect(financingPreviewAPI.preview).toHaveBeenCalledWith(
           {
             price: 750000,
-            reserve: 75000,
-            down_payment: 150000,
+            reserve: 187500,
+            down_payment: 375000,
             payment_term: 12,
             financing_type: "direct",
           },
@@ -839,7 +858,7 @@ describe("ReserveWizard financing rules", () => {
       timeout: 2500,
     });
     const rows = screen.getByText("Installment 1 of 12").closest("section");
-    expect(within(rows).getAllByText(/50,000/).length).toBeGreaterThan(1);
+    expect(within(rows).getAllByText(/31,250/).length).toBeGreaterThan(1);
   });
 
   it("surfaces a preview pricing code as the matching field error without hiding the plan", async () => {
@@ -1157,8 +1176,8 @@ describe("ReserveWizard draft persistence", () => {
       await screen.findByRole("heading", { name: "Financing plan" })
     ).toBeInTheDocument();
 
-    expect(screen.getByLabelText("Initial down payment").value).toBe("150000");
-    expect(screen.getByLabelText("Reservation amount").value).toBe("75000");
+    expect(screen.getByLabelText("Initial down payment").value).toBe("375000");
+    expect(screen.getByLabelText("Reservation amount").value).toBe("187500");
   });
 
   it("re-clamps restored cash drafts onto the prima bounds and uses the configured due window", async () => {
@@ -1182,8 +1201,8 @@ describe("ReserveWizard draft persistence", () => {
       await screen.findByRole("heading", { name: "Financing plan" })
     ).toBeInTheDocument();
 
-    expect(screen.getByLabelText("Initial down payment").value).toBe("150000");
-    expect(screen.getByLabelText("Reservation amount").value).toBe("150000");
+    expect(screen.getByLabelText("Initial down payment").value).toBe("375000");
+    expect(screen.getByLabelText("Reservation amount").value).toBe("375000");
     // The old draft date is ignored: the configured months define the date.
     expect(cashHint(6)).toBeInTheDocument();
   });

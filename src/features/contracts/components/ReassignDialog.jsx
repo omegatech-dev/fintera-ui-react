@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faXmark } from "@fortawesome/free-solid-svg-icons";
 import { Button, Dialog, Field, Input, Toggle } from "@/shared/ui";
 import { useLocale } from "@/contexts/LocaleContext";
 import { sellerApi } from "@/features/seller/api";
@@ -82,11 +84,30 @@ function ReassignDialog({ open, contract, onClose, onSubmit, loading = false }) 
     <Dialog
       open={open}
       onClose={onClose}
+      ariaLabel={t("contracts.assignment.dialogTitle")}
       size="md"
-      title={t("contracts.assignment.dialogTitle")}
-      description={t("contracts.assignment.dialogDescription")}
+      side="right"
+      flush
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="flex h-12 items-center justify-between rounded-t-sheet border-b border-line px-4">
+        <h2 className="text-label font-bold text-ink">
+          {t("contracts.assignment.dialogTitle")}
+        </h2>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={t("common.close")}
+          className="flex h-8 w-8 items-center justify-center rounded-control text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink"
+        >
+          <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
+        </button>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-4 p-5">
+        <p className="text-body text-ink-3">
+          {t("contracts.assignment.dialogDescription")}
+        </p>
+
         {commissionPaid && (
           <p className="rounded-control border border-warning/40 bg-warning-soft p-3 text-label text-warning">
             {t("contracts.assignment.paidWarning")}

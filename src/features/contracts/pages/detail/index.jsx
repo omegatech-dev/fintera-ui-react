@@ -12,12 +12,17 @@ import {
   faEllipsisVertical,
   faExclamationTriangle,
   faLocationDot,
+  faPen,
   faReceipt,
   faUser,
-  faWallet,
 } from "@fortawesome/free-solid-svg-icons";
 import AuthContext from "@/contexts/AuthContext";
 import { useLocale } from "@/contexts/LocaleContext";
+import {
+  DEFAULT_GENERAL_SETTINGS,
+  resolveSettingsNumber,
+  useGeneralSettings,
+} from "@/contexts/generalSettings";
 import { useToast } from "@/contexts/ToastContext";
 import { sanitizeHtml } from "@/shared/utils/sanitizeHtml";
 import { formatStatus } from "@/shared/utils/formatStatus";
@@ -26,7 +31,6 @@ import { areaUnitLabel, linearUnitLabel } from "@/shared/utils/units";
 import { contractsApi } from "../../api";
 import { isAdminLike } from "@/shared/auth/roles";
 import { projectsApi } from "@/features/projects/api";
-import { hasPrima } from "../../utils/financing";
 import {
   Button,
   Card,
@@ -40,6 +44,10 @@ import {
 } from "@/shared/ui";
 import { confirmDialog } from "@/shared/ui/ConfirmProvider";
 import CreditScoreCard from "../../components/CreditScoreCard";
+import ConditionsCard from "../../components/ConditionsCard";
+import ClientCard from "../../components/ClientCard";
+import LotOverviewCard from "../../components/LotOverviewCard";
+import AdjustConditionsSheet from "../../components/AdjustConditionsSheet";
 import DocumentsTab from "../../components/ContractDetails/tabs/DocumentsTab";
 import PaymentSchedulePanel from "../../components/PaymentSchedulePanel";
 import RejectionModal from "../../components/RejectionModal";
@@ -145,6 +153,31 @@ function ContractDetail() {
   const { user } = useContext(AuthContext);
   const { t } = useLocale();
   const { showToast } = useToast();
+  const { settings: generalSettings } = useGeneralSettings();
+  const downPaymentMinPercent = resolveSettingsNumber(
+    generalSettings.down_payment_min_percent,
+    DEFAULT_GENERAL_SETTINGS.down_payment_min_percent
+  );
+  const downPaymentDefaultPercent = resolveSettingsNumber(
+    generalSettings.down_payment_default_percent,
+    DEFAULT_GENERAL_SETTINGS.down_payment_default_percent
+  );
+  const downPaymentMaxPercent = resolveSettingsNumber(
+    generalSettings.down_payment_max_percent,
+    DEFAULT_GENERAL_SETTINGS.down_payment_max_percent
+  );
+  const reservationMinPercent = resolveSettingsNumber(
+    generalSettings.reservation_min_percent,
+    DEFAULT_GENERAL_SETTINGS.reservation_min_percent
+  );
+  const paymentTermMin = resolveSettingsNumber(
+    generalSettings.payment_term_min,
+    DEFAULT_GENERAL_SETTINGS.payment_term_min
+  );
+  const paymentTermMax = resolveSettingsNumber(
+    generalSettings.payment_term_max,
+    DEFAULT_GENERAL_SETTINGS.payment_term_max
+  );
   const [contract, setContract] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -165,7 +198,10 @@ function ContractDetail() {
   const [savingNote, setSavingNote] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
   const [rejectionOpen, setRejectionOpen] = useState(false);
-  const [paymentRequestToken, setPaymentRequestToken] = useState(0);
+  const [sheetMode, setSheetMode] = useState(null);
+  const [adjusting, setAdjusting] = useState(false);
+  const [adjustError, setAdjustError] = useState("");
+  const [adjustUnavailable, setAdjustUnavailable] = useState(false);
   const [lotDetails, setLotDetails] = useState(null);
   const [lotLoading, setLotLoading] = useState(false);
   const [assignments, setAssignments] = useState([]);
@@ -331,7 +367,7 @@ function ContractDetail() {
     }
   };
 
-  const handleApprove = async () => {
+  const handleApprove = async (conditions) => {
     if (actionLoading) return;
     if (!contract?.id) {
       showToast(t("contracts.approveError"), "error");
@@ -342,8 +378,10 @@ function ContractDetail() {
       await contractsApi.approve(
         contract.project_id,
         contract.lot_id,
-        contract.id
+        contract.id,
+        conditions
       );
+      setSheetMode(null);
       showToast(t("contracts.approvedSuccess"), "success");
       await refreshContract();
     } catch (err) {
@@ -356,6 +394,7 @@ function ContractDetail() {
         err?.message && err.message !== "Something went wrong"
           ? ` ${err.message}`
           : "";
+      setAdjustError(err?.message || t("contracts.approveError"));
       showToast(`${t("contracts.approveError")}${detail}`, "error");
     } finally {
       setActionLoading(false);
@@ -539,25 +578,13 @@ function ContractDetail() {
   // The API exposes balance as paid - total: negative means an outstanding
   // debt, positive means the client overpaid (credit in their favor).
   const balance = Number(contract.balance ?? paid - total);
-  // Bank is a prima-bearing modality like direct: down_payment stores the
-  // total prima, so financed = amount − prima. Cash keeps the reserve-only
-  // breakdown and zero-prima legacy bank contracts render without a prima row.
-  const financingType = String(contract.financing_type || "").toLowerCase();
-  const isBankFinancing = financingType === "bank";
-  const isCashFinancing = financingType === "cash";
-  const primaTotal = hasPrima(financingType)
-    ? Number(contract.down_payment || 0)
-    : 0;
-  const primaBalance = Math.max(primaTotal - Number(contract.reserve_amount || 0), 0);
-  const financedAmount = Math.max(
-    Number(total || 0) -
-      (primaTotal || Number(contract.reserve_amount || 0)),
-    0
-  );
   const hasCredit = balance > 0;
   const rawNote = contract.note ?? contract.notes ?? "";
   const noteContent = typeof rawNote === "string" ? rawNote : "";
   const status = contract.status?.toLowerCase();
+  const isActiveContract = status === "approved" || status === "signed";
+  const paidPercent =
+    total > 0 ? Math.min(Math.max((paid / total) * 100, 0), 100) : 0;
   const isCancelled = status === "cancelled" || status === "canceled";
   const isClosed = status === "closed";
   const isAdmin = user?.role === "admin";
@@ -571,11 +598,10 @@ function ContractDetail() {
     ["pending", "submitted", "rejected", "approved", "signed"].includes(status);
   const canEditNote =
     canManageContract && Boolean(contract.project_id && contract.lot_id);
-  const canRegisterPayment =
-    user?.role !== "seller" &&
-    !isCancelled &&
-    !isClosed &&
-    status !== "rejected";
+  const canAdjustConditions =
+    isAdmin &&
+    !adjustUnavailable &&
+    ["approved", "signed"].includes(status);
   const hasLot = Boolean(contract.project_id && contract.lot_id);
   // The repair action only makes sense for approved contracts whose schedule
   // never got generated beyond the reservation payment.
@@ -616,6 +642,61 @@ function ContractDetail() {
           ? t("contracts.rejectedNotice")
           : t("contracts.pendingReview");
 
+  const handleAdjustConditions = async (payload) => {
+    if (!contract?.guid || adjusting) return;
+    setAdjusting(true);
+    setAdjustError("");
+    try {
+      await contractsApi.updateContractConditions(contract.guid, payload);
+      showToast(t("contracts.adjustConditions.saved"), "success");
+      setSheetMode(null);
+      await refreshContract();
+    } catch (err) {
+      if (err?.status === 404 || err?.status === 405) {
+        setAdjustUnavailable(true);
+        setSheetMode(null);
+        showToast(t("contracts.adjustConditions.unavailable"), "error");
+      } else if (err?.code === "PAYMENTS_IN_REVIEW") {
+        setAdjustError(t("contracts.adjustConditions.paymentsInReview"));
+      } else {
+        setAdjustError(
+          err?.message || t("contracts.adjustConditions.error")
+        );
+      }
+    } finally {
+      setAdjusting(false);
+    }
+  };
+
+  const openAdjustConditions = () => {
+    setAdjustError("");
+    setSheetMode("adjust");
+  };
+
+  const openApproval = () => {
+    setAdjustError("");
+    setSheetMode("approve");
+  };
+
+  const handleEditClient = () => {
+    if (contract.applicant_user_id) {
+      navigate(`/users/${contract.applicant_user_id}/edit`);
+      return;
+    }
+    navigate("/users", {
+      state: {
+        selectedUserId: contract.applicant_identity,
+        selectedUserName: contract.applicant_name,
+        selectedUserPhone: contract.applicant_phone,
+      },
+    });
+  };
+
+  const handleViewPlan = () => {
+    if (!contract.project_id) return;
+    navigate(`/projects/${contract.project_id}?tab=media`);
+  };
+
   const actionItems = [];
 
   if (isAdmin) {
@@ -638,6 +719,14 @@ function ContractDetail() {
       label: t("contracts.viewLot"),
       icon: <FontAwesomeIcon icon={faLocationDot} className="w-3.5" />,
       onSelect: openLotDetails,
+    });
+  }
+
+  if (canAdjustConditions) {
+    actionItems.push({
+      label: t("contracts.adjustConditions.open"),
+      icon: <FontAwesomeIcon icon={faPen} className="w-3.5" />,
+      onSelect: openAdjustConditions,
     });
   }
 
@@ -680,10 +769,6 @@ function ContractDetail() {
   const recentEntries = (contract.ledger_entries || []).slice(0, 4);
   const upcoming = schedule.filter((item) => item.status !== "paid").slice(0, 4);
 
-  const registerPayment = () => {
-    setTab("cronograma");
-    setPaymentRequestToken((value) => value + 1);
-  };
 
   return (
     <main className="page-shell min-h-screen w-full bg-canvas px-4 pb-8 sm:px-6 xl:px-[48px] xl:pb-[48px]">
@@ -732,33 +817,15 @@ function ContractDetail() {
             </div>
           </div>
           <div className="flex w-full max-w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
-            <Button
-              variant="secondary"
-              className="hidden sm:inline-flex"
-              onClick={handleDownloadPdf}
-            >
-              <FontAwesomeIcon icon={faDownload} />
-              {t("contracts.downloadPdf")}
-            </Button>
             {canApprove && (
               <Button
                 className="grow sm:grow-0"
                 loading={actionLoading}
                 disabled={actionLoading}
-                onClick={handleApprove}
+                onClick={openApproval}
               >
                 <FontAwesomeIcon icon={faCheckCircle} />
                 {t("contracts.approve")}
-              </Button>
-            )}
-            {canRegisterPayment && nextPayment && (
-              <Button
-                variant={canApprove ? "secondary" : "primary"}
-                className="grow sm:grow-0"
-                onClick={registerPayment}
-              >
-                <FontAwesomeIcon icon={faWallet} />
-                {t("contracts.registerPayment")}
               </Button>
             )}
             {actionItems.length > 0 && (
@@ -775,7 +842,7 @@ function ContractDetail() {
           <KpiCard
             label={t("contracts.totalValue")}
             value={money(total)}
-            caption={`${contract.payment_term || 0} ${t("contracts.months").toLowerCase()} · ${contract.interest_rate ?? 0}%`}
+            caption={`${contract.payment_term || 0} ${t("contracts.months").toLowerCase()}`}
             index={0}
           />
           <KpiCard
@@ -841,10 +908,37 @@ function ContractDetail() {
                     </p>
                   </div>
                 </div>
+                {isActiveContract && (
+                  <div className="mt-3">
+                    <div
+                      className="h-2 w-full overflow-hidden rounded-full bg-line"
+                      role="img"
+                      aria-label={t("contracts.paidProgress", {
+                        percent: Math.round(paidPercent),
+                        paid: money(paid),
+                        total: money(total),
+                      })}
+                    >
+                      <div
+                        className="h-full rounded-full bg-brand transition-[width] duration-300 motion-reduce:transition-none"
+                        style={{ width: `${paidPercent}%` }}
+                      />
+                    </div>
+                    <p className="mt-1.5 text-micro font-medium text-ink-3">
+                      {t("contracts.paidProgress", {
+                        percent: Math.round(paidPercent),
+                        paid: money(paid),
+                        total: money(total),
+                      })}
+                    </p>
+                  </div>
+                )}
                 <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line/60 pt-3 text-micro text-ink-3">
-                  <span>
-                    {t("contracts.paid")}: {money(paid)}
-                  </span>
+                  {!isActiveContract && (
+                    <span>
+                      {t("contracts.paid")}: {money(paid)}
+                    </span>
+                  )}
                   <span>
                     {contract.payment_term || 0} {t("contracts.months").toLowerCase()}
                   </span>
@@ -864,7 +958,7 @@ function ContractDetail() {
                     onClick={() => setTab("cronograma")}
                     className="text-label font-semibold text-brand-strong hover:underline"
                   >
-                    {t("common.viewAll")}
+                    {t("contracts.viewSchedule")}
                   </button>
                 }
                 bodyClassName="px-5 pb-2 pt-3"
@@ -895,6 +989,45 @@ function ContractDetail() {
                   </ul>
                 )}
               </Card>
+
+              <div className="grid gap-3.5 lg:grid-cols-2">
+                <LotOverviewCard
+                  contract={contract}
+                  lotStatusLabel={lotStatusLabel}
+                  lotStatusTone={LOT_TONES[lotStatus] || "neutral"}
+                  lotArea={lotArea}
+                  lotUnit={lotUnit}
+                  lotDimensions={lotDimensions}
+                  lotPrice={lotPrice}
+                  actionLoading={lotLoading}
+                  onViewLot={openLotDetails}
+                  onViewPlan={handleViewPlan}
+                />
+
+                <AssignmentCard
+                  contract={contract}
+                  history={assignments}
+                  loading={assignmentsLoading}
+                  isAdmin={isAdmin}
+                  onReassign={() => setReassignOpen(true)}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-3.5">
+              <ClientCard
+                contract={contract}
+                canEdit={isAdmin}
+                onEdit={handleEditClient}
+              />
+
+              <CreditScoreCard creditScore={contract.applicant_credit_score} />
+
+              <ConditionsCard
+                contract={contract}
+                canEdit={canAdjustConditions}
+                onAdjust={openAdjustConditions}
+              />
 
               <Card
                 title={t("contracts.recentActivity")}
@@ -937,221 +1070,6 @@ function ContractDetail() {
                 )}
               </Card>
             </div>
-
-            <div className="space-y-3.5">
-              <Card title={t("contracts.clientCard")} bodyClassName="px-5 pb-5 pt-3">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-info-soft text-title font-bold uppercase text-info">
-                    {contract.applicant_name?.charAt(0) || "?"}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="truncate text-body-lg font-bold text-ink">
-                      {contract.applicant_name || "—"}
-                    </p>
-                    <p className="truncate text-micro text-ink-3">
-                      {contract.applicant_identity || "—"}
-                    </p>
-                  </div>
-                </div>
-                <dl className="mt-3 space-y-1.5 border-t border-line pt-3 text-label">
-                  <div className="flex justify-between gap-3">
-                    <dt className="text-ink-3">{t("contractDetailsModal.phone")}</dt>
-                    <dd className="font-semibold text-ink">
-                      {contract.applicant_phone || "—"}
-                    </dd>
-                  </div>
-                  <div className="flex justify-between gap-3">
-                    <dt className="text-ink-3">{t("contractDetailsModal.identity")}</dt>
-                    <dd className="font-semibold text-ink">
-                      {contract.applicant_identity || "—"}
-                    </dd>
-                  </div>
-                </dl>
-                {contract.applicant_credit_score !== undefined &&
-                  contract.applicant_credit_score !== null && (
-                    <div className="mt-3">
-                      <CreditScoreCard creditScore={contract.applicant_credit_score} />
-                    </div>
-                  )}
-              </Card>
-
-              <AssignmentCard
-                contract={contract}
-                history={assignments}
-                loading={assignmentsLoading}
-                isAdmin={isAdmin}
-                onReassign={() => setReassignOpen(true)}
-              />
-
-              <Card
-                title={t("contracts.lotCard")}
-                action={
-                  lotStatus ? (
-                    <Chip tone={LOT_TONES[lotStatus] || "neutral"}>
-                      {lotStatusLabel}
-                    </Chip>
-                  ) : null
-                }
-                bodyClassName="px-5 pb-5 pt-3"
-              >
-                {hasLot ? (
-                  <>
-                    <div className="min-w-0">
-                      <p className="truncate text-body-lg font-bold text-ink">
-                        {contract.lot_name || "—"}
-                      </p>
-                      <p className="truncate text-micro text-ink-3">
-                        {contract.project_name || "—"}
-                      </p>
-                    </div>
-                    <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5 border-t border-line pt-3 text-label">
-                      <div>
-                        <dt className="text-micro text-ink-3">
-                          {t("projects.area")}
-                        </dt>
-                        <dd className="font-semibold text-ink">
-                          {lotArea ? `${lotArea} ${lotUnit}` : "—"}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="text-micro text-ink-3">
-                          {t("projects.dimensions")}
-                        </dt>
-                        <dd className="font-semibold text-ink">{lotDimensions}</dd>
-                      </div>
-                      <div>
-                        <dt className="text-micro text-ink-3">
-                          {t("contracts.unit")}
-                        </dt>
-                        <dd className="font-semibold text-ink">{lotUnit}</dd>
-                      </div>
-                      <div>
-                        <dt className="text-micro text-ink-3">
-                          {t("contracts.price")}
-                        </dt>
-                        <dd className="font-semibold text-ink">
-                          {money(lotPrice)}
-                        </dd>
-                      </div>
-                    </dl>
-                    {contract.lot_address && (
-                      <p className="mt-3 text-label text-ink-3">
-                        {contract.lot_address}
-                      </p>
-                    )}
-                    <Button
-                      variant="secondary"
-                      className="mt-3 w-full"
-                      onClick={openLotDetails}
-                      loading={lotLoading}
-                    >
-                      <FontAwesomeIcon icon={faLocationDot} />
-                      {t("contracts.viewLotShort")}
-                    </Button>
-                  </>
-                ) : (
-                  <p className="text-body text-ink-3">{t("contracts.lotUnavailable")}</p>
-                )}
-              </Card>
-
-              <Card title={t("contracts.termsCard")} bodyClassName="px-5 pb-5 pt-3">
-                <dl className="space-y-1.5 text-label">
-                  <div className="flex justify-between gap-3">
-                    <dt className="text-ink-3">{t("contracts.financingType")}</dt>
-                    <dd className="font-bold capitalize text-ink">
-                      {contract.financing_type
-                        ? t(`contracts.financingTypes.${contract.financing_type.toLowerCase()}`) ||
-                          contract.financing_type
-                        : "—"}
-                    </dd>
-                  </div>
-                  <div className="flex justify-between gap-3">
-                    <dt className="text-ink-3">{t("contracts.months")}</dt>
-                    <dd className="font-bold text-ink">
-                      {contract.payment_term || "—"}
-                    </dd>
-                  </div>
-                  <div className="flex justify-between gap-3">
-                    <dt className="text-ink-3">{t("contracts.rate")}</dt>
-                    <dd className="font-bold text-ink">
-                      {contract.interest_rate ?? 0}%
-                    </dd>
-                  </div>
-                  <div className="flex justify-between gap-3">
-                    <dt className="text-ink-3">{t("contracts.reserve")}</dt>
-                    <dd className="font-bold text-ink">
-                      {money(contract.reserve_amount)}
-                    </dd>
-                  </div>
-                  <div className="flex justify-between gap-3">
-                    <dt className="text-ink-3">{t("contracts.downPayment")}</dt>
-                    <dd className="font-bold text-ink">
-                      {money(contract.down_payment)}
-                    </dd>
-                  </div>
-                  {(isBankFinancing || isCashFinancing) && (
-                    <div className="flex justify-between gap-3">
-                      <dt className="text-ink-3">
-                        {t("contracts.maxPaymentDate")}
-                      </dt>
-                      <dd className="font-bold text-ink">
-                        {contract.max_payment_date
-                          ? formatDate(contract.max_payment_date)
-                          : "—"}
-                      </dd>
-                    </div>
-                  )}
-                  {primaTotal > 0 && (
-                    <>
-                      <div className="flex justify-between gap-3">
-                        <dt className="text-ink-3">
-                          {t("contracts.primaBalance")}
-                        </dt>
-                        <dd className="font-bold text-ink">
-                          {money(primaBalance)}
-                        </dd>
-                      </div>
-                      <div className="flex justify-between gap-3">
-                        <dt className="text-ink-3">{t("contracts.financed")}</dt>
-                        <dd className="font-bold text-ink">
-                          {money(financedAmount)}
-                        </dd>
-                      </div>
-                    </>
-                  )}
-                </dl>
-              </Card>
-
-              <Card title={t("contracts.documentsCard")} bodyClassName="px-5 pb-5 pt-3">
-                <div className="space-y-2">
-                  <button
-                    type="button"
-                    onClick={handleDownloadPdf}
-                    className="flex w-full items-center justify-between gap-3 rounded-control border border-line px-3 py-2 text-left hover:bg-surface-2"
-                  >
-                    <span className="text-label font-semibold text-ink">
-                      {t("contracts.downloadPdf")}
-                    </span>
-                    <FontAwesomeIcon icon={faDownload} className="text-ink-3" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setTab("documentos")}
-                    className="flex w-full items-center justify-between gap-3 rounded-control border border-line px-3 py-2 text-left hover:bg-surface-2"
-                  >
-                    <span className="text-label font-semibold text-ink">
-                      {t("contracts.documents")}
-                    </span>
-                    <span className="text-micro text-ink-3">
-                      {
-                        (contract.payment_schedule || []).filter((row) => row.has_receipt)
-                          .length
-                      }
-                    </span>
-                  </button>
-                </div>
-              </Card>
-            </div>
           </div>
         )}
 
@@ -1183,8 +1101,6 @@ function ContractDetail() {
             )}
             <PaymentSchedulePanel
               contract={contract}
-              openNextPaymentToken={paymentRequestToken}
-              onRequestHandled={() => setPaymentRequestToken(0)}
               onChanged={refreshContract}
               title={t("contracts.paymentSchedule")}
               subtitle={t("contracts.installmentsRemaining", {
@@ -1360,6 +1276,24 @@ function ContractDetail() {
         onClose={() => setReassignOpen(false)}
         onSubmit={handleReassign}
         loading={reassigning}
+      />
+
+      <AdjustConditionsSheet
+        open={Boolean(sheetMode)}
+        contract={contract}
+        mode={sheetMode || "adjust"}
+        loading={adjusting || actionLoading}
+        submitError={adjustError}
+        minPercent={downPaymentMinPercent}
+        defaultPercent={downPaymentDefaultPercent}
+        maxPercent={downPaymentMaxPercent}
+        reservationMinPercent={reservationMinPercent}
+        paymentTermMin={paymentTermMin}
+        paymentTermMax={paymentTermMax}
+        onClose={() => setSheetMode(null)}
+        onSubmit={
+          sheetMode === "approve" ? handleApprove : handleAdjustConditions
+        }
       />
 
       {lotDetails && (

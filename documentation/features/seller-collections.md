@@ -47,9 +47,13 @@ sync.
 - The panel is a right-side sheet with the expected amounts (installment plus
   late interest), the received amount (prefilled with the total, a lower amount
   registers a partial payment), transfer-only method, payment date, reference,
-  receipt and an optional note. It shows the installment it applies to and the
-  balance after the payment, and offers a WhatsApp reminder action that opens
-  the composed message directly in WhatsApp (no in-app preview).
+  receipt, the **originating bank** and an optional note. The receipt bank is
+  required: choose a catalog bank or **Other** with a free-text name. The
+  upload sends `bank_id` or `bank_name` with the multipart request; without a
+  bank the submit action stays disabled with an inline explanation. The panel
+  shows the installment it applies to and the balance after the payment, and
+  offers a WhatsApp reminder action that opens the composed message directly in
+  WhatsApp (no in-app preview).
 - If there is no pending payment, the row shows **Sin cuota pendiente** and the
   collect action is disabled.
 - After a successful upload the list reloads so the next installment advances.

@@ -108,6 +108,22 @@ vi.mock("../../../users/api", () => ({
   usersApi: { list: vi.fn() },
 }));
 
+vi.mock("@/features/banks/hooks/useFinancingBanks", () => ({
+  useFinancingBanks: () => ({
+    banks: [
+      {
+        id: 1,
+        name: "BAC Credomatic",
+        reference_down_payment_percent: 10,
+        active: true,
+      },
+    ],
+    loading: false,
+    error: null,
+    retry: vi.fn(),
+  }),
+}));
+
 import { financingPreviewAPI } from "../../api";
 
 const lot = {
@@ -125,7 +141,12 @@ beforeEach(() => {
     require_tax_document: false,
   };
   projectsApi.getLot.mockResolvedValue({ lot });
-  projectsApi.get.mockResolvedValue({ project: { name: "Portal Mar de Plata" } });
+  projectsApi.get.mockResolvedValue({
+    project: {
+      name: "Portal Mar de Plata",
+      direct_financing_markup_percent: 0,
+    },
+  });
   projectsApi.listPaymentInstructionsCached.mockResolvedValue({
     payment_instructions: [
       {
@@ -211,6 +232,9 @@ const attachReceipt = () => {
     target: {
       files: [new File(["transfer"], "receipt.png", { type: "image/png" })],
     },
+  });
+  fireEvent.change(screen.getByLabelText(/Originating bank/), {
+    target: { value: "1" },
   });
 };
 
@@ -448,6 +472,9 @@ describe("Reserve page financing payload", () => {
 
     await reachFinancingStep();
     fireEvent.click(screen.getByRole("radio", { name: "Bank" }));
+    fireEvent.change(screen.getByLabelText(/Financing bank/), {
+      target: { value: "1" },
+    });
     await reachDocumentsStep();
 
     await waitFor(() =>
@@ -455,7 +482,8 @@ describe("Reserve page financing payload", () => {
     );
     const [, , formData] = projectsApi.createContract.mock.calls[0];
     expect(formData.get("contract[financing_type]")).toBe("bank");
-    expect(formData.get("contract[down_payment]")).toBe("150000");
+    expect(formData.get("contract[bank_id]")).toBe("1");
+    expect(formData.get("contract[down_payment]")).toBe("75000");
     expect(formData.get("contract[reserve_amount]")).toBe("75000");
     expect(formData.has("contract[max_payment_date]")).toBe(false);
   });
@@ -481,7 +509,7 @@ describe("Reserve page financing payload", () => {
     const [, , formData] = projectsApi.createContract.mock.calls[0];
     expect(formData.get("contract[financing_type]")).toBe("cash");
     expect(formData.get("contract[down_payment]")).toBe("150000");
-    expect(formData.get("contract[reserve_amount]")).toBe("75000");
+    expect(formData.get("contract[reserve_amount]")).toBe("100000");
     // The date is derived from the setting, never typed or chosen by the seller.
     expect(formData.get("contract[max_payment_date]")).toBe(cashDate(9));
   });

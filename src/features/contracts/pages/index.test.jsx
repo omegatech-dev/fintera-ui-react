@@ -36,6 +36,17 @@ vi.mock("@/features/seller/api", () => ({
   },
 }));
 
+vi.mock("@/features/banks/hooks/useFinancingBanks", () => ({
+  useFinancingBanks: () => ({
+    banks: [
+      { id: 4, name: "BAC Credomatic" },
+      { id: 5, name: "Banco Atlántida" },
+    ],
+    loading: false,
+    error: null,
+  }),
+}));
+
 vi.mock("@/hooks/useDebounce", () => ({
   default: (value) => value,
 }));
@@ -170,6 +181,59 @@ describe("Contracts list approval", () => {
   });
 });
 
+describe("Contracts list bank display and filter", () => {
+  const bankContract = {
+    ...pendingContract,
+    id: 22,
+    guid: "bank-guid",
+    financing_type: "bank",
+    bank_id: 4,
+    bank_name: "BAC Credomatic",
+  };
+
+  beforeEach(() => {
+    contractsApi.list.mockResolvedValue({
+      contracts: [bankContract],
+      pagination: { page: 1, per_page: 12, total: 1, total_pages: 1 },
+    });
+  });
+
+  it("shows the financing bank in the list", async () => {
+    renderPage();
+
+    expect(await screen.findAllByText("BAC Credomatic")).not.toHaveLength(0);
+    expect(screen.getByText("contracts.bank")).toBeInTheDocument();
+  });
+
+  it("filters the list by bank", async () => {
+    renderPage();
+
+    fireEvent.click(await screen.findByRole("button", { name: "common.filter" }));
+    fireEvent.change(
+      await screen.findByRole("combobox", {
+        name: "contracts.filters.financingTypeLabel",
+      }),
+      { target: { value: "bank" } }
+    );
+    const select = await screen.findByRole("combobox", {
+      name: "contracts.filters.bankLabel",
+    });
+    fireEvent.change(select, { target: { value: "4" } });
+
+    await waitFor(() =>
+      expect(contractsApi.list).toHaveBeenCalledWith(
+        expect.objectContaining({
+          bank_id: "4",
+          bank_name: "BAC Credomatic",
+        })
+      )
+    );
+    expect(
+      await screen.findByRole("button", { name: "contracts.filters.clearBank" })
+    ).toBeInTheDocument();
+  });
+});
+
 describe("Contracts list seller filter", () => {
   const renderAt = (entry) =>
     render(
@@ -283,12 +347,12 @@ describe("Contracts list financing filters", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows the bank input only for bank financing and filters by it", async () => {
+  it("shows the registry bank selector only for bank financing and filters by it", async () => {
     renderAt("/contracts");
 
     fireEvent.click(await screen.findByRole("button", { name: "common.filter" }));
     expect(
-      screen.queryByRole("textbox", { name: "contracts.filters.bankLabel" })
+      screen.queryByRole("combobox", { name: "contracts.filters.bankLabel" })
     ).not.toBeInTheDocument();
 
     const select = await screen.findByRole("combobox", {
@@ -296,16 +360,17 @@ describe("Contracts list financing filters", () => {
     });
     fireEvent.change(select, { target: { value: "bank" } });
 
-    const bank = await screen.findByRole("textbox", {
+    const bank = await screen.findByRole("combobox", {
       name: "contracts.filters.bankLabel",
     });
-    fireEvent.change(bank, { target: { value: "Atlántida" } });
+    fireEvent.change(bank, { target: { value: "5" } });
 
     await waitFor(() =>
       expect(contractsApi.list).toHaveBeenCalledWith(
         expect.objectContaining({
           financing_type: "bank",
-          bank_name: "Atlántida",
+          bank_id: "5",
+          bank_name: "Banco Atlántida",
         })
       )
     );

@@ -68,6 +68,44 @@ describe("AdjustConditionsSheet", () => {
     ).toBeInTheDocument();
   });
 
+  it("warns without blocking when the negotiated price equals the cash price", () => {
+    const onSubmit = vi.fn();
+    renderSheet({ onSubmit });
+
+    const warning = screen.getByText(/negotiated price/i);
+    expect(warning.closest("[role='status']")).not.toBeNull();
+    expect(warning).toHaveTextContent(/400,000/);
+
+    fireEvent.submit(screen.getByRole("dialog").querySelector("form"));
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ lot_price: 400000 })
+    );
+  });
+
+  it("warns when the negotiated price is below the cash price", () => {
+    renderSheet();
+
+    fireEvent.change(screen.getByLabelText("Lot price"), {
+      target: { value: "380000" },
+    });
+
+    expect(
+      screen.getByText(/negotiated price .* at or below the lot's cash price/i)
+    ).toBeInTheDocument();
+  });
+
+  it("does not warn when the negotiated price is above the cash price", () => {
+    renderSheet();
+
+    fireEvent.change(screen.getByLabelText("Lot price"), {
+      target: { value: "420000" },
+    });
+
+    expect(
+      screen.queryByText(/negotiated price .* at or below the lot's cash price/i)
+    ).not.toBeInTheDocument();
+  });
+
   it("moves the down payment range in 5,000 steps and keeps it in sync", () => {
     renderSheet();
 

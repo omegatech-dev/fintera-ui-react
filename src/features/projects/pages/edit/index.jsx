@@ -30,6 +30,7 @@ const INITIAL_VALUES = {
   commission_rate_direct: 0,
   commission_rate_bank: 0,
   commission_rate_cash: 0,
+  direct_financing_markup_percent: 0,
   delivery_date: "",
   project_type: "residential",
 };
@@ -37,6 +38,8 @@ const INITIAL_VALUES = {
 const hasText = (value) => String(value ?? "").trim().length > 0;
 const hasNumber = (value) =>
   String(value ?? "").trim() !== "" && Number.isFinite(Number(value));
+const isValidPercent = (value) =>
+  hasNumber(value) && Number(value) >= 0 && Number(value) <= 100;
 
 function EditProject() {
   const { t } = useLocale();
@@ -91,6 +94,8 @@ function EditProject() {
           commission_rate_direct: pdata.commission_rate_direct || 0,
           commission_rate_bank: pdata.commission_rate_bank || 0,
           commission_rate_cash: pdata.commission_rate_cash || 0,
+          direct_financing_markup_percent:
+            pdata.direct_financing_markup_percent || 0,
           delivery_date: rawDate ? rawDate.slice(0, 10) : "",
           project_type: pdata.project_type || "residential",
         };
@@ -121,6 +126,14 @@ function EditProject() {
     baseline !== null && JSON.stringify(values) !== baseline;
   const lotCountLocked =
     Number(reservedLots) > 0 || Number(soldLots) > 0;
+  const markupIsValid = isValidPercent(
+    values.direct_financing_markup_percent
+  );
+  const formErrors = {
+    direct_financing_markup_percent: markupIsValid
+      ? undefined
+      : t("projects.directFinancingMarkupInvalid"),
+  };
   const isValid =
     hasText(values.name) &&
     [
@@ -130,7 +143,8 @@ function EditProject() {
       values.commission_rate_direct,
       values.commission_rate_bank,
       values.commission_rate_cash,
-    ].every(hasNumber);
+    ].every(hasNumber) &&
+    markupIsValid;
 
   const handleChange = (field, value) => {
     setValues((previous) => ({ ...previous, [field]: value }));
@@ -150,6 +164,7 @@ function EditProject() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (!markupIsValid) return;
     setLoading(true);
     setError(null);
     try {
@@ -168,6 +183,9 @@ function EditProject() {
           commission_rate_direct: Number(values.commission_rate_direct),
           commission_rate_bank: Number(values.commission_rate_bank),
           commission_rate_cash: Number(values.commission_rate_cash),
+          direct_financing_markup_percent: Number(
+            values.direct_financing_markup_percent
+          ),
           delivery_date: values.delivery_date || null,
           project_type: values.project_type,
         },
@@ -273,6 +291,7 @@ function EditProject() {
               onCopyGuid={handleCopyGuid}
               currency={currency}
               lotCountLocked={lotCountLocked}
+              errors={formErrors}
             />
           </div>
 

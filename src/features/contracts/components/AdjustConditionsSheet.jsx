@@ -97,6 +97,18 @@ function AdjustConditionsSheet({
 
   const priceValue = Number(price);
   const hasPrice = Number.isFinite(priceValue) && priceValue > 0;
+  // The lot's list price is the cash price; for direct contracts the contract
+  // amount already carries the markup, so it is not the comparison base.
+  const cashPrice = useMemo(() => {
+    const raw =
+      contract?.lot_price ??
+      contract?.lot_effective_price ??
+      contract?.amount;
+    const value = Number(raw);
+    return Number.isFinite(value) && value > 0 ? value : 0;
+  }, [contract]);
+  const showNegotiatedPriceWarning =
+    hasPrice && cashPrice > 0 && priceValue <= cashPrice;
   const amountValue = Number(amount);
   const hasAmount = Number.isFinite(amountValue) && amountValue > 0;
   const derivedPercent = hasPrice && hasAmount ? (amountValue / priceValue) * 100 : 0;
@@ -314,6 +326,24 @@ function AdjustConditionsSheet({
             onChange={(event) => setPriceValue(event.target.value)}
           />
         </Field>
+
+        {showNegotiatedPriceWarning && (
+          <div
+            role="status"
+            className="flex items-start gap-2.5 rounded-control border border-warning/30 bg-warning-soft px-3.5 py-3"
+          >
+            <FontAwesomeIcon
+              icon={faTriangleExclamation}
+              className="mt-0.5 text-warning"
+            />
+            <p className="text-label font-medium text-ink-2">
+              {t("contracts.adjustConditions.negotiatedPriceWarning", {
+                price: formatCurrency(priceValue),
+                cashPrice: formatCurrency(cashPrice),
+              })}
+            </p>
+          </div>
+        )}
 
         <Field
           label={t("contracts.adjustConditions.primaLabel")}

@@ -102,6 +102,45 @@ describe("EditProject", () => {
     expect(await screen.findByText("projects.unpublished")).toBeInTheDocument();
   });
 
+  it("loads and saves the direct financing markup", async () => {
+    projectsApi.get.mockResolvedValue({
+      project: {
+        id: 1,
+        name: "Altos de Santa María",
+        direct_financing_markup_percent: 15,
+      },
+    });
+    const { container } = renderEdit();
+
+    const markup = await screen.findByLabelText("projects.directFinancingMarkup");
+    expect(markup).toHaveValue(15);
+
+    fireEvent.change(markup, { target: { value: "20" } });
+    fireEvent.submit(container.querySelector("form"));
+
+    await waitFor(() => expect(projectsApi.update).toHaveBeenCalled());
+    expect(
+      projectsApi.update.mock.calls[0][1].project
+        .direct_financing_markup_percent
+    ).toBe(20);
+  });
+
+  it("blocks a markup outside 0-100", async () => {
+    const { container } = renderEdit();
+    await screen.findByDisplayValue("Altos de Santa María");
+
+    fireEvent.change(
+      screen.getByLabelText("projects.directFinancingMarkup"),
+      { target: { value: "101" } }
+    );
+    fireEvent.submit(container.querySelector("form"));
+
+    expect(
+      screen.getByText("projects.directFinancingMarkupInvalid")
+    ).toBeInTheDocument();
+    expect(projectsApi.update).not.toHaveBeenCalled();
+  });
+
   it("still sends the edited project from the final action row", async () => {
     const { container } = renderEdit();
     const nameInput = await screen.findByDisplayValue("Altos de Santa María");

@@ -13,6 +13,11 @@ import { OVERDUE_AGE_BUCKETS } from "../utils/overdueAge";
 import { paymentsApi } from "../api";
 import { approvalDefaults } from "../utils/approval";
 import { fetchQuery } from "@/shared/api/queryCache";
+import { useFinancingBanks } from "@/features/banks/hooks/useFinancingBanks";
+import {
+  isReceiptBankValid,
+  OTHER_BANK_VALUE,
+} from "@/shared/forms/receiptBank";
 import AuthContext from "../../../contexts/AuthContext";
 import { useLocale } from "../../../contexts/LocaleContext";
 import { useToast } from "../../../contexts/ToastContext";
@@ -24,6 +29,7 @@ import {
   ErrorState,
   Input,
   Pagination,
+  Select,
   Skeleton,
   Table,
   Tabs,
@@ -98,6 +104,8 @@ function Payments() {
     initialOverdueAge ? "overdue" : searchParams.get("status") || ""
   );
   const [overdueAge, setOverdueAge] = useState(initialOverdueAge);
+  const [bankFilter, setBankFilter] = useState("");
+  const { banks: financingBanks } = useFinancingBanks({ activeOnly: true });
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [selectedPayment, setSelectedPayment] = useState(null);
@@ -193,8 +201,9 @@ function Payments() {
     if (overdueAge) obj.overdue_bucket = overdueAge;
     if (startDate) obj.start_date = startDate;
     if (endDate) obj.end_date = endDate;
+    if (bankFilter) obj.bank_id = bankFilter;
     return obj;
-  }, [searchTerm, status, overdueAge, startDate, endDate]);
+  }, [searchTerm, status, overdueAge, startDate, endDate, bankFilter]);
 
   const fetchPayments = useCallback(
     async ({ force = false } = {}) => {
@@ -507,14 +516,23 @@ function Payments() {
     }
   }, [approvalPayment]);
 
-  const handleApprove = async (fileToUpload = null) => {
+  const handleApprove = async (fileToUpload = null, bank = {}) => {
     if (!approvalPayment) return;
+    if (fileToUpload && !isReceiptBankValid(bank.bankId, bank.bankName)) {
+      showToast(t("receiptBank.required"), "error");
+      return;
+    }
     const paidTotal = (Number(editAmount) || 0) + (Number(editInterest) || 0);
     setApprovalLoading(true);
     try {
       if (fileToUpload) {
         const formData = new FormData();
         formData.append("receipt", fileToUpload);
+        if (bank.bankId && bank.bankId !== OTHER_BANK_VALUE) {
+          formData.append("bank_id", bank.bankId);
+        } else if (bank.bankName?.trim()) {
+          formData.append("bank_name", bank.bankName.trim());
+        }
         await paymentsApi.uploadReceipt(approvalPayment.id, formData);
       }
       await paymentsApi.approve(approvalPayment.id, { paid_amount: paidTotal });
@@ -695,6 +713,27 @@ function Payments() {
                 value={overdueAge}
                 onChange={handleOverdueAgeChange}
               />
+              <label className="flex h-10 items-center gap-2 rounded-control border border-line bg-surface px-3 text-label text-ink-3">
+                <span className="whitespace-nowrap">
+                  {t("payments.bankFilter")}
+                </span>
+                <Select
+                  value={bankFilter}
+                  onChange={(event) => {
+                    setBankFilter(event.target.value);
+                    setPage(1);
+                  }}
+                  className="h-9 border-0 bg-transparent px-0 text-label"
+                  aria-label={t("payments.bankFilter")}
+                >
+                  <option value="">{t("payments.allBanks")}</option>
+                  {financingBanks.map((bank) => (
+                    <option key={bank.id} value={bank.id}>
+                      {bank.name}
+                    </option>
+                  ))}
+                </Select>
+              </label>
             </div>
           </motion.div>
 
@@ -742,6 +781,7 @@ function Payments() {
                         paymentInfo={payment}
                         userRole={userRole}
                         refreshPayments={handleRefresh}
+                        banks={financingBanks}
                         isMobileCard
                         onViewPayment={() => {
                           setSelectedPayment(payment);
@@ -807,6 +847,7 @@ function Payments() {
               setEditInterest={setEditInterest}
               t={t}
               hasReceipt={approvalMeta.hasReceipt}
+              banks={financingBanks}
               handleDownloadReceipt={() => handleDownloadReceipt(approvalPayment)}
               mode={approvalMode}
             />

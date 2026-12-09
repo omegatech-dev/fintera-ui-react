@@ -28,6 +28,7 @@ const AdminSettings = lazy(() => import("./features/settings/pages/admin"));
 const Branding = lazy(() => import("./features/branding/pages"));
 const BrandingGeneral = lazy(() => import("./features/branding/pages/general"));
 const BrandingFinance = lazy(() => import("./features/branding/pages/finance"));
+const FinancingBanks = lazy(() => import("./features/banks/pages/FinancingBanks"));
 const BrandingNotifications = lazy(
   () => import("./features/branding/pages/notifications")
 );
@@ -246,6 +247,10 @@ export const appRoutes = [
             {
               path: "/settings/finance",
               element: <BrandingFinance />,
+            },
+            {
+              path: "/settings/finance/banks",
+              element: <FinancingBanks />,
             },
             {
               path: "/settings/notifications",

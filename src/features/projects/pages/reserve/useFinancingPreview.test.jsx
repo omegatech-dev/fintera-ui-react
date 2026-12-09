@@ -66,6 +66,17 @@ describe("useFinancingPreview", () => {
     expect(result.current.error).toBeNull();
   });
 
+  it("sends the project and bank ids used to derive the price and prima", async () => {
+    apiClient.get.mockResolvedValue({ payments: [], summary: {} });
+    renderPreview({ projectId: "14", bankId: "3" });
+
+    await waitFor(() => expect(apiClient.get).toHaveBeenCalledTimes(1));
+    expect(apiClient.get.mock.calls[0][1].params).toMatchObject({
+      project_id: "14",
+      bank_id: "3",
+    });
+  });
+
   it("sends max_payment_date only when the modality collects one", async () => {
     apiClient.get.mockResolvedValue({ payments: [], summary: {} });
     const { result } = renderPreview({

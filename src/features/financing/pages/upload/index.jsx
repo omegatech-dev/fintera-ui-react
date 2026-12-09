@@ -2,17 +2,27 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import { paymentsApi } from "../../../payments/api";
 import { useLocale } from "../../../../contexts/LocaleContext";
+import ReceiptBankField from "@/shared/forms/ReceiptBankField";
+import {
+  isReceiptBankValid,
+  OTHER_BANK_VALUE,
+} from "@/shared/forms/receiptBank";
+import { useFinancingBanks } from "@/features/banks/hooks/useFinancingBanks";
 
 function Upload() {
   const { paymentId } = useParams();
   const navigate = useNavigate();
   const { t } = useLocale();
 
+  const { banks } = useFinancingBanks({ activeOnly: true });
   const [receiptFile, setReceiptFile] = useState(null);
+  const [receiptBankId, setReceiptBankId] = useState("");
+  const [receiptBankName, setReceiptBankName] = useState("");
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const navigateTimerRef = useRef(null);
+  const bankIsValid = isReceiptBankValid(receiptBankId, receiptBankName);
 
   // Cancel the post-success redirect if the view unmounts first.
   useEffect(
@@ -34,12 +44,21 @@ function Upload() {
       setError(t('payments.selectFileToUpload'));
       return;
     }
+    if (!bankIsValid) {
+      setError(t('receiptBank.required'));
+      return;
+    }
 
     setIsUploading(true);
 
     try {
       const formData = new FormData();
       formData.append('receipt', receiptFile);
+      if (receiptBankId && receiptBankId !== OTHER_BANK_VALUE) {
+        formData.append('bank_id', receiptBankId);
+      } else if (receiptBankName.trim()) {
+        formData.append('bank_name', receiptBankName.trim());
+      }
 
       const data = await paymentsApi.uploadReceipt(paymentId, formData);
 
@@ -89,9 +108,25 @@ function Upload() {
             />
           </div>
 
+          <div className="mb-4">
+            <ReceiptBankField
+              banks={banks}
+              bankId={receiptBankId}
+              bankName={receiptBankName}
+              onChange={({ bankId, bankName }) => {
+                setReceiptBankId(bankId);
+                setReceiptBankName(bankName);
+                setError("");
+              }}
+              required
+              error={!bankIsValid ? t('receiptBank.required') : ""}
+              idPrefix="financing-receipt-bank"
+            />
+          </div>
+
           <button
             type="submit"
-            disabled={isUploading}
+            disabled={isUploading || !bankIsValid}
             className="w-full rounded-control bg-brand px-4 py-3 text-label font-semibold text-white transition-colors hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isUploading ? t('payments.uploading') : t('payments.uploadReceipt')}

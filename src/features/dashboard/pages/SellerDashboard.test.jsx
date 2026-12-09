@@ -171,6 +171,21 @@ vi.mock("@/features/projects/api", () => ({
   projectsApi: { getPublicPaymentInstructions: vi.fn() },
 }));
 
+vi.mock("@/features/banks/hooks/useFinancingBanks", () => ({
+  useFinancingBanks: () => ({
+    banks: [
+      {
+        id: 1,
+        name: "BAC Credomatic",
+        reference_down_payment_percent: 10,
+        active: true,
+      },
+    ],
+    loading: false,
+    error: null,
+  }),
+}));
+
 vi.mock("@/contexts/ToastContext", () => ({
   useToast: () => ({ showToast }),
 }));
@@ -535,6 +550,9 @@ describe("SellerDashboard", () => {
         },
       }
     );
+    fireEvent.change(within(dialog).getByLabelText(/receiptBank.label/), {
+      target: { value: "1" },
+    });
 
     fireEvent.click(
       within(dialog).getByRole("button", { name: "Registrar cobro" })
@@ -565,6 +583,9 @@ describe("SellerDashboard", () => {
     fireEvent.change(amount, { target: { value: "25000" } });
     fireEvent.change(within(dialog).getByLabelText("Comprobante"), {
       target: { files: [new File(["receipt"], "parcial.pdf")] },
+    });
+    fireEvent.change(within(dialog).getByLabelText(/receiptBank.label/), {
+      target: { value: "1" },
     });
     fireEvent.click(
       within(dialog).getByRole("button", { name: "Registrar cobro" })

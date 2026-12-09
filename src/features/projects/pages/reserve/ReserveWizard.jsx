@@ -25,6 +25,7 @@ import {
 import {
   minimumReserveAmount,
   pricingErrorToFieldError,
+  seedReserveAmount,
   validateClient,
   validateRequiredDocuments,
   validateReserveAmount,
@@ -39,7 +40,13 @@ import { useFinancingPreview } from "./useFinancingPreview";
 // Same 10 MB per-file cap the documents step advertises for every upload.
 const MAX_RESERVATION_RECEIPT_BYTES = 10 * 1024 * 1024;
 import { ArrowLeftIcon, CheckIcon } from "./ReserveIcons";
-import { clampValue, toNumber } from "./reserveMath";
+import {
+  applyDirectMarkup,
+  clampValue,
+  installmentAmounts,
+  toNumber,
+} from "./reserveMath";
+import { isReceiptBankValid } from "@/shared/forms/receiptBank";
 import { Banner, Button } from "@/shared/ui";
 
 const STEPS = (t) => [
@@ -126,6 +133,8 @@ function ReserveWizard({
   lotId,
   projectName,
   minReservePercent = DEFAULT_GENERAL_SETTINGS.reservation_min_percent,
+  reservationTargetAmount = DEFAULT_GENERAL_SETTINGS.reservation_target_amount,
+  directFinancingMarkupPercent = DEFAULT_GENERAL_SETTINGS.direct_financing_markup_percent,
   downPaymentMinPercent = DEFAULT_GENERAL_SETTINGS.down_payment_min_percent,
   downPaymentDefaultPercent = DEFAULT_GENERAL_SETTINGS.down_payment_default_percent,
   downPaymentMaxPercent = DEFAULT_GENERAL_SETTINGS.down_payment_max_percent,
@@ -137,6 +146,10 @@ function ReserveWizard({
   cashPaymentDueMonths = DEFAULT_GENERAL_SETTINGS.cash_payment_due_months,
   requireIdentityDocument = DEFAULT_GENERAL_SETTINGS.require_identity_document,
   requireTaxDocument = DEFAULT_GENERAL_SETTINGS.require_tax_document,
+  banks = [],
+  banksLoading = false,
+  banksError = null,
+  onRetryBanks,
   currency,
   submitting = false,
   submitError = null,
@@ -170,9 +183,12 @@ function ReserveWizard({
   const [selectedSeller, setSelectedSeller] = useState(null);
 
   const [financingType, setFinancingType] = useState("direct");
+  const [bankId, setBankId] = useState("");
   const [paymentTerm, setPaymentTerm] = useState("12");
   const [reserveAmount, setReserveAmount] = useState("");
   const [downPayment, setDownPayment] = useState("");
+  const [receiptBankId, setReceiptBankId] = useState("");
+  const [receiptBankName, setReceiptBankName] = useState("");
   const [note, setNote] = useState("");
   const [dniDocument, setDniDocument] = useState(null);
   const [rtnDocument, setRtnDocument] = useState(null);
@@ -199,9 +215,44 @@ function ReserveWizard({
     ),
     primaMaxPercent
   );
-  const minPrimaAmount = (lotPrice * primaMinPercent) / 100;
-  const defaultPrimaAmount = (lotPrice * primaDefaultPercent) / 100;
-  const maxPrimaAmount = (lotPrice * primaMaxPercent) / 100;
+  // Direct contracts are priced from the marked-up financed price, so their
+  // prima window, default prima and the seeded reservation follow that price.
+  // Bank and cash keep the lot's list price.
+  const directCashPrice = lotPrice;
+  const directFinancedPrice = applyDirectMarkup(
+    lotPrice,
+    directFinancingMarkupPercent
+  );
+  const directPrimaMinAmount = (directFinancedPrice * primaMinPercent) / 100;
+  const directPrimaMaxAmount = (directFinancedPrice * primaMaxPercent) / 100;
+  const directDefaultPrimaAmount =
+    (directFinancedPrice * primaDefaultPercent) / 100;
+  const listPrimaMinAmount = (lotPrice * primaMinPercent) / 100;
+  const listPrimaMaxAmount = (lotPrice * primaMaxPercent) / 100;
+  const listDefaultPrimaAmount = (lotPrice * primaDefaultPercent) / 100;
+  const minPrimaAmount =
+    financingType === "direct" ? directPrimaMinAmount : listPrimaMinAmount;
+  const maxPrimaAmount =
+    financingType === "direct" ? directPrimaMaxAmount : listPrimaMaxAmount;
+  const activeBanks = useMemo(
+    () => banks.filter((bank) => bank?.active !== false),
+    [banks]
+  );
+  const selectedBank = useMemo(
+    () =>
+      activeBanks.find((bank) => String(bank.id) === String(bankId)) || null,
+    [activeBanks, bankId]
+  );
+  const bankPercent = selectedBank
+    ? Math.min(
+        100,
+        Math.max(0, toNumber(selectedBank.reference_down_payment_percent))
+      )
+    : null;
+  const bankPrima =
+    selectedBank && lotPrice > 0
+      ? Math.round(((lotPrice * bankPercent) / 100) * 100) / 100
+      : 0;
   const holdHours = Math.max(Math.trunc(toNumber(reservationHoldHours)), 0);
   const dueDays = Math.max(Math.trunc(toNumber(downPaymentDueDays)), 0);
   // The cash balance is a single payment due this many months after today;
@@ -218,13 +269,15 @@ function ReserveWizard({
   // Every modality declares a prima inside the configured window; the reserve
   // is an advance applied to it (50%–100%).
   const effectivePrima = numericDownPayment;
-  const financedAmount = lotPrice
-    ? Math.max(lotPrice - effectivePrima, 0)
+  const financedPrice =
+    financingType === "direct" ? directFinancedPrice : lotPrice;
+  const financedAmount = financedPrice
+    ? Math.max(financedPrice - effectivePrima, 0)
     : null;
   const term = Math.max(Math.trunc(toNumber(paymentTerm)), 0);
-  const monthlyPayment =
+  const localMonthlyPayment =
     financingType === "direct" && term > 0 && financedAmount !== null
-      ? financedAmount / term
+      ? installmentAmounts(financedAmount, term).regular
       : null;
   const minReserveForPrima = minimumReserveAmount(
     numericDownPayment,
@@ -247,9 +300,34 @@ function ReserveWizard({
     downPayment: numericDownPayment,
     paymentTerm: term,
     financingType,
+    projectId,
+    bankId: financingType === "bank" ? bankId : "",
     // Only cash previews carry the derived balance date; direct ignores it.
     maxPaymentDate: financingType === "cash" ? cashMaxPaymentDate : "",
   });
+
+  const previewSummary =
+    financingPreview.preview?.summary &&
+    typeof financingPreview.preview.summary === "object"
+      ? financingPreview.preview.summary
+      : {};
+  const previewHasListPrice = previewSummary.list_price != null;
+  const cashPrice = previewHasListPrice
+    ? toNumber(previewSummary.list_price)
+    : directCashPrice;
+  const previewFinancedPrice = previewHasListPrice
+    ? toNumber(previewSummary.price ?? cashPrice)
+    : directFinancedPrice;
+  const displayedFinancedPrice =
+    financingType === "direct" ? previewFinancedPrice : cashPrice;
+  const directPriceWarning =
+    financingType === "direct" &&
+    displayedFinancedPrice > 0 &&
+    displayedFinancedPrice === cashPrice;
+  const monthlyPayment =
+    financingType === "direct"
+      ? toNumber(previewSummary.monthly) || localMonthlyPayment
+      : null;
 
   const previewFieldError = useMemo(
     () =>
@@ -312,6 +390,26 @@ function ReserveWizard({
         saved.financingType === "bank" || saved.financingType === "cash"
           ? saved.financingType
           : "direct";
+      const nextBankId =
+        saved.bankId === undefined || saved.bankId === null
+          ? ""
+          : String(saved.bankId);
+      const restoredBank = activeBanks.find(
+        (bank) => String(bank.id) === nextBankId
+      );
+      const restoredBankPercent = restoredBank
+        ? Math.min(
+            100,
+            Math.max(
+              0,
+              toNumber(restoredBank.reference_down_payment_percent)
+            )
+          )
+        : null;
+      const restoredBankPrima =
+        restoredBank && lotPrice > 0
+          ? Math.round(((lotPrice * restoredBankPercent) / 100) * 100) / 100
+          : null;
       const nextTerm = String(
         clampValue(
           saved.paymentTerm || 12,
@@ -324,17 +422,42 @@ function ReserveWizard({
 
       if (nextType === "direct") {
         const prima = clampValue(
-          nextPrima === "" ? defaultPrimaAmount : nextPrima,
-          minPrimaAmount,
-          maxPrimaAmount
+          nextPrima === "" ? directDefaultPrimaAmount : nextPrima,
+          directPrimaMinAmount,
+          directPrimaMaxAmount
         );
         const reserveMin = minimumReserveAmount(prima, minReservePercent);
         nextPrima = String(prima);
         nextReserve = String(
           clampValue(
-            nextReserve === "" ? reserveMin : nextReserve,
+            nextReserve === ""
+              ? seedReserveAmount(
+                  prima,
+                  minReservePercent,
+                  reservationTargetAmount
+                )
+              : nextReserve,
             reserveMin,
             prima
+          )
+        );
+      } else if (nextType === "bank" && restoredBankPrima !== null) {
+        const reserveMin = minimumReserveAmount(
+          restoredBankPrima,
+          minReservePercent
+        );
+        nextPrima = String(restoredBankPrima);
+        nextReserve = String(
+          clampValue(
+            nextReserve === ""
+              ? seedReserveAmount(
+                  restoredBankPrima,
+                  minReservePercent,
+                  reservationTargetAmount
+                )
+              : nextReserve,
+            reserveMin,
+            restoredBankPrima
           )
         );
       } else {
@@ -343,16 +466,22 @@ function ReserveWizard({
         // invalid plan.
         const prima = clampValue(
           nextPrima === "" || toNumber(nextPrima) <= 0
-            ? defaultPrimaAmount
+            ? listDefaultPrimaAmount
             : nextPrima,
-          minPrimaAmount,
-          maxPrimaAmount
+          listPrimaMinAmount,
+          listPrimaMaxAmount
         );
         const reserveMin = minimumReserveAmount(prima, minReservePercent);
         nextPrima = String(prima);
         nextReserve = String(
           clampValue(
-            nextReserve === "" ? reserveMin : nextReserve,
+            nextReserve === ""
+              ? seedReserveAmount(
+                  prima,
+                  minReservePercent,
+                  reservationTargetAmount
+                )
+              : nextReserve,
             reserveMin,
             prima
           )
@@ -378,19 +507,32 @@ function ReserveWizard({
           : null
       );
       setFinancingType(nextType);
+      setBankId(nextBankId);
       setPaymentTerm(nextTerm);
       setReserveAmount(nextReserve);
       setDownPayment(nextPrima);
+      setReceiptBankId(
+        typeof saved.receiptBankId === "string" ? saved.receiptBankId : ""
+      );
+      setReceiptBankName(
+        typeof saved.receiptBankName === "string" ? saved.receiptBankName : ""
+      );
       setNote(typeof saved.note === "string" ? saved.note : "");
       setErrors({});
     },
     [
-      defaultPrimaAmount,
-      maxPrimaAmount,
-      minPrimaAmount,
+      activeBanks,
+      directDefaultPrimaAmount,
+      directPrimaMaxAmount,
+      directPrimaMinAmount,
+      listDefaultPrimaAmount,
+      listPrimaMaxAmount,
+      listPrimaMinAmount,
+      lotPrice,
       minReservePercent,
       paymentTermMax,
       paymentTermMin,
+      reservationTargetAmount,
     ]
   );
 
@@ -408,9 +550,12 @@ function ReserveWizard({
       sellerMode,
       selectedSeller,
       financingType,
+      bankId,
       paymentTerm,
       reserveAmount,
       downPayment,
+      receiptBankId,
+      receiptBankName,
       note,
     }),
     [
@@ -425,9 +570,12 @@ function ReserveWizard({
       sellerMode,
       selectedSeller,
       financingType,
+      bankId,
       paymentTerm,
       reserveAmount,
       downPayment,
+      receiptBankId,
+      receiptBankName,
       note,
     ]
   );
@@ -447,20 +595,27 @@ function ReserveWizard({
       const value = Number(prev);
       return prev !== "" && Number.isFinite(value) && value > 0
         ? prev
-        : String(defaultPrimaAmount);
+        : String(directDefaultPrimaAmount);
     });
     setReserveAmount((prev) => {
       const value = Number(prev);
       return prev !== "" && Number.isFinite(value) && value > 0
         ? prev
-        : String(minimumReserveAmount(defaultPrimaAmount, minReservePercent));
+        : String(
+            seedReserveAmount(
+              directDefaultPrimaAmount,
+              minReservePercent,
+              reservationTargetAmount
+            )
+          );
     });
   }, [
-    defaultPrimaAmount,
+    directDefaultPrimaAmount,
     draft.restored,
     financingType,
     lotPrice,
     minReservePercent,
+    reservationTargetAmount,
   ]);
 
   useEffect(() => {
@@ -476,6 +631,43 @@ function ReserveWizard({
       return prev;
     });
   }, [minReserveForPrima, numericDownPayment]);
+
+  useEffect(() => {
+    if (
+      financingType !== "bank" ||
+      !selectedBank ||
+      lotPrice <= 0 ||
+      bankPrima <= 0
+    ) {
+      return;
+    }
+    setDownPayment((prev) =>
+      String(prev) === String(bankPrima) ? prev : String(bankPrima)
+    );
+    const reserveMin = minimumReserveAmount(bankPrima, minReservePercent);
+    setReserveAmount((prev) => {
+      const value = Number(prev);
+      if (!prev || !Number.isFinite(value) || value <= 0) {
+        return String(
+          seedReserveAmount(
+            bankPrima,
+            minReservePercent,
+            reservationTargetAmount
+          )
+        );
+      }
+      if (value < reserveMin) return String(reserveMin);
+      if (value > bankPrima) return String(bankPrima);
+      return prev;
+    });
+  }, [
+    bankPrima,
+    financingType,
+    lotPrice,
+    minReservePercent,
+    reservationTargetAmount,
+    selectedBank,
+  ]);
 
   useEffect(() => {
     if (isSeller) {
@@ -657,13 +849,19 @@ function ReserveWizard({
   const handleFinancingTypeChange = (next) => {
     setFinancingType(next);
     setErrors((prev) => {
-      if (!prev.paymentTerm && !prev.downPayment && !prev.reserveAmount) {
+      if (
+        !prev.paymentTerm &&
+        !prev.downPayment &&
+        !prev.reserveAmount &&
+        !prev.bankId
+      ) {
         return prev;
       }
       const nextErrors = { ...prev };
       delete nextErrors.paymentTerm;
       delete nextErrors.downPayment;
       delete nextErrors.reserveAmount;
+      delete nextErrors.bankId;
       return nextErrors;
     });
 
@@ -675,22 +873,28 @@ function ReserveWizard({
         const value = Number(prev);
         return !prev ||
           !Number.isFinite(value) ||
-          value < minPrimaAmount ||
-          value > maxPrimaAmount
-          ? String(defaultPrimaAmount)
+          value < directPrimaMinAmount ||
+          value > directPrimaMaxAmount
+          ? String(directDefaultPrimaAmount)
           : prev;
       });
       setReserveAmount((prev) => {
         const value = Number(prev);
         const reserveMin = minimumReserveAmount(
-          defaultPrimaAmount,
+          directDefaultPrimaAmount,
           minReservePercent
         );
         return !prev ||
           !Number.isFinite(value) ||
           value < reserveMin ||
-          value > defaultPrimaAmount
-          ? String(reserveMin)
+          value > directDefaultPrimaAmount
+          ? String(
+              seedReserveAmount(
+                directDefaultPrimaAmount,
+                minReservePercent,
+                reservationTargetAmount
+              )
+            )
           : prev;
       });
     } else {
@@ -703,17 +907,19 @@ function ReserveWizard({
           )
         )
       );
-      // Bank and cash both submit a real prima: seed the policy prima when
-      // the current value falls outside the configured window and re-derive
-      // the reserve from it.
+      // Bank financing uses the selected bank's fixed prima; cash keeps the
+      // policy prima. The bank effect re-derives the value once a bank is
+      // selected.
       const currentPrima = Number(downPayment);
       const seededPrima =
-        !downPayment ||
-        !Number.isFinite(currentPrima) ||
-        currentPrima < minPrimaAmount ||
-        currentPrima > maxPrimaAmount
-          ? defaultPrimaAmount
-          : currentPrima;
+        next === "bank" && selectedBank && bankPrima > 0
+          ? bankPrima
+          : !downPayment ||
+              !Number.isFinite(currentPrima) ||
+              currentPrima < listPrimaMinAmount ||
+              currentPrima > listPrimaMaxAmount
+            ? listDefaultPrimaAmount
+            : currentPrima;
       setDownPayment(String(seededPrima));
       const reserveMin = minimumReserveAmount(
         seededPrima,
@@ -725,10 +931,27 @@ function ReserveWizard({
           !Number.isFinite(value) ||
           value < reserveMin ||
           value > seededPrima
-          ? String(reserveMin)
+          ? String(
+              seedReserveAmount(
+                seededPrima,
+                minReservePercent,
+                reservationTargetAmount
+              )
+            )
           : prev;
       });
     }
+  };
+
+  const handleBankChange = (value) => {
+    setBankId(value);
+    clearFieldError("bankId");
+  };
+
+  const handleReceiptBankChange = ({ bankId: nextId, bankName }) => {
+    setReceiptBankId(nextId);
+    setReceiptBankName(bankName);
+    clearFieldError("receiptBank");
   };
 
   const validateClientFields = () => {
@@ -774,7 +997,16 @@ function ReserveWizard({
       }
     }
 
-    if (financingType === "direct" || financingType === "bank" || financingType === "cash") {
+    if (financingType === "bank") {
+      if (!selectedBank) {
+        next.bankId = t("reservations.sellerWizard.bankRequired");
+      } else if (
+        Math.abs(numericDownPayment - bankPrima) > 0.01 ||
+        numericDownPayment <= 0
+      ) {
+        next.downPayment = t("reservations.sellerWizard.bankPrimaFixed");
+      }
+    } else if (financingType === "direct" || financingType === "cash") {
       if (
         downPayment === "" ||
         downPayment === null ||
@@ -783,15 +1015,23 @@ function ReserveWizard({
         next.downPayment = t("reservations.downPaymentRequired");
       } else if (lotPrice) {
         const prima = Number(downPayment);
-        if (prima < minPrimaAmount) {
+        const minimum =
+          financingType === "direct"
+            ? directPrimaMinAmount
+            : listPrimaMinAmount;
+        const maximum =
+          financingType === "direct"
+            ? directPrimaMaxAmount
+            : listPrimaMaxAmount;
+        if (prima < minimum) {
           next.downPayment = t("reservations.downPaymentBelowMin", {
-            amount: minPrimaAmount,
+            amount: minimum,
             percent: downPaymentMinPercent,
             currency,
           });
-        } else if (prima > maxPrimaAmount) {
+        } else if (prima > maximum) {
           next.downPayment = t("reservations.downPaymentAboveMax", {
-            amount: maxPrimaAmount,
+            amount: maximum,
             percent: downPaymentMaxPercent,
             currency,
           });
@@ -865,6 +1105,12 @@ function ReserveWizard({
       t
     );
     const all = { ...clientErrors, ...financingErrors, ...missingDocErrors };
+    if (
+      reservationReceipt &&
+      !isReceiptBankValid(receiptBankId, receiptBankName)
+    ) {
+      all.receiptBank = t("reservations.sellerWizard.receiptBankRequired");
+    }
     setErrors(all);
     if (Object.keys(all).length > 0) {
       if (Object.keys(clientErrors).length) setStep(0);
@@ -880,6 +1126,7 @@ function ReserveWizard({
     const result = await onSubmit({
       paymentTerm,
       financingType,
+      bankId: financingType === "bank" ? bankId : "",
       reserveAmount,
       // Every modality submits the chosen prima inside the configured window.
       downPayment: downPayment || "0",
@@ -893,6 +1140,8 @@ function ReserveWizard({
       dniDocument,
       rtnDocument,
       reservationReceipt: reservationReceipt || null,
+      receiptBankId,
+      receiptBankName,
     });
 
     // The API can reject with IDENTITY_DOCUMENTS_REQUIRED even when local
@@ -1083,10 +1332,20 @@ function ReserveWizard({
                 setDownPayment(value);
                 clearFieldError("downPayment");
               }}
+              banks={activeBanks}
+              banksLoading={banksLoading}
+              banksError={banksError}
+              bankId={bankId}
+              bankPercent={bankPercent}
+              onBankChange={handleBankChange}
+              onRetryBanks={onRetryBanks}
               maxPaymentDate={cashMaxPaymentDate}
               errors={financingStepErrors}
               currency={currency}
               price={lotPrice}
+              cashPrice={cashPrice}
+              financedPrice={displayedFinancedPrice}
+              directPriceWarning={directPriceWarning}
               reserve={numericReserve}
               prima={numericDownPayment}
               term={term}
@@ -1117,6 +1376,10 @@ function ReserveWizard({
               onReceiptFileChange={handleReceiptFileChange}
               onRemoveReceipt={() => setReservationReceipt(null)}
               paymentAccounts={paymentAccounts}
+              banks={activeBanks}
+              receiptBankId={receiptBankId}
+              receiptBankName={receiptBankName}
+              onReceiptBankChange={handleReceiptBankChange}
               requirements={documentRequirements}
               errors={errors}
               reserve={numericReserve}
@@ -1130,6 +1393,9 @@ function ReserveWizard({
         <ReserveRail
           step={step}
           price={lotPrice}
+          cashPrice={cashPrice}
+          financedPrice={displayedFinancedPrice}
+          directPriceWarning={directPriceWarning}
           reserve={numericReserve}
           prima={effectivePrima}
           term={term}
@@ -1174,6 +1440,8 @@ ReserveWizard.propTypes = {
   lotId: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
   projectName: PropTypes.string,
   minReservePercent: PropTypes.number,
+  reservationTargetAmount: PropTypes.number,
+  directFinancingMarkupPercent: PropTypes.number,
   downPaymentMinPercent: PropTypes.number,
   downPaymentDefaultPercent: PropTypes.number,
   downPaymentMaxPercent: PropTypes.number,
@@ -1185,6 +1453,10 @@ ReserveWizard.propTypes = {
   cashPaymentDueMonths: PropTypes.number,
   requireIdentityDocument: PropTypes.bool,
   requireTaxDocument: PropTypes.bool,
+  banks: PropTypes.array,
+  banksLoading: PropTypes.bool,
+  banksError: PropTypes.object,
+  onRetryBanks: PropTypes.func,
   currency: PropTypes.string,
   submitting: PropTypes.bool,
   submitError: PropTypes.string,

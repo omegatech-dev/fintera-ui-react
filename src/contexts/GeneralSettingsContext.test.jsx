@@ -225,6 +225,8 @@ describe("normalizeGeneralSettings", () => {
       support_email: "  help@acme.test ",
       reservation_min_amount: "7500",
       reservation_min_percent: "60",
+      reservation_target_amount: "120000",
+      direct_financing_markup_percent: "12.5",
       down_payment_min_percent: "25",
       down_payment_default_percent: "50",
       down_payment_max_percent: "75",
@@ -238,6 +240,8 @@ describe("normalizeGeneralSettings", () => {
     expect(normalized.support_email).toBe("help@acme.test");
     expect(normalized.reservation_min_amount).toBe(7500);
     expect(normalized.reservation_min_percent).toBe(60);
+    expect(normalized.reservation_target_amount).toBe(120000);
+    expect(normalized.direct_financing_markup_percent).toBe(12.5);
     expect(normalized.down_payment_min_percent).toBe(25);
     expect(normalized.down_payment_default_percent).toBe(50);
     expect(normalized.down_payment_max_percent).toBe(75);
@@ -252,6 +256,8 @@ describe("normalizeGeneralSettings", () => {
     const normalized = normalizeGeneralSettings({});
 
     expect(normalized.reservation_min_percent).toBe(50);
+    expect(normalized.reservation_target_amount).toBe(100000);
+    expect(normalized.direct_financing_markup_percent).toBe(10);
     expect(normalized.down_payment_min_percent).toBe(10);
     expect(normalized.down_payment_default_percent).toBe(50);
     expect(normalized.down_payment_max_percent).toBe(80);
@@ -275,6 +281,16 @@ describe("normalizeGeneralSettings", () => {
       down_payment_max_percent: 75,
     });
     expect(below.down_payment_default_percent).toBe(30);
+  });
+
+  it("falls back when the financing policy fields are not numeric", () => {
+    const normalized = normalizeGeneralSettings({
+      reservation_target_amount: "not-a-number",
+      direct_financing_markup_percent: "nope",
+    });
+
+    expect(normalized.reservation_target_amount).toBe(100000);
+    expect(normalized.direct_financing_markup_percent).toBe(10);
   });
 
   it("normalizes the document requirement booleans", () => {

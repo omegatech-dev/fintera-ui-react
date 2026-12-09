@@ -1,5 +1,10 @@
 # Bank and Cash (Contado) Reservation: Maximum Payment Date
 
+> The current financing policy adds a bank registry and changes the direct
+> price basis. See [Financing banks, reservation target and direct
+> markup](financing-banks.md) for the catalog, fixed bank prima, reservation
+> seeding and receipt-bank rules.
+
 When a customer selects **Bank** or **Cash (contado)** as financing type, the flow differs from **Direct**:
 
 1. **Reservation**: The customer pays a reservation amount (same as other types).

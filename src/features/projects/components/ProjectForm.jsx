@@ -28,6 +28,7 @@ function ProjectForm({
   onCopyGuid,
   currency,
   lotCountLocked = false,
+  errors = {},
 }) {
   const { t } = useLocale();
   const isEdit = mode === "edit";
@@ -201,6 +202,24 @@ function ProjectForm({
             />
           </Field>
         </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <Field
+            label={t("projects.directFinancingMarkup")}
+            hint={t("projects.directFinancingMarkupHint")}
+            error={errors.direct_financing_markup_percent}
+          >
+            <Input
+              type="number"
+              min="0"
+              max="100"
+              step="0.01"
+              value={values.direct_financing_markup_percent}
+              onChange={setField("direct_financing_markup_percent")}
+              invalid={Boolean(errors.direct_financing_markup_percent)}
+            />
+          </Field>
+        </div>
       </Card>
 
       <Card title={t("projects.formLocation")}>
@@ -298,6 +317,10 @@ ProjectForm.propTypes = {
       PropTypes.string,
       PropTypes.number,
     ]),
+    direct_financing_markup_percent: PropTypes.oneOfType([
+      PropTypes.string,
+      PropTypes.number,
+    ]),
     delivery_date: PropTypes.string,
     project_type: PropTypes.string,
   }).isRequired,
@@ -307,6 +330,7 @@ ProjectForm.propTypes = {
   onCopyGuid: PropTypes.func,
   currency: PropTypes.string,
   lotCountLocked: PropTypes.bool,
+  errors: PropTypes.object,
 };
 
 export default ProjectForm;

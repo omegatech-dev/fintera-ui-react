@@ -319,8 +319,9 @@ previous numbering.
   total/pagado/ajustes/saldo, with notes alongside. The ledger and the overview
   *Próximos pagos* table are **read-only**.
 - **Documentos (03d)** is a required-document checklist (2 of 3), the missing
-  document flagged, upload and preview/replace. Documents are not repeated in
-  the overview.
+  document flagged, upload and preview/replace. It lives **only** in its tab: the
+  contract rail shows just the client card and `Condiciones`, never a duplicated
+  documents block.
 - **Header actions (03e / `02g`)**: Approve stays a visible primary action while
   the contract is pending. Download PDF, Adjust conditions, reminder, reject and
   cancel live in the overflow menu; there is **no contract-wide Register payment
@@ -343,13 +344,56 @@ previous numbering.
   lot price, price per m², holder, contract) and Ver lote / Ver plano. The FICO
   card uses three bands (≤579 red, 580–669 amber, 670+ green), ticks at
   300/580/670/850, a knob at the score and the Malo/Regular/Bueno legend.
+- **Lote + Vendedor y asignación** sit side by side under `Próximos pagos`:
+  `Lote` shows its status chip (`Financiado`), `Lote 011 · Residencial Costamar`
+  with the location line (`Etapa 1 · Omoa, Cortés`, no manzana), and six facts in
+  two columns — área, dimensiones, precio del lote, precio por m², titular and
+  contrato — plus `Ver lote` / `Ver plano`. `Vendedor y asignación`
+  shows the seller (avatar, name, id · email), `Reasignar`, `Estado` (Aceptada),
+  `Origen` (Manual), `Asignado` (date), `Comisión` with its `pagada` state, and
+  the `HISTORIAL` of assignments. `Historial de pagos` moves to the rail so both
+  columns stay balanced, and every event row shows its **date** under the title
+  (`Reserva recibida · 10 nov 2026 · L 15,000`, `Contrato aprobado · 11 nov 2026
+  · Aprobado`, `Pago inicial · pendiente · L 0`).
 - Money copy: `Saldo` is always positive; an overpayment renders
   "Saldo a favor" — never `-385,000.00`.
+- **Client card header** carries a `CLIENTE` label and a **pencil** (same 24px
+  button as `Condiciones`) that opens the client edit flow; the card then shows
+  avatar, name, `Cliente · desde …`, phone and email.
+- **Credit score (client card in the contract rail):** shows the FICO scale
+  `300–850` with the score, a status chip (`Necesita mejorar` in red) and a
+  three-color range bar — red `≤579`, amber `580–669`, green `670+` — with a knob
+  at the score position and the `300 / 580 / 670 / 850` ticks plus the
+  `Malo / Regular / Bueno` legend. Score color and chip follow the same buckets.
 - The status banner is derived from one status map (approved/active, closed,
   cancelled), not three literals.
 - Example figures stay consistent with the canonical rule: price L 400,000,
   prima L 200,000 (50%), 12 installments of L 16,666.67, and no interest rate in
   the Conditions card, KPI subtitle or adjustment sheet.
+- **Negotiable terms (02b + 02i):** in *financiamiento directo* the down payment
+  defaults to **50% of the lot price**, but the percentage can be negotiated
+  **per lot** (floor 10%). The terms card shows `Precio del lote` and `Prima`, a
+  conditional **`Banco`** row that only appears when the financing type is not
+  `Directo` (sample contract: `Bancario · Banpaís`, cuota `L 17,539`), and
+  carries a single **pencil in its header** (no header button) that opens `02i`.
+  **No interest rate is shown anywhere** — not in `Condiciones`, not in the KPI
+  captions, not in `02i` — the cuota already includes it and the field is noise
+  for the admin.
+  the same option lives in the contract's **dot menu** (`Ajustar condiciones`,
+  next to `Descargar PDF`, which also moved from the header into that menu —
+  header keeps only the `⋯` menu, there is no `Registrar pago` button). In `02i`
+  the admin edits the lot price and the prima % and the sheet previews the
+  recalculated plan (`Prima 50% · L 200,000`, `A financiar L 200,000`, `Cuota L
+  16,666.67 × 12`).
+  Saving `02i` **regenerates the whole pending schedule** — paid installments
+  never change — and works on approved reservations too; the change is written to
+  the audit log and the client's plan updates. Changing the lot price implies
+  the same recalculation, so both fields live in the same sheet.
+- **Applying a payment happens in the Cronograma only**: each scheduled
+  installment in `02c` carries an `Aplicar pago` action that opens the payment
+  sheet prefilled with that installment and its accrued interest. `Próximos
+  pagos` (02b) and `Libro mayor` (02e) are read-only — no `Registrar` buttons and
+  no header action, so there are not two paths to the same operation.
 
 ### 04 — Contracts list
 
@@ -383,6 +427,9 @@ previous numbering.
 - **05d** creates/edits an account (bank, type, currency, number, holder,
   default). Deleting an account that is default requires choosing a new default.
 - `LotCard` replaces `LotItem`; `LotStatusChip` maps status → tone.
+- `LotCard` shows the lot **address when it is filled** (`map-pin` + address under
+  the dimensions/number line, format `Etapa 1, Bloque B`) and simply omits the
+  row when the lot has no address — never render an empty placeholder line.
 - Filters: `Select` + `SearchInput`, not `GenericFilter`'s `<li>` list.
 - Keep `window.confirm` only until `ConfirmDialog` lands (PR2), then delete.
 

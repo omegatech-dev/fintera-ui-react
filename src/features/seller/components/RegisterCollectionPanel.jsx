@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { Banner, Button, Dialog, FileUpload, Input } from "@/shared/ui";
+import ReceiptBankField from "@/shared/forms/ReceiptBankField";
+import { isReceiptBankValid } from "@/shared/forms/receiptBank";
+import { useFinancingBanks } from "@/features/banks/hooks/useFinancingBanks";
 import { useLocale } from "@/contexts/LocaleContext";
 import { money, paymentLateFee, paymentTypeLabel } from "../utils/format";
 function FieldLabel({ children, htmlFor }) {
@@ -38,11 +41,14 @@ function RegisterCollectionPanel({
   const contract = target?.contract;
   const row = target?.row;
   const payment = target?.payment;
+  const { banks } = useFinancingBanks({ activeOnly: true });
 
   const [receipt, setReceipt] = useState(null);
   const [amount, setAmount] = useState("");
   const [paymentDate, setPaymentDate] = useState(todayInputValue);
   const [reference, setReference] = useState("");
+  const [receiptBankId, setReceiptBankId] = useState("");
+  const [receiptBankName, setReceiptBankName] = useState("");
   const [note, setNote] = useState("");
 
   const expected = Number(payment?.amount || 0);
@@ -55,6 +61,8 @@ function RegisterCollectionPanel({
     setAmount(total > 0 ? String(total) : "");
     setPaymentDate(todayInputValue());
     setReference("");
+    setReceiptBankId("");
+    setReceiptBankName("");
     setNote("");
     // Reset only when the panel opens or the payment changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -84,8 +92,13 @@ function RegisterCollectionPanel({
     return concept;
   }, [installmentCount, installmentIndex, payment, t]);
 
+  const bankIsValid = isReceiptBankValid(receiptBankId, receiptBankName);
   const canSubmit = Boolean(
-    payment?.id && receipt && Number.isFinite(received) && received > 0
+    payment?.id &&
+      receipt &&
+      Number.isFinite(received) &&
+      received > 0 &&
+      bankIsValid
   );
 
   return (
@@ -115,6 +128,8 @@ function RegisterCollectionPanel({
                   method: "transfer",
                   paymentDate,
                   reference: reference.trim(),
+                  receiptBankId,
+                  receiptBankName,
                   note: note.trim(),
                 })
               }
@@ -262,6 +277,25 @@ function RegisterCollectionPanel({
                 onChange={(files) => setReceipt(files[0] || null)}
                 hint={t("seller.receiptRequired")}
               />
+
+              <div>
+                <ReceiptBankField
+                  banks={banks}
+                  bankId={receiptBankId}
+                  bankName={receiptBankName}
+                  onChange={({ bankId, bankName }) => {
+                    setReceiptBankId(bankId);
+                    setReceiptBankName(bankName);
+                  }}
+                  required
+                  idPrefix="collection-receipt-bank"
+                />
+                {!bankIsValid && (
+                  <p className="mt-1 text-micro font-medium text-warning">
+                    {t("seller.receiptBankRequired")}
+                  </p>
+                )}
+              </div>
 
               <div>
                 <FieldLabel htmlFor="collection-note">

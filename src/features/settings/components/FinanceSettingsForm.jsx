@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useLocale } from "../../../contexts/LocaleContext";
 import { useToast } from "../../../contexts/ToastContext";
 import { Toggle as Switch } from "../../../shared/ui";
@@ -30,6 +31,8 @@ const FIELDS = [
   "down_payment_default_percent",
   "down_payment_max_percent",
   "reservation_min_percent",
+  "reservation_target_amount",
+  "direct_financing_markup_percent",
   "payment_term_min",
   "payment_term_max",
   "reservation_hold_hours",
@@ -97,6 +100,8 @@ function FinanceSettingsForm() {
     const primaDefault = Number(draft.down_payment_default_percent);
     const primaMax = Number(draft.down_payment_max_percent);
     const reserveMin = Number(draft.reservation_min_percent);
+    const reservationTarget = Number(draft.reservation_target_amount);
+    const directMarkup = Number(draft.direct_financing_markup_percent);
     const termMin = Number(draft.payment_term_min);
     const termMax = Number(draft.payment_term_max);
     const holdHours = Number(draft.reservation_hold_hours);
@@ -127,6 +132,16 @@ function FinanceSettingsForm() {
     }
     if (!isValidPercent(reserveMin)) {
       nextErrors.reservation_min_percent = t("branding.finance.errorPercent");
+    }
+    if (!Number.isFinite(reservationTarget) || reservationTarget <= 0) {
+      nextErrors.reservation_target_amount = t(
+        "branding.finance.errorReservationTarget"
+      );
+    }
+    if (!isValidPercent(directMarkup)) {
+      nextErrors.direct_financing_markup_percent = t(
+        "branding.finance.errorDirectMarkup"
+      );
     }
     if (!isValidMonths(termMin) || !isValidMonths(termMax)) {
       nextErrors.payment_term_min = t("branding.finance.errorTerm");
@@ -199,6 +214,9 @@ function FinanceSettingsForm() {
         down_payment_default_percent: Math.round(primaDefault),
         down_payment_max_percent: Math.round(primaMax),
         reservation_min_percent: reserveMin,
+        reservation_target_amount: Math.round(reservationTarget * 100) / 100,
+        direct_financing_markup_percent:
+          Math.round(directMarkup * 100) / 100,
         payment_term_min: Math.round(termMin),
         payment_term_max: Math.round(termMax),
         reservation_hold_hours: Math.round(holdHours),
@@ -408,6 +426,76 @@ function FinanceSettingsForm() {
               </div>
 
               <div>
+                <label htmlFor="reserve-target" className={settingsLabelClass}>
+                  {t("branding.finance.reservationTarget")}
+                </label>
+                <input
+                  id="reserve-target"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  className={inputClass(errors.reservation_target_amount)}
+                  value={draft.reservation_target_amount ?? 100000}
+                  onChange={(event) => {
+                    setField("reservation_target_amount", event.target.value);
+                    clearError("reservation_target_amount");
+                  }}
+                  aria-invalid={Boolean(errors.reservation_target_amount)}
+                  aria-describedby="reserve-target-help reserve-target-error"
+                />
+                <p id="reserve-target-help" className={settingsHelperClass}>
+                  {t("branding.finance.reservationTargetHint")}
+                </p>
+                {errors.reservation_target_amount && (
+                  <p
+                    id="reserve-target-error"
+                    role="alert"
+                    className={settingsErrorClass}
+                  >
+                    {errors.reservation_target_amount}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="direct-markup" className={settingsLabelClass}>
+                  {t("branding.finance.directMarkup")}
+                </label>
+                <input
+                  id="direct-markup"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.01"
+                  className={inputClass(errors.direct_financing_markup_percent)}
+                  value={draft.direct_financing_markup_percent ?? 10}
+                  onChange={(event) => {
+                    setField(
+                      "direct_financing_markup_percent",
+                      event.target.value
+                    );
+                    clearError("direct_financing_markup_percent");
+                  }}
+                  aria-invalid={Boolean(
+                    errors.direct_financing_markup_percent
+                  )}
+                  aria-describedby="direct-markup-help direct-markup-error"
+                />
+                <p id="direct-markup-help" className={settingsHelperClass}>
+                  {t("branding.finance.directMarkupHint")}
+                </p>
+                {errors.direct_financing_markup_percent && (
+                  <p
+                    id="direct-markup-error"
+                    role="alert"
+                    className={settingsErrorClass}
+                  >
+                    {errors.direct_financing_markup_percent}
+                  </p>
+                )}
+              </div>
+
+              <div>
                 <label htmlFor="term-min" className={settingsLabelClass}>
                   {t("branding.finance.termMin")}
                 </label>
@@ -457,6 +545,25 @@ function FinanceSettingsForm() {
                 )}
               </div>
 
+            </div>
+          </div>
+
+          <div className="rounded-control border border-line bg-surface-2 px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-body-lg font-bold text-ink">
+                  {t("branding.finance.banksTitle")}
+                </p>
+                <p className="mt-0.5 text-micro text-ink-3">
+                  {t("branding.finance.banksHint")}
+                </p>
+              </div>
+              <Link
+                to="/settings/finance/banks"
+                className="inline-flex h-9 shrink-0 items-center justify-center rounded-control border border-line-strong bg-surface px-3.5 text-label font-semibold text-ink-2 transition-colors hover:bg-surface-2"
+              >
+                {t("branding.finance.manageBanks")}
+              </Link>
             </div>
           </div>
 

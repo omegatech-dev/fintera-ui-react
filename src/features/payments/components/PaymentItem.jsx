@@ -11,6 +11,11 @@ import { getDefaultCurrency } from "../../../shared/utils/formatSettings";
 import { formatCurrency, formatDate } from "../../../shared/utils/formatters";
 import { approvalDefaults, reservationApprovalBlocked } from "../utils/approval";
 import { contractSchedulePath, paymentContractGuid } from "../utils/contractLinks";
+import ReceiptBankField from "@/shared/forms/ReceiptBankField";
+import {
+  isReceiptBankValid,
+  OTHER_BANK_VALUE,
+} from "@/shared/forms/receiptBank";
 import { Banner, Button, Chip, Dialog } from "@/shared/ui";
 import { isAdminLike } from "@/shared/auth/roles";
 
@@ -181,6 +186,7 @@ function PaymentItem({
   onClick,
   onViewPayment,
   onOpenContract,
+  banks = [],
   _isMobileCard = false,
 }) {
   const { t } = useLocale();
@@ -219,11 +225,18 @@ function PaymentItem({
     setShowApproveModal(true);
   };
 
-  const handleApprove = async (fileToUpload = null) => {
+  const handleApprove = async (fileToUpload = null, bank = {}) => {
     if (reservationApprovalBlocked(paymentInfo)) {
       setApprovalResult({
         type: "error",
         message: t("payments.reservationRequiresContract"),
+      });
+      return;
+    }
+    if (fileToUpload && !isReceiptBankValid(bank.bankId, bank.bankName)) {
+      setApprovalResult({
+        type: "error",
+        message: t("receiptBank.required"),
       });
       return;
     }
@@ -233,6 +246,11 @@ function PaymentItem({
       if (fileToUpload) {
         const formData = new FormData();
         formData.append("receipt", fileToUpload);
+        if (bank.bankId && bank.bankId !== OTHER_BANK_VALUE) {
+          formData.append("bank_id", bank.bankId);
+        } else if (bank.bankName?.trim()) {
+          formData.append("bank_name", bank.bankName.trim());
+        }
         await paymentsApi.uploadReceipt(paymentInfo.id, formData);
       }
 
@@ -481,6 +499,7 @@ function PaymentItem({
           setEditInterest={setEditInterest}
           t={t}
           hasReceipt={meta.hasReceipt}
+          banks={banks}
           handleDownloadReceipt={handleDownloadReceipt}
         />
       )}
@@ -510,6 +529,7 @@ function ApproveModal({
   setEditInterest,
   t,
   hasReceipt,
+  banks = [],
   handleDownloadReceipt,
   mode = "approve",
 }) {
@@ -517,7 +537,10 @@ function ApproveModal({
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [receiptUrl, setReceiptUrl] = useState(null);
+  const [bankId, setBankId] = useState("");
+  const [bankName, setBankName] = useState("");
   const fileInputRef = useRef(null);
+  const bankIsValid = isReceiptBankValid(bankId, bankName);
 
   useEffect(() => {
     if (!hasReceipt) return undefined;
@@ -579,8 +602,11 @@ function ApproveModal({
             {t("common.cancel")}
           </Button>
           <Button
-            onClick={() => handleApprove(selectedFile)}
+            onClick={() =>
+              handleApprove(selectedFile, { bankId, bankName })
+            }
             loading={approveLoading}
+            disabled={Boolean(selectedFile) && !bankIsValid}
           >
             {isApplyMode
               ? t("payments.applyPayment")
@@ -774,6 +800,23 @@ function ApproveModal({
                 </dd>
               </div>
             </dl>
+          )}
+
+          {!hasReceipt && (
+            <ReceiptBankField
+              banks={banks}
+              bankId={bankId}
+              bankName={bankName}
+              onChange={({ bankId: nextId, bankName: nextName }) => {
+                setBankId(nextId);
+                setBankName(nextName);
+              }}
+              required
+              error={
+                selectedFile && !bankIsValid ? t("receiptBank.required") : ""
+              }
+              idPrefix={`payment-approve-bank-${paymentInfo.id}`}
+            />
           )}
 
           <label className="flex flex-col gap-1 text-label font-semibold text-ink-2">
@@ -1101,6 +1144,8 @@ export function PaymentDetailModal({
                 )}
               {payment.collection_note &&
                 detailRow(t("payments.collectionNote"), payment.collection_note)}
+              {payment.bank_name &&
+                detailRow(t("payments.bank"), payment.bank_name)}
               {payment.approved_at &&
                 detailRow(
                   t("payments.approvedAt"),
@@ -1169,6 +1214,7 @@ PaymentItem.propTypes = {
   onClick: PropTypes.func,
   onViewPayment: PropTypes.func,
   onOpenContract: PropTypes.func,
+  banks: PropTypes.array,
   isMobileCard: PropTypes.bool,
 };
 
@@ -1184,6 +1230,7 @@ ApproveModal.propTypes = {
   setEditInterest: PropTypes.func,
   t: PropTypes.func.isRequired,
   hasReceipt: PropTypes.bool,
+  banks: PropTypes.array,
   handleDownloadReceipt: PropTypes.func,
   mode: PropTypes.oneOf(["approve", "apply"]),
 };

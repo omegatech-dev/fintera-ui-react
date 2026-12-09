@@ -8,6 +8,9 @@ import { formatCurrency, formatDate, percentOf } from "./reserveMath";
 function ReserveRail({
   step,
   price,
+  cashPrice,
+  financedPrice,
+  directPriceWarning = false,
   reserve,
   prima,
   term,
@@ -30,10 +33,14 @@ function ReserveRail({
   const { t } = useLocale();
   const isDirect = financingType === "direct";
   const isBank = financingType === "bank";
-  const isCash = financingType === "cash";
-  // Bank and cash both declare a prima: the balance is always price − prima.
-  const balance = Math.max(Number(price) - Number(prima), 0);
-  const primaPercent = percentOf(prima, price);
+  // Direct financing finances the marked-up price; bank and cash keep the
+  // list price. The balance is always that price minus the prima.
+  const displayPrice =
+    isDirect && Number(financedPrice) > 0
+      ? Number(financedPrice)
+      : Number(price);
+  const balance = Math.max(displayPrice - Number(prima), 0);
+  const primaPercent = percentOf(prima, displayPrice);
   const primaryLabel =
     step === 0
       ? t("reservations.sellerWizard.continueFinancing")
@@ -48,14 +55,35 @@ function ReserveRail({
         title={t("reservations.sellerWizard.summary")}
         bodyClassName="flex flex-col gap-3 p-5"
       >
+        {isDirect && cashPrice != null && (
+          <div className="flex items-center justify-between gap-3 text-body">
+            <span className="text-ink-2">
+              {t("reservations.sellerWizard.cashPrice")}
+            </span>
+            <span className="font-semibold tabular-nums text-ink">
+              {formatCurrency(cashPrice, currency)}
+            </span>
+          </div>
+        )}
+
         <div className="flex items-center justify-between gap-3 text-body">
           <span className="text-ink-2">
-            {t("reservations.sellerWizard.price")}
+            {t(
+              isDirect
+                ? "reservations.sellerWizard.financedPrice"
+                : "reservations.sellerWizard.price"
+            )}
           </span>
           <span className="font-semibold tabular-nums text-ink">
-            {formatCurrency(price, currency)}
+            {formatCurrency(displayPrice, currency)}
           </span>
         </div>
+
+        {isDirect && directPriceWarning && (
+          <p className="text-micro font-semibold text-warning">
+            {t("reservations.sellerWizard.directPriceWarning")}
+          </p>
+        )}
 
         <div className="flex items-center justify-between gap-3 text-body">
           <span className="text-ink-2">
@@ -171,6 +199,9 @@ function ReserveRail({
 ReserveRail.propTypes = {
   step: PropTypes.number.isRequired,
   price: PropTypes.number,
+  cashPrice: PropTypes.number,
+  financedPrice: PropTypes.number,
+  directPriceWarning: PropTypes.bool,
   reserve: PropTypes.number,
   prima: PropTypes.number,
   term: PropTypes.number,

@@ -641,6 +641,8 @@ describe("ContractDetail bank and cash specifics", () => {
   const bankContract = {
     ...baseContract,
     financing_type: "bank",
+    bank_id: 4,
+    bank_name: "BAC Credomatic",
     down_payment: 90000,
     reserve_amount: 45000,
     max_payment_date: "2027-02-01",

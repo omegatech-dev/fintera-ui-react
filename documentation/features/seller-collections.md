@@ -15,6 +15,8 @@ balance makes sellers think the customer must pay the full contract at once.
 
 - `next_payment`: `{ id, amount, due_date, payment_type, status, description,
   label, has_receipt, overdue_days }`
+- `payments_in_review`: number of payments with `status = "submitted"` and a
+  receipt awaiting admin approval
 - flat compatibility fields: `next_payment_id`, `next_payment_amount`,
   `next_payment_date`, `next_payment_type`, `next_payment_label`
 
@@ -56,7 +58,13 @@ sync.
   WhatsApp (no in-app preview).
 - If there is no pending payment, the row shows **Sin cuota pendiente** and the
   collect action is disabled.
-- After a successful upload the list reloads so the next installment advances.
+- After a successful upload the list reloads silently and the next installment
+  advances. The queue keeps the **Cobrar** action for that next installment even
+  while the previous receipt is still in review.
+- The contract keeps a secondary **En revisión** chip for as long as
+  `payments_in_review > 0`. The chip survives reloads and disappears when the
+  admin approves or rejects the pending receipt. It is not tied to the in-memory
+  list of uploads, so it does not vanish when `next_payment` moves on.
 
 ## Admin review of a collection
 

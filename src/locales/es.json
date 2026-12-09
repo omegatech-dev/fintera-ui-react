@@ -1413,7 +1413,18 @@
       "financedPrice": "Precio financiado",
       "directPriceWarning": "El precio financiado es igual al de contado: el proyecto no tiene margen de financiamiento directo.",
       "receiptBankLabel": "Banco de origen",
-      "receiptBankRequired": "Selecciona el banco de origen para adjuntar el comprobante."
+      "receiptBankRequired": "Selecciona el banco de origen para adjuntar el comprobante.",
+      "processing": {
+        "title": "Creando tu reserva",
+        "subtitle": "Estamos preparando el contrato y bloqueando el lote.",
+        "stepValidate": "Validando los datos",
+        "stepCreate": "Creando la reserva",
+        "stepReceipt": "Subiendo el comprobante",
+        "successTitle": "Reserva creada",
+        "successSubtitle": "El lote quedó bloqueado. Te llevamos al contrato…",
+        "keepOpen": "Mantén esta ventana abierta mientras terminamos.",
+        "slowHint": "Esto puede tardar unos segundos."
+      }
     }
   },
   "header": {

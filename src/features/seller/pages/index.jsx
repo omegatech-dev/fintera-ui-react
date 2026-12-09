@@ -270,9 +270,20 @@ function SellerWorkspace() {
     }
   };
 
+  const hasReceiptInReview = (row) =>
+    Number(row?.payments_in_review || 0) > 0;
+
+  // `payments_in_review` is the durable source for the in-review chip. The
+  // optimistic Set only covers the moment between a successful upload and the
+  // silent reload that advances `next_payment`.
   const isReceiptSent = (row) => {
     const payment = nextPaymentOf(row);
-    return Boolean(payment?.id && submitted.has(payment.id));
+    if (!payment?.id) return false;
+    return Boolean(
+      payment.has_receipt ||
+        String(payment.status || "").toLowerCase() === "submitted" ||
+        submitted.has(payment.id)
+    );
   };
 
   const submitCollection = async (payload) => {
@@ -307,6 +318,11 @@ function SellerWorkspace() {
       setCollectTarget(null);
 
       await loadContracts({ silent: true });
+      setSubmitted((prev) => {
+        const next = new Set(prev);
+        next.delete(paymentId);
+        return next;
+      });
       loadStats();
     } catch (err) {
       showToast(err?.message || t("seller.uploadReceiptError"), "error");
@@ -685,14 +701,18 @@ function SellerWorkspace() {
   ];
 
   const statusChip = (row, { reviewable = false } = {}) => {
-    if (reviewable && isReceiptSent(row)) {
-      return <Chip tone="info">{t("seller.inReview")}</Chip>;
-    }
     const key = String(row.status || "").toLowerCase();
-    return (
+    const contractChip = (
       <Chip tone={STATUS_TONES[key] || "neutral"}>
         {formatStatus(key, t)}
       </Chip>
+    );
+    if (!reviewable || !hasReceiptInReview(row)) return contractChip;
+    return (
+      <span className="inline-flex flex-wrap items-center gap-1.5">
+        {contractChip}
+        <Chip tone="info">{t("seller.inReview")}</Chip>
+      </span>
     );
   };
 

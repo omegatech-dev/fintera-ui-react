@@ -17,7 +17,9 @@ Los vendedores inician una reserva desde un lote o desde **Nueva reserva** en **
 2. **Plan de financiamiento** — elige directo, banco o efectivo; ingresa el plazo, la fecha máxima de pago, el monto de reserva, el pago inicial y las notas según corresponda.
 3. **Confirmar** — adjunta el documento de identidad y, si el ajuste lo exige, el documento del RTN (el comprobante de ingresos ya no se solicita). El comprobante de la reserva es opcional y debajo se listan las cuentas del proyecto con **Copiar datos** para compartir la información de transferencia con el cliente.
 
-Al enviarse, el lote pasa a **reservado** y el contrato inicia en estado **pendiente**.
+Al enviarse, un aviso de procesamiento bloquea la pantalla y muestra los pasos de validación, creación y, si aplica, carga del comprobante. Al terminar con éxito muestra brevemente la confirmación y abre el detalle del contrato creado. Si la creación falla, el aviso se cierra y el asistente conserva los datos ingresados para corregirlos.
+
+El lote pasa a **reservado** y el contrato inicia en estado **pendiente**.
 
 ## La retención de la reserva
 

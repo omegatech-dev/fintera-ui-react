@@ -25,6 +25,19 @@ const DRAFT_KEY = "fintera:reserve-draft:14:239";
 // The wizard derives the cash due date from the chosen months the same way.
 const cashDate = (months) => format(addMonths(new Date(), months), "yyyy-MM-dd");
 
+const deferred = () => {
+  let resolve;
+  let reject;
+  const promise = new Promise((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+};
+
+const processingKey = (name) =>
+  `reservations.sellerWizard.processing.${name}`;
+
 const getValue = (object, path) =>
   path.split(".").reduce((current, key) => current?.[key], object);
 
@@ -370,7 +383,10 @@ describe("Reserve page reservation receipt upload", () => {
       t("reservations.contractCreatedSuccess"),
       "success"
     );
-    expect(navigateMock).toHaveBeenCalledWith("/projects/14/lots");
+    await waitFor(
+      () => expect(navigateMock).toHaveBeenCalledWith("/projects/14/lots"),
+      { timeout: 2500 }
+    );
   });
 
   it("reads the reservation payment id from the top-level payload", async () => {
@@ -408,7 +424,10 @@ describe("Reserve page reservation receipt upload", () => {
       t("reservations.contractCreatedSuccess"),
       "success"
     );
-    expect(navigateMock).toHaveBeenCalledWith("/projects/14/lots");
+    await waitFor(
+      () => expect(navigateMock).toHaveBeenCalledWith("/projects/14/lots"),
+      { timeout: 2500 }
+    );
     expect(projectsApi.createContract).toHaveBeenCalledTimes(1);
   });
 
@@ -427,7 +446,10 @@ describe("Reserve page reservation receipt upload", () => {
       )
     );
     expect(paymentsApi.uploadReceipt).not.toHaveBeenCalled();
-    expect(navigateMock).toHaveBeenCalledWith("/projects/14/lots");
+    await waitFor(
+      () => expect(navigateMock).toHaveBeenCalledWith("/projects/14/lots"),
+      { timeout: 2500 }
+    );
   });
 
   it("skips the upload when no receipt was attached", async () => {
@@ -445,6 +467,107 @@ describe("Reserve page reservation receipt upload", () => {
       )
     );
     expect(paymentsApi.uploadReceipt).not.toHaveBeenCalled();
+  });
+});
+
+describe("Reserve page processing overlay", () => {
+  it("moves from creating to receipt and then opens the created contract", async () => {
+    const create = deferred();
+    const upload = deferred();
+    projectsApi.createContract.mockReturnValue(create.promise);
+    paymentsApi.uploadReceipt.mockReturnValue(upload.promise);
+    renderReserve();
+
+    await reachDocuments();
+    attachReceipt();
+    fireEvent.click(screen.getByRole("button", { name: "Create reservation" }));
+
+    const creatingDialog = await screen.findByRole("dialog");
+    expect(
+      within(creatingDialog).getByText(t(processingKey("title")))
+    ).toBeInTheDocument();
+    expect(
+      within(creatingDialog)
+        .getByText(t(processingKey("stepCreate")))
+        .closest("li")
+    ).toHaveAttribute("data-state", "active");
+    expect(
+      within(creatingDialog).queryByText(t(processingKey("stepReceipt")))
+    ).not.toBeInTheDocument();
+
+    create.resolve({
+      contract: {
+        id: 5,
+        guid: "contract-5",
+        reservation_payment: { id: 42 },
+      },
+    });
+
+    await waitFor(() =>
+      expect(
+        within(screen.getByRole("dialog"))
+          .getByText(t(processingKey("stepReceipt")))
+          .closest("li")
+      ).toHaveAttribute("data-state", "active")
+    );
+    expect(paymentsApi.uploadReceipt).toHaveBeenCalledWith(
+      42,
+      expect.any(FormData)
+    );
+    expect(
+      within(screen.getByRole("dialog"))
+        .getByText(t(processingKey("stepCreate")))
+        .closest("li")
+    ).toHaveAttribute("data-state", "done");
+
+    upload.resolve({});
+
+    expect(
+      await screen.findByText(t(processingKey("successTitle")))
+    ).toBeInTheDocument();
+    await waitFor(
+      () => expect(navigateMock).toHaveBeenCalledWith("/contracts/contract-5"),
+      { timeout: 2500 }
+    );
+  });
+
+  it("falls back to the lots list when the created contract has no guid", async () => {
+    projectsApi.createContract.mockResolvedValue({ contract: { id: 5 } });
+    renderReserve();
+
+    await completeAndSubmit();
+
+    await waitFor(() =>
+      expect(projectsApi.createContract).toHaveBeenCalledTimes(1)
+    );
+    expect(
+      await screen.findByText(t(processingKey("successTitle")))
+    ).toBeInTheDocument();
+    await waitFor(
+      () => expect(navigateMock).toHaveBeenCalledWith("/projects/14/lots"),
+      { timeout: 2500 }
+    );
+  });
+
+  it("closes the overlay and keeps the wizard when creation fails", async () => {
+    const create = deferred();
+    projectsApi.createContract.mockReturnValue(create.promise);
+    renderReserve();
+
+    await reachDocuments();
+    fireEvent.click(screen.getByRole("button", { name: "Create reservation" }));
+    await screen.findByRole("dialog");
+
+    create.reject({ message: "El lote ya no está disponible", status: 422 });
+
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+    );
+    expect(
+      await screen.findByText("El lote ya no está disponible")
+    ).toBeInTheDocument();
+    expect(document.body.style.overflow).toBe("");
+    expect(navigateMock).not.toHaveBeenCalled();
   });
 });
 

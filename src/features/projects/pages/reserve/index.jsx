@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { projectsApi } from "../../api";
@@ -18,7 +18,11 @@ import {
 import { useFinancingBanks } from "@/features/banks/hooks/useFinancingBanks";
 import { OTHER_BANK_VALUE } from "@/shared/forms/receiptBank";
 import ReserveWizard from "./ReserveWizard";
+import ReserveProcessingOverlay from "./ReserveProcessingOverlay";
+import { formatCurrency } from "./reserveMath";
 import { clearReserveDraft } from "./useReserveDraft";
+
+const SUCCESS_FLASH_MS = 600;
 
 function Reserve() {
   const { t } = useLocale();
@@ -87,6 +91,20 @@ function Reserve() {
 
   const [error, setError] = useState(null);
   const [formSubmitting, setFormSubmitting] = useState(false);
+  const [submitPhase, setSubmitPhase] = useState(null);
+  const [processingHasReceipt, setProcessingHasReceipt] = useState(false);
+  const [processingAmount, setProcessingAmount] = useState("");
+
+  const navigationTimer = useRef(null);
+
+  useEffect(
+    () => () => {
+      if (navigationTimer.current) {
+        clearTimeout(navigationTimer.current);
+      }
+    },
+    []
+  );
 
   const { showToast } = useToast();
 
@@ -193,6 +211,13 @@ function Reserve() {
   const handleSubmit = async (payload) => {
     setFormSubmitting(true);
     setError(null);
+    setProcessingAmount(payload.reserveAmount);
+    setProcessingHasReceipt(false);
+    setSubmitPhase("creating");
+    if (navigationTimer.current) {
+      clearTimeout(navigationTimer.current);
+      navigationTimer.current = null;
+    }
 
     const formData = new FormData();
     formData.append("contract[payment_term]", payload.paymentTerm);
@@ -245,8 +270,13 @@ function Reserve() {
       const created = contract?.contract || contract || {};
       const reservationPaymentId =
         created?.reservation_payment?.id ?? contract?.reservation_payment?.id;
+      const hasReceiptStep = Boolean(
+        payload.reservationReceipt && reservationPaymentId
+      );
+      setProcessingHasReceipt(hasReceiptStep);
 
-      if (payload.reservationReceipt && reservationPaymentId) {
+      if (hasReceiptStep) {
+        setSubmitPhase("receipt");
         try {
           const receiptData = new FormData();
           receiptData.append("receipt", payload.reservationReceipt);
@@ -268,9 +298,17 @@ function Reserve() {
         showToast(t("reservations.contractCreatedSuccess"), "success");
       }
 
-      navigate(`/projects/${id}/lots`);
+      setSubmitPhase("done");
+      const target = created?.guid
+        ? `/contracts/${created.guid}`
+        : `/projects/${id}/lots`;
+      navigationTimer.current = setTimeout(() => {
+        navigationTimer.current = null;
+        navigate(target);
+      }, SUCCESS_FLASH_MS);
       return true;
     } catch (err) {
+      setSubmitPhase(null);
       if (err?.code === "NO_ACTIVE_SELLERS") {
         setError(t("reservations.errorNoSellers"));
       } else if (err?.code === "IDENTITY_DOCUMENTS_REQUIRED") {
@@ -390,6 +428,17 @@ function Reserve() {
           </motion.div>
         )}
       </div>
+
+      <ReserveProcessingOverlay
+        phase={submitPhase}
+        hasReceiptStep={processingHasReceipt}
+        lotName={lotName}
+        amountLabel={
+          processingAmount
+            ? formatCurrency(processingAmount, defaultCurrency)
+            : null
+        }
+      />
     </main>
   );
 }

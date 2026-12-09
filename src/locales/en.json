@@ -1413,7 +1413,18 @@
       "financedPrice": "Financed price",
       "directPriceWarning": "The financed price equals the cash price: the project has no direct financing markup.",
       "receiptBankLabel": "Originating bank",
-      "receiptBankRequired": "Select the originating bank to attach the receipt."
+      "receiptBankRequired": "Select the originating bank to attach the receipt.",
+      "processing": {
+        "title": "Creating your reservation",
+        "subtitle": "We're preparing the contract and locking the lot.",
+        "stepValidate": "Validating the data",
+        "stepCreate": "Creating the reservation",
+        "stepReceipt": "Uploading the receipt",
+        "successTitle": "Reservation created",
+        "successSubtitle": "The lot is locked. Taking you to the contract…",
+        "keepOpen": "Keep this window open while we finish.",
+        "slowHint": "This can take a few seconds."
+      }
     }
   },
   "header": {

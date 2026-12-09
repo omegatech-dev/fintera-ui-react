@@ -231,6 +231,109 @@ describe("Contracts list seller filter", () => {
   });
 });
 
+describe("Contracts list financing filters", () => {
+  const renderAt = (entry) =>
+    render(
+      <AuthContext.Provider value={{ user: { role: "admin" } }}>
+        <MemoryRouter initialEntries={[entry]}>
+          <ContractsPage />
+        </MemoryRouter>
+      </AuthContext.Provider>
+    );
+
+  it("applies a financing_type deep link to the list and to the stats", async () => {
+    renderAt("/contracts?financing_type=bank");
+
+    await waitFor(() =>
+      expect(contractsApi.list).toHaveBeenCalledWith(
+        expect.objectContaining({ financing_type: "bank" })
+      )
+    );
+    await waitFor(() =>
+      expect(contractsApi.getStats).toHaveBeenCalledWith({
+        financing_type: "bank",
+      })
+    );
+    expect(
+      await screen.findByRole("button", {
+        name: "contracts.filters.clearFinancingType",
+      })
+    ).toBeInTheDocument();
+  });
+
+  it("shows the bank input only for bank financing and filters by it", async () => {
+    renderAt("/contracts");
+
+    fireEvent.click(await screen.findByRole("button", { name: "common.filter" }));
+    expect(
+      screen.queryByRole("textbox", { name: "contracts.filters.bankLabel" })
+    ).not.toBeInTheDocument();
+
+    const select = await screen.findByRole("combobox", {
+      name: "contracts.filters.financingTypeLabel",
+    });
+    fireEvent.change(select, { target: { value: "bank" } });
+
+    const bank = await screen.findByRole("textbox", {
+      name: "contracts.filters.bankLabel",
+    });
+    fireEvent.change(bank, { target: { value: "Atlántida" } });
+
+    await waitFor(() =>
+      expect(contractsApi.list).toHaveBeenCalledWith(
+        expect.objectContaining({
+          financing_type: "bank",
+          bank_name: "Atlántida",
+        })
+      )
+    );
+    expect(
+      await screen.findByRole("button", { name: "contracts.filters.clearBank" })
+    ).toBeInTheDocument();
+  });
+
+  it("clears the bank and financing filters and drops them from the request", async () => {
+    renderAt("/contracts?financing_type=bank&bank_name=Atl%C3%A1ntida");
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "contracts.filters.clearBank" })
+    );
+    await waitFor(() =>
+      expect(contractsApi.list).toHaveBeenCalledWith(
+        expect.not.objectContaining({ bank_name: expect.anything() })
+      )
+    );
+    expect(
+      screen.queryByRole("button", { name: "contracts.filters.clearBank" })
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "contracts.filters.clearFinancingType",
+      })
+    );
+    await waitFor(() =>
+      expect(contractsApi.list).toHaveBeenCalledWith(
+        expect.not.objectContaining({ financing_type: expect.anything() })
+      )
+    );
+    await waitFor(() => expect(contractsApi.getStats).toHaveBeenCalledWith({}));
+  });
+
+  it("does not apply bank_name for non-bank financing", async () => {
+    renderAt("/contracts?financing_type=cash&bank_name=Atl%C3%A1ntida");
+
+    await waitFor(() =>
+      expect(contractsApi.list).toHaveBeenCalledWith(
+        expect.objectContaining({ financing_type: "cash" })
+      )
+    );
+    expect(contractsApi.list).toHaveBeenCalledWith(
+      expect.not.objectContaining({ bank_name: expect.anything() })
+    );
+  });
+});
+
 describe("Contracts list search normalization", () => {
   it("sends the contract number without the leading #", async () => {
     renderPage();

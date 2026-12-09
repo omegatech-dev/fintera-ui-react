@@ -2404,6 +2404,7 @@
       "GeneralSettings": "General Settings",
       "Branding": "Branding",
       "Bank": "Bank",
+      "Assignment": "Assignment",
       "Notification": "Notification",
       "ProjectPaymentInstruction": "Payment instruction"
     },
@@ -2452,6 +2453,7 @@
       "GeneralSettings": "general settings",
       "Branding": "branding",
       "Bank": "the bank",
+      "Assignment": "the assignment",
       "Notification": "the notification"
     }
   },

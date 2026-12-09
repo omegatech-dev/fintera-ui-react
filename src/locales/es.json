@@ -2406,6 +2406,7 @@
       "GeneralSettings": "Configuración general",
       "Branding": "Identidad de marca",
       "Bank": "Banco",
+      "Assignment": "Asignación",
       "Notification": "Notificación",
       "ProjectPaymentInstruction": "Instrucción de pago"
     },
@@ -2454,6 +2455,7 @@
       "GeneralSettings": "la configuración general",
       "Branding": "la identidad de marca",
       "Bank": "el banco",
+      "Assignment": "la asignación",
       "Notification": "la notificación"
     }
   },

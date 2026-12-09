@@ -9,6 +9,7 @@ export const AUDIT_MODELS = [
   "ProjectDrawing",
   "PaymentInstruction",
   "Bank",
+  "Assignment",
   "GeneralSettings",
   "Branding",
   "Notification",

@@ -8,6 +8,8 @@ export const AUDIT_MODELS = [
   "LotPhoto",
   "ProjectDrawing",
   "PaymentInstruction",
+  "Bank",
+  "Assignment",
   "GeneralSettings",
   "Branding",
   "Notification",

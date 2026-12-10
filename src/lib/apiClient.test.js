@@ -45,6 +45,15 @@ describe("apiClient auth handling", () => {
     );
   });
 
+  it("omits the Authorization header when the persisted token is invalid", async () => {
+    localStorage.setItem("token", "<script>alert(1)</script>");
+    fetch.mockResolvedValue(jsonResponse(200, { ok: true }));
+
+    await request("/api/v1/notifications");
+
+    expect(fetch.mock.calls[0][1].headers.Authorization).toBeUndefined();
+  });
+
   it("does not broadcast an unauthorized event for an anonymous 401", async () => {
     const listener = vi.fn();
     window.addEventListener("auth:unauthorized", listener);

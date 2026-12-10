@@ -56,6 +56,30 @@ repayment.
 
 The context value is memoized to avoid unnecessary re-renders.
 
+### Session storage validation
+
+All session reads and writes go through `src/shared/auth/session.js`:
+
+- Tokens are accepted only as non-empty strings from the token character set,
+  so markup or whitespace cannot be persisted or forwarded in an
+  `Authorization` header.
+- The stored `user` must be a plain object. The module drops prototype keys
+  (`__proto__`, `constructor`, `prototype`), keeps nested values, caps string
+  length and coerces `role` (via `normalizeRole`), `id`/`ID`, `locale` and
+  `must_change_password`.
+- Data read back on load is validated again. A present-but-invalid session is
+  cleared and the user is signed out; a well-formed but expired token still
+  goes through the normal refresh path.
+- `apiClient` uses `getStoredToken()` for its pre-hydration fallback and omits
+  the header when the persisted value is invalid.
+
+Coercing `role` is not an authorization control: a syntactically valid
+`role: "admin"` still passes, and the API remains the source of truth.
+
+The impersonation stash (`sessionStorage["impersonator_session"]`) keeps its
+`{ token, refresh_token, user }` shape but is validated on write and on
+restore.
+
 ### Roles
 
 `user.role` is used by the route guards and the shared helpers in

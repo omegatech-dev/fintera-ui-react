@@ -6,17 +6,12 @@ import { createContext, useContext, useState, useEffect, useMemo, useCallback, u
 import esTranslations from '../locales/es.json';
 import AuthContext from './AuthContext';
 import { useGeneralSettings } from './generalSettings';
+import { SUPPORTED_LOCALES, isSupportedLocale } from '../shared/utils/localeCodes';
 
 // Constants
 const STORAGE_KEY = 'userLocale';
 const DEFAULT_LOCALE = 'es';
 const FALLBACK_LOCALE = 'en';
-
-// Supported locales configuration
-const SUPPORTED_LOCALES = {
-  en: 'English',
-  es: 'Español'
-};
 
 // Loaded dictionaries, keyed by locale. Only the default (es) is present at
 // module load; others are added once their chunk resolves.
@@ -24,9 +19,10 @@ const translations = { es: esTranslations };
 
 // Module-level cache of the in-flight/settled dictionary promise per locale so
 // the request is issued at most once (including across provider remounts).
-const loading = {};
+const loading = Object.create(null);
 
 const ensureLoaded = (locale) => {
+  if (!isSupportedLocale(locale)) return Promise.resolve(null);
   if (translations[locale]) return Promise.resolve(translations[locale]);
   if (!loading[locale]) {
     loading[locale] = import(`../locales/${locale}.json`)
@@ -46,7 +42,10 @@ const ensureLoaded = (locale) => {
 
 // Utility functions
 const getNestedValue = (obj, path) => {
-  return path.reduce((current, key) => current?.[key], obj);
+  return path.reduce((current, key) => {
+    if (current === null || current === undefined) return undefined;
+    return Object.hasOwn(current, key) ? current[key] : undefined;
+  }, obj);
 };
 
 const replaceParams = (template, params) => {
@@ -97,8 +96,8 @@ export const LocaleProvider = ({ children }) => {
   const [locale, setLocale] = useState(() => {
     try {
       const savedLocale = localStorage.getItem(STORAGE_KEY);
-      if (savedLocale && SUPPORTED_LOCALES[savedLocale]) return savedLocale;
-      if (regionalDefault && SUPPORTED_LOCALES[regionalDefault]) return regionalDefault;
+      if (isSupportedLocale(savedLocale)) return savedLocale;
+      if (isSupportedLocale(regionalDefault)) return regionalDefault;
       return DEFAULT_LOCALE;
     } catch {
       return DEFAULT_LOCALE;
@@ -113,7 +112,7 @@ export const LocaleProvider = ({ children }) => {
   // instead of the key they were shown while the dictionary was loading.
   const [dictVersion, setDictVersion] = useState(0);
   useEffect(() => {
-    if (translations[locale]) return undefined;
+    if (!isSupportedLocale(locale) || translations[locale]) return undefined;
     let active = true;
     ensureLoaded(locale).then((dict) => {
       if (active && dict) setDictVersion((version) => version + 1);
@@ -127,7 +126,7 @@ export const LocaleProvider = ({ children }) => {
   useEffect(() => {
     try {
       const savedLocale = localStorage.getItem(STORAGE_KEY);
-      if (!savedLocale && regionalDefault && SUPPORTED_LOCALES[regionalDefault] && regionalDefault !== locale) {
+      if (!savedLocale && isSupportedLocale(regionalDefault) && regionalDefault !== locale) {
         setLocale(regionalDefault);
       }
     } catch {
@@ -142,7 +141,7 @@ export const LocaleProvider = ({ children }) => {
   // unrelated user-object mutation.
   const userLocale = user?.locale;
   useEffect(() => {
-    if (userLocale && SUPPORTED_LOCALES[userLocale] && userLocale !== locale) {
+    if (isSupportedLocale(userLocale) && userLocale !== locale) {
       userSelectedRef.current = true;
       setLocale(userLocale);
     }
@@ -152,7 +151,7 @@ export const LocaleProvider = ({ children }) => {
   // Save locale to localStorage only after an explicit user choice. This keeps
   // the deployment default usable until the user picks a language.
   useEffect(() => {
-    if (!userSelectedRef.current) return;
+    if (!userSelectedRef.current || !isSupportedLocale(locale)) return;
     try {
       localStorage.setItem(STORAGE_KEY, locale);
     } catch (error) {
@@ -170,7 +169,8 @@ export const LocaleProvider = ({ children }) => {
 
   const t = useCallback((key, params = {}) => {
     const keys = key.split('.');
-    let value = getNestedValue(translations[locale], keys);
+    const currentDict = isSupportedLocale(locale) ? translations[locale] : undefined;
+    let value = getNestedValue(currentDict, keys);
 
     // If translation not found, try fallback locale
     if (!isValidTranslation(value) && locale !== FALLBACK_LOCALE) {
@@ -180,7 +180,7 @@ export const LocaleProvider = ({ children }) => {
     // While a lazily-loaded dictionary is still in flight, lookups miss for a
     // different reason than a truly absent key: return the key quietly instead
     // of flooding the console. Consumers re-render once the dictionary loads.
-    if (!isValidTranslation(value) && !translations[locale]) {
+    if (!isValidTranslation(value) && !currentDict) {
       return key;
     }
 
@@ -192,10 +192,13 @@ export const LocaleProvider = ({ children }) => {
 
     // Replace parameters in the translation string
     return Object.keys(params).length > 0 ? replaceParams(value, params) : value;
+    // dictVersion is a cache-busting dependency: `t` must change identity when a
+    // lazily-loaded dictionary arrives, even though the value is never read.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [locale, dictVersion]);
 
   const changeLocale = useCallback((newLocale) => {
-    if (SUPPORTED_LOCALES[newLocale]) {
+    if (isSupportedLocale(newLocale)) {
       userSelectedRef.current = true;
       setLocale(newLocale);
     } else {
@@ -208,7 +211,7 @@ export const LocaleProvider = ({ children }) => {
   }, []);
 
   const getCurrentLocaleName = useCallback(() => {
-    return SUPPORTED_LOCALES[locale] || locale;
+    return isSupportedLocale(locale) ? SUPPORTED_LOCALES[locale] : locale;
   }, [locale]);
 
   const value = useMemo(() => ({

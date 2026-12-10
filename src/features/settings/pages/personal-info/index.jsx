@@ -33,7 +33,7 @@ function PersonalInfo() {
   const showCreditScore =
     currentUser?.role === "admin" &&
     user?.role === "user" &&
-    currentUser?.id !== user?.id;
+    String(currentUser?.id) !== String(user?.id);
 
   // Administrators are read-only for collaborators; everyone else can edit the
   // profiles their role owns.

@@ -1,6 +1,6 @@
 # Glosario
 
-Definiciones breves de los términos que se usan en Fintera. Sigue los enlaces para ver la explicación completa.
+Definiciones breves de los términos que se usan en la plataforma. Sigue los enlaces para ver la explicación completa.
 
 ## A–C
 

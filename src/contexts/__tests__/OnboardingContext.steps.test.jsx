@@ -5,6 +5,7 @@ import { OnboardingProvider, useOnboarding } from "../OnboardingContext";
 
 const driverMock = vi.fn();
 const drive = vi.fn();
+const localeState = vi.hoisted(() => ({ t: (key) => key }));
 
 vi.mock("driver.js", () => ({
   driver: (...args) => {
@@ -14,7 +15,14 @@ vi.mock("driver.js", () => ({
 }));
 
 vi.mock("../LocaleContext", () => ({
-  useLocale: () => ({ locale: "es", t: (key) => key }),
+  useLocale: () => ({
+    locale: "es",
+    t: (key, params) => localeState.t(key, params),
+  }),
+}));
+
+vi.mock("../branding", () => ({
+  useBranding: () => ({ branding: { app_name: "Acme" } }),
 }));
 
 function wrapper({ children }) {
@@ -30,6 +38,7 @@ function addTarget(id) {
 beforeEach(() => {
   driverMock.mockClear();
   drive.mockClear();
+  localeState.t = (key) => key;
   document.body.innerHTML = "";
 });
 
@@ -68,5 +77,46 @@ describe("Onboarding tour steps", () => {
     expect(config.steps[0].element).toBe("#projects-filter-section");
     expect(config.steps[1].element).toBe("#add-project-btn");
     expect(drive).toHaveBeenCalled();
+  });
+
+  it("passes the configured app name to the home welcome title", () => {
+    addTarget("sidebar-home");
+    addTarget("quick-actions");
+    localeState.t = (key, params) =>
+      params?.appName ? `${key}:${params.appName}` : key;
+    const { result } = renderHook(() => useOnboarding(), { wrapper });
+
+    result.current.startTour("home");
+
+    const config = driverMock.mock.calls[0][0];
+    expect(config.steps[0].popover.title).toBe("onboarding.welcome.title:Acme");
+  });
+
+  it("passes the configured app name to the seller welcome title", () => {
+    addTarget("seller-dashboard-hero");
+    addTarget("seller-dashboard-stats");
+    localeState.t = (key, params) =>
+      params?.appName ? `${key}:${params.appName}` : key;
+    const { result } = renderHook(() => useOnboarding(), { wrapper });
+
+    result.current.startTour("sellerHome");
+
+    const config = driverMock.mock.calls[0][0];
+    expect(config.steps[0].popover.title).toBe(
+      "onboarding.sellerHome.welcome.title:Acme"
+    );
+  });
+
+  it("uses the configured app name in the welcome title fallback", () => {
+    addTarget("sidebar-home");
+    addTarget("quick-actions");
+    localeState.t = () => "";
+    const { result } = renderHook(() => useOnboarding(), { wrapper });
+
+    result.current.startTour("home");
+
+    const config = driverMock.mock.calls[0][0];
+    expect(config.steps[0].popover.title).toBe("Welcome to Acme!");
+    expect(config.steps[0].popover.title).not.toContain("Fintera");
   });
 });

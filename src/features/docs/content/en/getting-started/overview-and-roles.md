@@ -1,6 +1,6 @@
 # System overview and roles
 
-Fintera is a back office for real-estate financing. It tracks **projects**, their **lots**, the **contracts** that sell those lots, and the **payments** that collect the money.
+The platform is a back office for real-estate financing. It tracks **projects**, their **lots**, the **contracts** that sell those lots, and the **payments** that collect the money.
 
 ## Admin menu
 

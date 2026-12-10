@@ -1494,7 +1494,7 @@
     "encryptedTrust": "Encriptado",
     "reliableTrust": "Confiable",
     "promoTitle": "Rápido, Fácil y Seguro",
-    "promoDescription": "Fintera te ayuda a administrar tus pagos y financiamientos de manera inteligente y eficiente.",
+    "promoDescription": "La plataforma te ayuda a administrar tus pagos y financiamientos de manera inteligente y eficiente.",
     "featureContracts": "Gestión completa de contratos",
     "featureAutomated": "Procesos automatizados",
     "featureSecurity": "Seguridad garantizada",
@@ -2596,7 +2596,7 @@
   },
   "onboarding": {
     "welcome": {
-      "title": "¡Bienvenido a Fintera!",
+      "title": "¡Bienvenido a {appName}!",
       "desc": "Este es tu panel principal donde puedes ver un resumen de todas tus actividades y métricas clave."
     },
     "quickActions": {
@@ -2621,7 +2621,7 @@
     },
     "sellerHome": {
       "welcome": {
-        "title": "¡Bienvenido a Fintera!",
+        "title": "¡Bienvenido a {appName}!",
         "desc": "Este es tu panel de vendedor. Aquí puedes ver tu rendimiento de ventas, prospectos activos y comisiones."
       },
       "stats": {
@@ -3033,7 +3033,7 @@
       "error": "No se pudo actualizar la configuración regional"
     },
     "appName": "Nombre de la aplicación",
-    "appNamePlaceholder": "p. ej. Fintera",
+    "appNamePlaceholder": "p. ej. Mi Inmobiliaria",
     "appNameHint": "Se muestra en la barra lateral, la pestaña del navegador y la pantalla de inicio de sesión.",
     "lightLogo": "Logo claro",
     "lightLogoHint": "Se usa sobre fondos claros.",
@@ -3158,7 +3158,7 @@
   },
   "customerPortal": {
     "title": "Tu cuenta de cliente está en el portal de clientes",
-    "description": "Las reservas, pagos y el seguimiento ahora se gestionan en el portal de clientes de Fintera.",
+    "description": "Las reservas, pagos y el seguimiento ahora se gestionan en el portal de clientes de {appName}.",
     "action": "Ir al portal de clientes"
   },
   "seller": {

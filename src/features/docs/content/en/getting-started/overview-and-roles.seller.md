@@ -29,7 +29,7 @@ The lot moves to **reserved** and the contract starts in **pending** status. The
 ## Add and follow clients
 
 - **My clients** lists the customers from your own contracts. Use the search box to filter by name, phone, or identity.
-- **Add client** opens the historical client form. Use it to register a client and sale that happened before you started using Fintera. Until an admin validates it, the record appears as **Historical · pending validation**.
+- **Add client** opens the historical client form. Use it to register a client and sale that happened before you started using the platform. Until an admin validates it, the record appears as **Historical · pending validation**.
 - **Import CSV** loads several historical clients at once from a spreadsheet.
 
 New customers for an active sale are created inside the reservation wizard.

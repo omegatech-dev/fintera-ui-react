@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback, useMemo } from "react";
 import { useLocale } from "./LocaleContext";
+import { useBranding } from "./branding";
 import AuthContext from "./AuthContext";
 import { driver } from "driver.js";
 import "driver.js/dist/driver.css";
@@ -27,6 +28,8 @@ export const useOnboarding = () => {
 
 export const OnboardingProvider = ({ children }) => {
     const { t } = useLocale();
+    const { branding } = useBranding();
+    const appName = branding.app_name;
     const { user } = useContext(AuthContext);
     const userId = user?.id ?? null;
 
@@ -60,7 +63,7 @@ export const OnboardingProvider = ({ children }) => {
                 {
                     element: "#sidebar-home",
                     popover: {
-                        title: t("onboarding.welcome.title") || "Welcome to Fintera!",
+                        title: t("onboarding.welcome.title", { appName }) || `Welcome to ${appName}!`,
                         description: t("onboarding.welcome.desc") || "This is your main dashboard where you can see a summary of all activities.",
                         side: "right",
                         align: "start"
@@ -116,7 +119,7 @@ export const OnboardingProvider = ({ children }) => {
                 {
                     element: "#seller-dashboard-hero",
                     popover: {
-                        title: t("onboarding.sellerHome.welcome.title") || "Welcome to Fintera!",
+                        title: t("onboarding.sellerHome.welcome.title", { appName }) || `Welcome to ${appName}!`,
                         description: t("onboarding.sellerHome.welcome.desc") || "This is your seller dashboard. Here you can see your sales performance, active leads, and commissions.",
                         side: "bottom",
                         align: "start"
@@ -436,7 +439,7 @@ export const OnboardingProvider = ({ children }) => {
         });
 
         driverObj.drive();
-    }, [t, markTourCompleted]);
+    }, [t, appName, markTourCompleted]);
 
     const contextValue = useMemo(() => ({ startTour, isTourCompleted }), [startTour, isTourCompleted]);
 

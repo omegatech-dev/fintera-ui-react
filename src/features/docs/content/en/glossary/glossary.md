@@ -1,6 +1,6 @@
 # Glossary
 
-Short definitions of the terms used across Fintera. Follow the links for the full explanation.
+Short definitions of the terms used across the platform. Follow the links for the full explanation.
 
 ## A–C
 

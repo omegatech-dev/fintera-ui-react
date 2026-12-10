@@ -1,6 +1,6 @@
 # Validating historical clients
 
-A **historical client** is a client and sale that happened before the team started using Fintera. Sellers register these records instead of creating a reservation, so they never go through projects, lots, or the reservation flow.
+A **historical client** is a client and sale that happened before the team started using the platform. Sellers register these records instead of creating a reservation, so they never go through projects, lots, or the reservation flow.
 
 Records usually start from a **CSV import**, which carries no evidence. After importing, sellers edit each record to attach the **evidence** photo (contract, receipt, or payment proof). The uploaded file is the real document — admins review it in the validation queue before validating the record. Evidence is optional for migrations.
 
@@ -90,7 +90,7 @@ The record stays a historical sale. Its commission remains included in the perio
 
 ## How the historical commission rate is chosen
 
-When a seller registers a historical sale, Fintera resolves the rate as:
+When a seller registers a historical sale, the platform resolves the rate as:
 
 1. The **per-seller exception**, when the admin configured one.
 2. Otherwise, the **global default rate**.

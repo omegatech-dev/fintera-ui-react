@@ -381,10 +381,10 @@ function Contract() {
         setTotalPages(
           Math.max(
             1,
-            parseInt(pagination.total_pages || pagination.pages || 1, 10)
+            Number.parseInt(pagination.total_pages || pagination.pages || 1, 10)
           )
         );
-        setTotal(parseInt(pagination.total ?? pagination.count ?? 0, 10));
+        setTotal(Number.parseInt(pagination.total ?? pagination.count ?? 0, 10));
       };
       try {
         const params = {

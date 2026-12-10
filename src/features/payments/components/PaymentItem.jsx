@@ -828,8 +828,8 @@ function ApproveModal({
               value={editAmount ?? ""}
               onChange={(event) => {
                 const val = event.target.value;
-                const num = parseFloat(val);
-                if (val !== "" && !isNaN(num) && num < 0) return;
+                const num = Number.parseFloat(val);
+                if (val !== "" && !Number.isNaN(num) && num < 0) return;
                 setEditAmount(val);
               }}
               className="h-11 rounded-control border border-line-strong bg-surface px-3 text-body-lg font-semibold text-ink"
@@ -845,8 +845,8 @@ function ApproveModal({
               value={editInterest ?? ""}
               onChange={(event) => {
                 const val = event.target.value;
-                const num = parseFloat(val);
-                if (val !== "" && !isNaN(num) && num < 0) return;
+                const num = Number.parseFloat(val);
+                if (val !== "" && !Number.isNaN(num) && num < 0) return;
                 setEditInterest(val);
               }}
               className="h-11 rounded-control border border-line-strong bg-surface px-3 text-body-lg font-semibold text-ink"

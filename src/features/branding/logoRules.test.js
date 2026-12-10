@@ -13,6 +13,8 @@ describe("logoRules", () => {
     expect(formatFileSize(512)).toBe("1 KB");
     expect(formatFileSize(1536)).toBe("2 KB");
     expect(formatFileSize(2 * 1024 * 1024)).toBe("2 MB");
+    expect(formatFileSize(1.5 * 1024 * 1024)).toBe("1.5 MB");
+    expect(formatFileSize(1.25 * 1024 * 1024)).toBe("1.25 MB");
   });
 
   it("accepts supported image types under the size limit", () => {

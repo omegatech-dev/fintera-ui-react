@@ -3,6 +3,7 @@ import PropTypes from "prop-types";
 import { Link } from "react-router-dom";
 import { useLocale } from "../../contexts/LocaleContext";
 import { usersApi } from "../../features/users/api";
+import { maskEmail } from "../utils/maskEmail";
 import { Banner, Button, Dialog, Field, Input } from "../ui";
 
 function CloseButton({ onClose }) {
@@ -413,7 +414,7 @@ function PasswordResetModal({ isActive, handleActive }) {
     resetState();
   }, [handleActive, resetState]);
 
-  const maskedEmail = email.replace(/(\w{3})[\w.-]+@([\w.]+\w)/, "$1***@$2");
+  const maskedEmail = maskEmail(email);
   const copy = {
     reset: {
       title: t("auth.resetPassword"),

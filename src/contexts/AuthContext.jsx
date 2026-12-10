@@ -176,7 +176,7 @@ export const AuthProvider = ({ children }) => {
       setLoading(false);
     };
 
-    initAuth();
+    void initAuth();
   }, [isTokenExpired, refresh, logout]);
 
   // Set up automatic token refresh before expiration
@@ -284,7 +284,7 @@ export const AuthProvider = ({ children }) => {
       if (current) writeImpersonatorSession(current);
       // Every cached read is identity-scoped; drop both cache layers.
       clearQueryCache();
-      purgeApiCache();
+      void purgeApiCache();
       if (!publishSession({ token: nextToken, user: nextUser, refreshToken: data.refresh_token })) {
         window.sessionStorage.removeItem(IMPERSONATION_STORAGE_KEY);
         return { success: false, error: 'users.impersonationFailed' };
@@ -307,7 +307,7 @@ export const AuthProvider = ({ children }) => {
     const adminSession = readImpersonatorSession();
     window.sessionStorage.removeItem(IMPERSONATION_STORAGE_KEY);
     clearQueryCache();
-    purgeApiCache();
+    void purgeApiCache();
     setImpersonating(false);
     // impersonationRestoredRef is deliberately NOT reset here: this function
     // is the path the guard protects, and a 401 burst during the restore must

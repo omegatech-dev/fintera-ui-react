@@ -65,7 +65,7 @@ function CreateLot() {
       }
     };
 
-    if (projectId) fetchProject();
+    if (projectId) void fetchProject();
   }, [projectId]);
 
   const areaM2 = useMemo(() => {

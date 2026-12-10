@@ -130,7 +130,7 @@ function RightSidebar({
       }
     };
 
-    fetchSummary();
+    void fetchSummary();
   }, [user, user?.id, user?.role, t]);
 
   // The drawer's contract count must agree with the list it shows below, so both

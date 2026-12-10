@@ -5,6 +5,7 @@ import SettingsSaveBar from "./SettingsSaveBar";
 import SettingsSection from "./SettingsSection";
 import { useSettingsSaveBarRegistration } from "../hooks/useSettingsSaveBarRegistration";
 import { useSettingsDraft } from "../hooks/useSettingsDraft";
+import { isValidEmail, isValidWhatsApp } from "../validation";
 import {
   settingsErrorClass,
   settingsGridClass,
@@ -19,11 +20,6 @@ const FIELDS = ["support_whatsapp", "support_email"];
 
 const inputClass = (hasError) =>
   `${settingsInputClass} ${hasError ? settingsInputErrorClass : settingsInputDefaultClass}`;
-
-const isValidWhatsApp = (value) =>
-  value === "" || /^\+?[0-9]{8,20}$/.test(value);
-const isValidEmail = (value) =>
-  value === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
 function GeneralSettingsForm() {
   const { t } = useLocale();
@@ -74,7 +70,7 @@ function GeneralSettingsForm() {
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    submitDraft();
+    void submitDraft();
   };
 
   const inShell = useSettingsSaveBarRegistration("general", {

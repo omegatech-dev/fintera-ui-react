@@ -211,7 +211,7 @@ function Users() {
             .list({ ...base, ...extra, page: 1, per_page: 1 })
             .then(readTotal)
             .catch(() => null);
-        Promise.all([
+        void Promise.all([
           loadTotal({}),
           loadTotal({ role: "admin" }),
           loadTotal({ role: "collaborator" }),
@@ -606,6 +606,7 @@ function Users() {
   const renderActions = useCallback(
     (user) => (
       <div
+        role="presentation"
         onClick={(event) => event.stopPropagation()}
         onKeyDown={(event) => event.stopPropagation()}
       >

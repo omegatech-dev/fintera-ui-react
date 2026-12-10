@@ -131,7 +131,7 @@ function EditLot() {
         setLoading(false);
       }
     };
-    fetchLot();
+    void fetchLot();
   }, [project_id, lot_id]);
 
   const areaM2 = useMemo(() => {

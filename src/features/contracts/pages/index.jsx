@@ -364,7 +364,7 @@ function Contract() {
         console.error("Error fetching contract stats:", err);
       }
     };
-    fetchStats();
+    void fetchStats();
   }, [refreshTrigger, sellerFilter, userRole, financingTypeFilter]);
 
   const refreshContracts = useCallback(() => {
@@ -381,10 +381,10 @@ function Contract() {
         setTotalPages(
           Math.max(
             1,
-            parseInt(pagination.total_pages || pagination.pages || 1, 10)
+            Number.parseInt(pagination.total_pages || pagination.pages || 1, 10)
           )
         );
-        setTotal(parseInt(pagination.total ?? pagination.count ?? 0, 10));
+        setTotal(Number.parseInt(pagination.total ?? pagination.count ?? 0, 10));
       };
       try {
         const params = {
@@ -721,6 +721,7 @@ function Contract() {
 
         return (
           <div
+            role="presentation"
             className="flex items-center justify-end gap-1.5"
             onClick={(event) => event.stopPropagation()}
           >

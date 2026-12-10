@@ -14,6 +14,22 @@ export const setAuthToken = (token) => {
 };
 
 /**
+ * Rejection value for failed API calls. Extends Error so callers get a stack
+ * and standard tooling (Rollbar, `instanceof Error`) while keeping the
+ * structured fields the app branches on.
+ */
+export class ApiError extends Error {
+    constructor({ message, status, code = null, errors, body } = {}) {
+        super(message || "Something went wrong");
+        this.name = "ApiError";
+        this.status = status;
+        this.code = code ?? null;
+        this.errors = errors;
+        this.body = body;
+    }
+}
+
+/**
  * First path segments of an endpoint, e.g. "/api/v1/projects/7/lots" ->
  * "/api/v1/projects". Used to invalidate in-memory reads for the mutated
  * resource when no explicit prefixes are given.
@@ -98,7 +114,9 @@ export async function request(endpoint, { body, invalidate, ...customConfig } = 
             console.warn("Unauthorized access - dispatching auth:unauthorized event");
             window.dispatchEvent(new CustomEvent("auth:unauthorized"));
         }
-        return Promise.reject({ message: "Unauthorized", status: 401 });
+        return Promise.reject(
+            new ApiError({ message: "Unauthorized", status: 401 })
+        );
     }
 
     // A successful write makes cached reads stale. Clear the in-memory query
@@ -141,7 +159,7 @@ export async function request(endpoint, { body, invalidate, ...customConfig } = 
     if (response.ok) {
         return data;
     } else {
-        const error = {
+        const error = new ApiError({
             message: data.message || data.error || "Something went wrong",
             status: response.status,
             // Machine-readable error code from the API body (e.g. SELLER_INACTIVE),
@@ -151,7 +169,7 @@ export async function request(endpoint, { body, invalidate, ...customConfig } = 
             // Raw body, so callers can read detail fields (e.g. pricing
             // min/max, missing document kinds) without enumerating them here.
             body: data,
-        };
+        });
         return Promise.reject(error);
     }
 }

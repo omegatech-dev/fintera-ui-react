@@ -55,8 +55,8 @@ const ApplyPaymentModal = ({
         }
         showToast(successMessage, "success");
       } else {
-        const interestAmount = parseFloat(editableInterest) || 0;
-        const paidAmount = parseFloat(editableTotal) || 0;
+        const interestAmount = Number.parseFloat(editableInterest) || 0;
+        const paidAmount = Number.parseFloat(editableTotal) || 0;
 
         if (paidAmount <= 0) {
           showToast(t("contracts.totalAmountRequired"), "error");
@@ -65,7 +65,7 @@ const ApplyPaymentModal = ({
         }
 
         const data = await contractsApi.approvePayment(selectedPayment.id, {
-          amount: parseFloat(editableAmount) || 0,
+          amount: Number.parseFloat(editableAmount) || 0,
           interest_amount: interestAmount,
           paid_amount: paidAmount,
         });
@@ -160,12 +160,12 @@ const ApplyPaymentModal = ({
               value={editableAmount}
               onChange={(event) => {
                 const newAmount = event.target.value;
-                const num = parseFloat(newAmount);
-                if (newAmount !== "" && !isNaN(num) && num < 0) return;
+                const num = Number.parseFloat(newAmount);
+                if (newAmount !== "" && !Number.isNaN(num) && num < 0) return;
                 setEditableAmount(newAmount);
                 if (!isCapital) {
-                  const amount = parseFloat(newAmount) || 0;
-                  const interest = parseFloat(editableInterest) || 0;
+                  const amount = Number.parseFloat(newAmount) || 0;
+                  const interest = Number.parseFloat(editableInterest) || 0;
                   setEditableTotal((amount + interest).toString());
                 }
               }}
@@ -192,11 +192,11 @@ const ApplyPaymentModal = ({
                 value={editableInterest}
                 onChange={(event) => {
                   const newInterest = event.target.value;
-                  const num = parseFloat(newInterest);
-                  if (newInterest !== "" && !isNaN(num) && num < 0) return;
+                  const num = Number.parseFloat(newInterest);
+                  if (newInterest !== "" && !Number.isNaN(num) && num < 0) return;
                   setEditableInterest(newInterest);
-                  const amount = parseFloat(editableAmount) || 0;
-                  const interest = parseFloat(newInterest) || 0;
+                  const amount = Number.parseFloat(editableAmount) || 0;
+                  const interest = Number.parseFloat(newInterest) || 0;
                   setEditableTotal((amount + interest).toString());
                 }}
                 className="h-11 w-full rounded-control border border-warning/40 bg-warning-soft px-3 text-[16px] font-semibold text-ink outline-none sm:text-body-lg"

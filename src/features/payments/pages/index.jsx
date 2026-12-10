@@ -184,7 +184,7 @@ function Payments() {
       }
     };
 
-    fetchStats();
+    void fetchStats();
   }, [refreshTrigger]);
 
   useEffect(() => {

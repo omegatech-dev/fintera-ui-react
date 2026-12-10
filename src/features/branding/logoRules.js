@@ -23,7 +23,7 @@ export const formatFileSize = (bytes) => {
 
   const megabytes = bytes / (1024 * 1024);
   if (megabytes >= 1) {
-    return `${megabytes.toFixed(2).replace(/\.?0+$/, "")} MB`;
+    return `${Number.parseFloat(megabytes.toFixed(2))} MB`;
   }
 
   const kilobytes = bytes / 1024;

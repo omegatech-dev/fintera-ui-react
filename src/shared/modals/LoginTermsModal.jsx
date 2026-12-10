@@ -126,6 +126,8 @@ function LoginTermsModal({ isActive, onClose }) {
       className="max-h-[90vh]"
     >
       <div
+        role="region"
+        aria-label={tTerms("termsAndConditions.title")}
         className="max-h-[60vh] space-y-4 overflow-y-auto pr-1 text-body text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
         tabIndex={0}
       >

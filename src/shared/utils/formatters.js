@@ -35,7 +35,7 @@ const CURRENCY_PREFIXES = {
 export const formatCurrency = (v, options = {}) => {
   if (v === null || v === undefined || v === "") return "—";
   const num = Number(v);
-  if (isNaN(num)) return String(v);
+  if (Number.isNaN(num)) return String(v);
   const opts = typeof options === "string" ? { currency: options } : options;
   const code = String(opts.currency || getDefaultCurrency()).toUpperCase();
   const intlLocale = opts.locale || getIntlLocale();
@@ -66,7 +66,7 @@ export const formatDate = (d) => {
     ? `${d}T12:00:00`
     : d;
   const dt = new Date(value);
-  if (isNaN(dt.getTime())) return d;
+  if (Number.isNaN(dt.getTime())) return d;
   const { timezone } = getFormatSettings();
   return dt.toLocaleDateString(getIntlLocale(), {
     year: "numeric",
@@ -82,7 +82,7 @@ export const formatDateTime = (d) => {
     ? `${d}T12:00:00`
     : d;
   const dt = new Date(value);
-  if (isNaN(dt.getTime())) return "—";
+  if (Number.isNaN(dt.getTime())) return "—";
   const { timezone } = getFormatSettings();
   return dt.toLocaleString(getIntlLocale(), {
     year: "numeric",

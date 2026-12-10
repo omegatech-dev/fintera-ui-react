@@ -78,7 +78,7 @@ function CommissionRulesSheet({ open = false, sellers = [], onClose, onSaved }) 
       sellerApi.listSellers({}),
     ];
 
-    Promise.allSettled(requests)
+    void Promise.allSettled(requests)
       .then(([rulesResult, exceptionsResult, sellersResult]) => {
         if (!active) return;
 

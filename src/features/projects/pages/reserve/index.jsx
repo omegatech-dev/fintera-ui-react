@@ -202,7 +202,7 @@ function Reserve() {
       }
     }
 
-    fetchHeader();
+    void fetchHeader();
     return () => {
       cancelled = true;
     };

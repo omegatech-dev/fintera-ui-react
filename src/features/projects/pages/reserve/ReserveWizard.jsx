@@ -695,7 +695,7 @@ function ReserveWizard({
       }
     };
 
-    loadSellers();
+    void loadSellers();
 
     return () => {
       cancelled = true;
@@ -1164,7 +1164,7 @@ function ReserveWizard({
 
   const handlePrimary = () => {
     if (step === 2) {
-      handleSubmit();
+      void handleSubmit();
       return;
     }
     goNext();

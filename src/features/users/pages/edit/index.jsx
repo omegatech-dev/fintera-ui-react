@@ -206,6 +206,7 @@ function EditUser() {
         user &&
         createPortal(
           <div
+            role="presentation"
             className="fixed inset-0 z-[70] flex justify-end bg-black/30"
             onClick={(event) => {
               if (event.target === event.currentTarget) setShowProfile(false);

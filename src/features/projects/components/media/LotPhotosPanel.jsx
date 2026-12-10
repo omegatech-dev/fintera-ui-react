@@ -23,7 +23,7 @@ export default function LotPhotosPanel({ projectId, lotId, canManage }) {
   };
 
   useEffect(() => {
-    if (projectId && lotId) load();
+    if (projectId && lotId) void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId, lotId]);
 

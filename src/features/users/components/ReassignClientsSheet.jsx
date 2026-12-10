@@ -205,6 +205,7 @@ function ReassignClientsSheet({
                     type="checkbox"
                     checked={selected.has(client.id)}
                     onChange={() => toggleClient(client.id)}
+                    aria-label={client.full_name}
                     className="h-4 w-4 rounded border-line-strong accent-brand"
                   />
                   <span className="min-w-0 flex-1">

@@ -115,7 +115,7 @@ function EditProject() {
       }
     };
 
-    fetchProject();
+    void fetchProject();
 
     return () => {
       cancelled = true;
@@ -220,13 +220,17 @@ function EditProject() {
     }
   };
 
-  const handleCopyGuid = () => {
+  const handleCopyGuid = async () => {
     if (!navigator.clipboard?.writeText) return;
-    navigator.clipboard.writeText(values.guid);
-    showToast(
-      t("common.copiedToClipboard"),
-      "success"
-    );
+    try {
+      await navigator.clipboard.writeText(values.guid);
+      showToast(
+        t("common.copiedToClipboard"),
+        "success"
+      );
+    } catch {
+      // Clipboard access can be denied by the browser.
+    }
   };
 
   if (loadingProject) {

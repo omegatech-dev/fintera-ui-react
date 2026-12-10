@@ -1,3 +1,6 @@
+@import "tailwindcss";
+@config "../tailwind.config.js";
+
 /* Self-hosted Inter variable (300–700, latin subset). */
 @font-face {
   font-family: "Inter";
@@ -22,8 +25,6 @@
     U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-@import "tailwindcss";
-@config "../tailwind.config.js";
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* Preserve the v3 defaults that changed in Tailwind v4. */

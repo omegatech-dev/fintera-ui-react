@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { deriveResourcePrefix, request, setAuthToken } from "./apiClient";
+import { ApiError, deriveResourcePrefix, request, setAuthToken } from "./apiClient";
 import { purgeApiCache } from "./apiCache";
 import {
   clearQueryCache,
@@ -128,6 +128,21 @@ describe("apiClient auth handling", () => {
       status: 503,
       code: "NO_ACTIVE_SELLERS",
     });
+  });
+
+  it("rejects with an ApiError that preserves the server message", async () => {
+    fetch.mockResolvedValue(
+      jsonResponse(422, { error: "Datos invalidos", errors: ["identity"] })
+    );
+
+    const error = await request("/api/v1/users").catch((err) => err);
+
+    expect(error).toBeInstanceOf(Error);
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error.name).toBe("ApiError");
+    expect(error.message).toBe("Datos invalidos");
+    expect(error.errors).toEqual(["identity"]);
+    expect(error.body).toEqual({ error: "Datos invalidos", errors: ["identity"] });
   });
 
   it("defaults the error code to null when the body has none", async () => {

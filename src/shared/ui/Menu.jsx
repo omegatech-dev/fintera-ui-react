@@ -233,6 +233,7 @@ function Menu({ label, icon, items, align = "right" }) {
       ref={menuRef}
       role="menu"
       aria-label={label}
+      tabIndex={-1}
       onKeyDown={handleMenuKeyDown}
       style={
         isMobile

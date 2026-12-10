@@ -16,9 +16,14 @@ export function useDocs(locale, role) {
   // come from the manifest and are available immediately.
   useEffect(() => {
     let active = true;
-    loadDocsLocale(locale).then((loaded) => {
-      if (active) setMap(loaded);
-    });
+    loadDocsLocale(locale)
+      .then((loaded) => {
+        if (active) setMap(loaded);
+      })
+      .catch(() => {
+        // Fail closed: keep manifest titles and render empty bodies.
+        if (active) setMap({});
+      });
     return () => {
       active = false;
     };

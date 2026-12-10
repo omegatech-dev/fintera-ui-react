@@ -121,13 +121,13 @@ function LotsList() {
       const pagination =
         data.pagination ||
         (data.total ? { pages: Math.ceil(data.total / PER_PAGE), total: data.total } : {});
-      const totalCount = parseInt(pagination.total || pagination.count || 0, 10);
+      const totalCount = Number.parseInt(pagination.total || pagination.count || 0, 10);
       const pages =
         pagination.total_pages ||
         pagination.pages ||
         (pagination.total ? Math.ceil(pagination.total / PER_PAGE) : 1);
 
-      setTotalPages(Math.max(1, parseInt(pages, 10)));
+      setTotalPages(Math.max(1, Number.parseInt(pages, 10)));
       setTotal(totalCount);
     } catch (err) {
       setError(err.message);
@@ -183,7 +183,7 @@ function LotsList() {
         // Keep the last known summary; the table error state covers failures.
       }
     };
-    fetchSummary();
+    void fetchSummary();
     return () => {
       active = false;
     };

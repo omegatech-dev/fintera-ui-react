@@ -91,7 +91,7 @@ function ProjectDetail() {
         if (!cancelled) setLoading(false);
       }
     };
-    fetchProject();
+    void fetchProject();
     return () => {
       cancelled = true;
     };
@@ -118,7 +118,7 @@ function ProjectDetail() {
             : 0,
       });
     };
-    if (id) loadCounts();
+    if (id) void loadCounts();
     return () => {
       cancelled = true;
     };

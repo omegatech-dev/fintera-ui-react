@@ -121,7 +121,7 @@ function HistoricalClientPage() {
       }
     };
 
-    loadRate();
+    void loadRate();
     return () => {
       active = false;
     };
@@ -192,7 +192,7 @@ function HistoricalClientPage() {
       }
     };
 
-    loadRecord();
+    void loadRecord();
     return () => {
       active = false;
     };

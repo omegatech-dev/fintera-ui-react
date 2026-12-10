@@ -244,7 +244,7 @@ function FinanceSettingsForm() {
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    submitDraft();
+    void submitDraft();
   };
 
   const currencyOptions =

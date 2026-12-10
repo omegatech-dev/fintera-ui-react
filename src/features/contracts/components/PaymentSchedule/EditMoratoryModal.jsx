@@ -24,7 +24,7 @@ const EditMoratoryModal = ({
   const handleUpdateMoratory = async () => {
     setActionLoading(true);
     try {
-      const newMora = parseFloat(moratoryAmount) || 0;
+      const newMora = Number.parseFloat(moratoryAmount) || 0;
       const data = await contractsApi.updateMoratory(editingMora, newMora);
 
       const safeSchedule = Array.isArray(schedule) ? schedule : [];
@@ -78,8 +78,8 @@ const EditMoratoryModal = ({
             value={moratoryAmount}
             onChange={(event) => {
               const value = event.target.value;
-              const num = parseFloat(value);
-              if (value !== "" && !isNaN(num) && num < 0) return;
+              const num = Number.parseFloat(value);
+              if (value !== "" && !Number.isNaN(num) && num < 0) return;
               setMoratoryAmount(value);
             }}
             className="h-11 w-full rounded-control border border-line-strong bg-surface px-3 text-[16px] font-semibold text-ink outline-none sm:text-body-lg"

@@ -95,7 +95,7 @@ const Analytics = () => {
   useEffect(() => {
     let cancelled = false;
     setPeriodLoading(true);
-    Promise.allSettled([
+    void Promise.allSettled([
       analyticsApi.getOverview({
         ...projectParams,
         start_date: period.startDate,
@@ -177,7 +177,7 @@ const Analytics = () => {
   useEffect(() => {
     let cancelled = false;
     setSnapshotsLoading(true);
-    Promise.allSettled([
+    void Promise.allSettled([
       analyticsApi.getDistribution(projectParams),
       paymentsApi.getStatsCached(),
     ])

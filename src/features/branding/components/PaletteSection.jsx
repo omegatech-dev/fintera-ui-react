@@ -148,11 +148,17 @@ function PaletteSection({
       return undefined;
     }
     setAnalyzing(true);
-    extractLogoColors(logoSrc).then((colors) => {
-      if (!active) return;
-      setDetected(colors);
-      setAnalyzing(false);
-    });
+    extractLogoColors(logoSrc)
+      .then((colors) => {
+        if (!active) return;
+        setDetected(colors);
+        setAnalyzing(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setDetected([]);
+        setAnalyzing(false);
+      });
     return () => {
       active = false;
     };

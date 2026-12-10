@@ -721,6 +721,7 @@ function Contract() {
 
         return (
           <div
+            role="presentation"
             className="flex items-center justify-end gap-1.5"
             onClick={(event) => event.stopPropagation()}
           >

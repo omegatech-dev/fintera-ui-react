@@ -87,6 +87,7 @@ function Dialog({
 
   return createPortal(
     <div
+      role="presentation"
       className={
         isSide
           ? "motion-fade-in fixed inset-0 z-[60] flex justify-end bg-black/40 p-0"

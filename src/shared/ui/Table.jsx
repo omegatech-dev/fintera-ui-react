@@ -92,6 +92,10 @@ function Table({
           <div
             key={getRowKey(row)}
             onClick={onRowClick ? () => onRowClick(row) : undefined}
+            onKeyDown={
+              onRowClick ? (event) => handleRowKeyDown(event, row) : undefined
+            }
+            tabIndex={onRowClick ? 0 : undefined}
             className={`transition-colors duration-150 ${
               onRowClick ? "cursor-pointer" : ""
             } ${index < 8 ? "motion-fade-in" : ""}`}

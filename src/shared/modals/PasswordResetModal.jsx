@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { Link } from "react-router-dom";
 import { useLocale } from "../../contexts/LocaleContext";
@@ -157,6 +157,10 @@ function VerifyStep({
   const { t } = useLocale();
   const inputs = useRef([]);
 
+  useEffect(() => {
+    inputs.current[0]?.focus();
+  }, []);
+
   const handleChange = (index, value) => {
     if (value === "") {
       const next = [...digits];
@@ -207,7 +211,6 @@ function VerifyStep({
             onKeyDown={(event) => handleKeyDown(index, event)}
             onPaste={handlePaste}
             maxLength={1}
-            autoFocus={index === 0}
             aria-label={`${t("auth.verificationDigit")} ${index + 1}`}
             className="h-12 w-full min-w-0 rounded-control border border-line-strong bg-surface text-center text-section font-bold text-ink outline-none focus:border-brand"
           />

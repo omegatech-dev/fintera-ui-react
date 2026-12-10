@@ -16,6 +16,7 @@ function ProjectSelect({
 }) {
   const { t } = useLocale();
   const rootRef = useRef(null);
+  const searchInputRef = useRef(null);
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const term = useDebounce(search, 400);
@@ -68,6 +69,10 @@ function ProjectSelect({
       active = false;
     };
   }, [value, allValue, selectedId, t]);
+
+  useEffect(() => {
+    if (open) searchInputRef.current?.focus();
+  }, [open]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -189,13 +194,13 @@ function ProjectSelect({
       {open && (
         <div className="absolute right-0 z-30 mt-1 w-72 rounded-card border border-line bg-surface p-2 shadow-lg">
           <input
+            ref={searchInputRef}
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             onKeyDown={handleSearchKeyDown}
             placeholder={t("projectSelect.search")}
             aria-label={t("projectSelect.search")}
-            autoFocus
             className="h-9 w-full rounded-control border border-line-strong bg-surface px-3 text-body text-ink"
           />
           <div role="listbox" aria-label={ariaLabel} className="mt-2 max-h-72 overflow-y-auto">

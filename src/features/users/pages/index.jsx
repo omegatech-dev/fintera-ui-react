@@ -606,6 +606,7 @@ function Users() {
   const renderActions = useCallback(
     (user) => (
       <div
+        role="presentation"
         onClick={(event) => event.stopPropagation()}
         onKeyDown={(event) => event.stopPropagation()}
       >

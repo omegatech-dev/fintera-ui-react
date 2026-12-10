@@ -91,6 +91,7 @@ function Table({
         {rows.map((row, index) => (
           <div
             key={getRowKey(row)}
+            role={onRowClick ? "button" : undefined}
             onClick={onRowClick ? () => onRowClick(row) : undefined}
             onKeyDown={
               onRowClick ? (event) => handleRowKeyDown(event, row) : undefined

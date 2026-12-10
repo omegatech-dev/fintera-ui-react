@@ -63,6 +63,22 @@ failures isolated:
   `npm ci --prefer-offline --no-audit --no-fund`.
 - Uses read-only `contents` permission.
 
+## Dependency updates
+
+`.github/dependabot.yml` checks for updates weekly (Mondays at 06:00,
+`America/Guatemala`):
+
+- **npm** — minor and patch updates are grouped by family (React, Vite, testing,
+  lint, Tailwind, everything else); major updates arrive as individual PRs so
+  breaking changes are reviewed one at a time.
+- **GitHub Actions** — updates to the actions used by CI arrive as a single
+  grouped PR.
+- **Docker** — base image updates (`node`, `nginx`) arrive as a single grouped PR.
+
+Dependabot PRs run the normal CI matrix, so they must pass lint, tests, and the
+production build before merging. Merge them with `chore(deps)` (or `ci(deps)`
+for workflow actions).
+
 ## Path aliases
 
 Configured in `vite.config.js`:

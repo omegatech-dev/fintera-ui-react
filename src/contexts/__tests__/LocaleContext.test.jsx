@@ -150,4 +150,25 @@ describe('LocaleContext', () => {
     expect(screen.getByTestId('locale').textContent).toBe('en');
     expect(window.localStorage.getItem('userLocale')).toBeNull();
   });
+
+  it('persists an explicit locale selection', async () => {
+    const LocaleSetter = () => {
+      const { setLocale } = useLocale();
+      return <button onClick={() => setLocale('es')}>switch</button>;
+    };
+
+    render(
+      <MockAuthProvider user={null}>
+        <LocaleProvider>
+          <LocaleSetter />
+        </LocaleProvider>
+      </MockAuthProvider>
+    );
+
+    screen.getByText('switch').click();
+
+    await waitFor(() =>
+      expect(window.localStorage.getItem('userLocale')).toBe('es')
+    );
+  });
 });

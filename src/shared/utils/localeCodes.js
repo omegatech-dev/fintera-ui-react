@@ -6,7 +6,20 @@ export const SUPPORTED_LOCALES = {
   es: "Español",
 };
 
+// Return a literal locale code for known input so values written to storage
+// never carry the caller's string. The switch intentionally spells the codes
+// out; tests assert it stays in sync with SUPPORTED_LOCALES.
+export const canonicalLocale = (value) => {
+  switch (value) {
+    case "en":
+      return "en";
+    case "es":
+      return "es";
+    default:
+      return null;
+  }
+};
+
 // Own-property check: SUPPORTED_LOCALES["constructor"] is truthy, so a plain
 // bracket lookup would accept inherited Object.prototype keys.
-export const isSupportedLocale = (value) =>
-  typeof value === "string" && Object.hasOwn(SUPPORTED_LOCALES, value);
+export const isSupportedLocale = (value) => canonicalLocale(value) !== null;

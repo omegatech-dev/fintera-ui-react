@@ -6,7 +6,7 @@ import { createContext, useContext, useState, useEffect, useMemo, useCallback, u
 import esTranslations from '../locales/es.json';
 import AuthContext from './AuthContext';
 import { useGeneralSettings } from './generalSettings';
-import { SUPPORTED_LOCALES, isSupportedLocale } from '../shared/utils/localeCodes';
+import { SUPPORTED_LOCALES, canonicalLocale, isSupportedLocale } from '../shared/utils/localeCodes';
 
 // Constants
 const STORAGE_KEY = 'userLocale';
@@ -17,6 +17,13 @@ const FALLBACK_LOCALE = 'en';
 // module load; others are added once their chunk resolves.
 const translations = { es: esTranslations };
 
+// One static loader per lazily-loaded locale. Keeping the import specifiers
+// literal means no external string ever reaches a module path. Add an entry
+// here when introducing another on-demand locale (es stays bundled below).
+const localeLoaders = {
+  en: () => import('../locales/en.json'),
+};
+
 // Module-level cache of the in-flight/settled dictionary promise per locale so
 // the request is issued at most once (including across provider remounts).
 const loading = Object.create(null);
@@ -24,8 +31,9 @@ const loading = Object.create(null);
 const ensureLoaded = (locale) => {
   if (!isSupportedLocale(locale)) return Promise.resolve(null);
   if (translations[locale]) return Promise.resolve(translations[locale]);
+  if (!Object.hasOwn(localeLoaders, locale)) return Promise.resolve(null);
   if (!loading[locale]) {
-    loading[locale] = import(`../locales/${locale}.json`)
+    loading[locale] = localeLoaders[locale]()
       .then((mod) => {
         translations[locale] = mod.default ?? mod;
         return translations[locale];
@@ -151,9 +159,10 @@ export const LocaleProvider = ({ children }) => {
   // Save locale to localStorage only after an explicit user choice. This keeps
   // the deployment default usable until the user picks a language.
   useEffect(() => {
-    if (!userSelectedRef.current || !isSupportedLocale(locale)) return;
+    const persistedLocale = canonicalLocale(locale);
+    if (!userSelectedRef.current || !persistedLocale) return;
     try {
-      localStorage.setItem(STORAGE_KEY, locale);
+      localStorage.setItem(STORAGE_KEY, persistedLocale);
     } catch (error) {
       console.warn('Failed to save locale to localStorage:', error);
     }

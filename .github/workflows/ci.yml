@@ -70,7 +70,7 @@ jobs:
 
       - name: Install dependencies
         if: steps.changes.outputs.code == 'true'
-        run: npm ci --no-audit --no-fund --prefer-offline
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefer-offline
 
       - name: ${{ matrix.name }}
         if: steps.changes.outputs.code == 'true'

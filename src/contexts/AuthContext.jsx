@@ -4,11 +4,23 @@ import { authApi } from "../features/auth/api";
 import { setAuthToken } from "../lib/apiClient";
 import { purgeApiCache } from "../lib/apiCache";
 import { clearQueryCache } from "../shared/api/queryCache";
+import {
+  IMPERSONATION_STORAGE_KEY,
+  clearStoredSession,
+  hasStoredSession,
+  normalizeAccessToken,
+  normalizeRefreshToken,
+  normalizeStoredUser,
+  readImpersonatorSession,
+  readStoredSession,
+  writeImpersonatorSession,
+  writeStoredSession,
+} from "../shared/auth/session";
 
 // Stashed admin session while impersonating. sessionStorage (not localStorage)
 // so closing the tab discards it: the impersonated login must not resurrect an
 // admin session in a later browser run.
-export const IMPERSONATION_STORAGE_KEY = "impersonator_session";
+export { IMPERSONATION_STORAGE_KEY };
 
 // Shape of context data
 const AuthContext = createContext({
@@ -31,14 +43,11 @@ export const AuthProvider = ({ children }) => {
   const [refreshToken, setRefreshToken] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
-  // Hydrate from the stash so a reload mid-impersonation keeps the banner.
-  const [impersonating, setImpersonating] = useState(() => {
-    try {
-      return Boolean(window.sessionStorage.getItem(IMPERSONATION_STORAGE_KEY));
-    } catch {
-      return false;
-    }
-  });
+  // Hydrate from the stash so a reload mid-impersonation keeps the banner. The
+  // stash is validated, so a hand-edited value does not fake an impersonation.
+  const [impersonating, setImpersonating] = useState(() =>
+    Boolean(readImpersonatorSession())
+  );
   // Guards the 401-restore path against re-entrancy (a burst of parallel 401s
   // must restore once) and against restoring again after it already failed.
   const impersonationRestoredRef = useRef(false);
@@ -58,9 +67,7 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const logout = useCallback(() => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    localStorage.removeItem('refresh_token');
+    clearStoredSession();
     // Signing out while impersonating ends both sessions.
     window.sessionStorage.removeItem(IMPERSONATION_STORAGE_KEY);
     setImpersonating(false);
@@ -97,27 +104,32 @@ export const AuthProvider = ({ children }) => {
     try {
       const data = await authApi.refresh(storedRefreshToken);
 
-      if (data.token) {
-        // Update tokens and user info
-        localStorage.setItem('token', data.token);
-        localStorage.setItem('user', JSON.stringify(data.user));
-
-        if (data.refresh_token) {
-          localStorage.setItem('refresh_token', data.refresh_token);
-          setRefreshToken(data.refresh_token);
-        }
-
-        setAuthToken(data.token);
-        setToken(data.token);
-        setUser(data.user);
-        setError(null);
-        return true;
-      } else {
-        console.error('Token refresh failed: No token returned');
+      const nextToken = normalizeAccessToken(data?.token);
+      const nextUser = normalizeStoredUser(data?.user);
+      if (!nextToken || !nextUser) {
+        console.error('Token refresh failed: invalid session payload');
         setError('Token refresh failed');
         logout();
         return false;
       }
+
+      // Keep the current refresh token when the API does not rotate it.
+      const nextRefresh =
+        normalizeRefreshToken(data.refresh_token) ||
+        normalizeRefreshToken(storedRefreshToken);
+
+      if (!writeStoredSession({ token: nextToken, user: nextUser, refreshToken: nextRefresh })) {
+        setError('Token refresh failed');
+        logout();
+        return false;
+      }
+
+      setRefreshToken(nextRefresh);
+      setAuthToken(nextToken);
+      setToken(nextToken);
+      setUser(nextUser);
+      setError(null);
+      return true;
     } catch (err) {
       console.error('Failed to refresh token:', err);
       setError(err.message || 'Failed to refresh token');
@@ -129,18 +141,14 @@ export const AuthProvider = ({ children }) => {
   // Load tokens and user from localStorage on mount
   useEffect(() => {
     const initAuth = async () => {
-      const storedToken = localStorage.getItem('token');
-      const storedUser = localStorage.getItem('user');
-      const storedRefresh = localStorage.getItem('refresh_token');
+      const stored = readStoredSession();
 
-      if (storedToken && storedUser && storedRefresh) {
+      if (stored) {
         try {
-          const parsedUser = JSON.parse(storedUser);
-
           // Check if token is expired
-          if (isTokenExpired(storedToken)) {
+          if (isTokenExpired(stored.token)) {
             console.log('Token expired, refreshing...');
-            const refreshed = await refresh(storedRefresh);
+            const refreshed = await refresh(stored.refreshToken);
 
             if (!refreshed) {
               // Refresh failed, clear state
@@ -149,16 +157,20 @@ export const AuthProvider = ({ children }) => {
             }
           } else {
             // Token is still valid
-            setAuthToken(storedToken);
-            setToken(storedToken);
-            setUser(parsedUser);
-            setRefreshToken(storedRefresh);
+            setAuthToken(stored.token);
+            setToken(stored.token);
+            setUser(stored.user);
+            setRefreshToken(stored.refreshToken);
             setError(null);
           }
         } catch (err) {
           console.error('Error initializing auth:', err);
           logout();
         }
+      } else if (hasStoredSession()) {
+        // Present but unusable: never trust a hand-edited or partial session.
+        console.warn('Discarding invalid stored session');
+        logout();
       }
 
       setLoading(false);
@@ -196,23 +208,24 @@ export const AuthProvider = ({ children }) => {
     try {
       const data = await authApi.login({ email, password });
 
-      if (data.token && data.user) {
-        // Store tokens and user
-        localStorage.setItem('token', data.token);
-        localStorage.setItem('user', JSON.stringify(data.user));
+      const nextToken = normalizeAccessToken(data?.token);
+      const nextUser = normalizeStoredUser(data?.user);
 
-        if (data.refresh_token) {
-          localStorage.setItem('refresh_token', data.refresh_token);
-          setRefreshToken(data.refresh_token);
+      if (nextToken && nextUser) {
+        const nextRefresh = normalizeRefreshToken(data.refresh_token);
+        if (!writeStoredSession({ token: nextToken, user: nextUser, refreshToken: nextRefresh })) {
+          const errorKey = 'auth.loginFailed';
+          setError(errorKey);
+          return { success: false, error: errorKey };
         }
 
-        setAuthToken(data.token);
-        setToken(data.token);
-        setUser(data.user);
+        setRefreshToken(nextRefresh);
+        setAuthToken(nextToken);
+        setToken(nextToken);
+        setUser(nextUser);
         setError(null);
 
-        return { success: true, user: data.user };
-      } else {
+        return { success: true, user: nextUser };      } else {
         const errorKey = 'auth.loginFailed';
         setError(errorKey);
         return { success: false, error: errorKey };
@@ -238,51 +251,48 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const publishSession = useCallback(({ token: nextToken, user: nextUser, refreshToken: nextRefresh }) => {
-    localStorage.setItem('token', nextToken);
-    localStorage.setItem('user', JSON.stringify(nextUser));
-    if (nextRefresh) {
-      localStorage.setItem('refresh_token', nextRefresh);
-      setRefreshToken(nextRefresh);
-    } else {
-      // Never leave a foreign refresh token behind: an expired impersonated
-      // access token must not refresh into the admin's session.
-      localStorage.removeItem('refresh_token');
-      setRefreshToken(null);
-    }
-    setAuthToken(nextToken);
-    setToken(nextToken);
-    setUser(nextUser);
+    const token = normalizeAccessToken(nextToken);
+    const user = normalizeStoredUser(nextUser);
+    if (!token || !user) return false;
+
+    const refresh = normalizeRefreshToken(nextRefresh);
+    // writeStoredSession removes the refresh key when there is none, so an
+    // expired impersonated access token cannot refresh into the admin session.
+    if (!writeStoredSession({ token, user, refreshToken: refresh })) return false;
+
+    setRefreshToken(refresh);
+    setAuthToken(token);
+    setToken(token);
+    setUser(user);
+    return true;
   }, []);
 
   const impersonate = useCallback(async (userId) => {
     if (!userId) return { success: false, error: 'users.impersonationFailed' };
     try {
       const data = await authApi.impersonate(userId);
-      if (!data?.token || !data?.user) {
+      const nextToken = normalizeAccessToken(data?.token);
+      const nextUser = normalizeStoredUser(data?.user);
+      if (!nextToken || !nextUser) {
         return { success: false, error: 'users.impersonationFailed' };
       }
       // Stash only after the server approved the swap, so a rejected request
-      // leaves no partial state.
-      window.sessionStorage.setItem(
-        IMPERSONATION_STORAGE_KEY,
-        JSON.stringify({
-          token: localStorage.getItem('token'),
-          refresh_token: localStorage.getItem('refresh_token'),
-          user: localStorage.getItem('user'),
-        })
-      );
+      // leaves no partial state. The stash keeps the existing wire shape
+      // ({ token, refresh_token, user: <JSON string> }) but holds only
+      // validated values.
+      const current = readStoredSession();
+      if (current) writeImpersonatorSession(current);
       // Every cached read is identity-scoped; drop both cache layers.
       clearQueryCache();
       purgeApiCache();
-      publishSession({
-        token: data.token,
-        user: data.user,
-        refreshToken: data.refresh_token,
-      });
+      if (!publishSession({ token: nextToken, user: nextUser, refreshToken: data.refresh_token })) {
+        window.sessionStorage.removeItem(IMPERSONATION_STORAGE_KEY);
+        return { success: false, error: 'users.impersonationFailed' };
+      }
       setError(null);
       setImpersonating(true);
       impersonationRestoredRef.current = false;
-      return { success: true, user: data.user };
+      return { success: true, user: nextUser };
     } catch (err) {
       console.error('Impersonation error:', err);
       return {
@@ -294,7 +304,7 @@ export const AuthProvider = ({ children }) => {
   }, [publishSession]);
 
   const stopImpersonating = useCallback(async () => {
-    const raw = window.sessionStorage.getItem(IMPERSONATION_STORAGE_KEY);
+    const adminSession = readImpersonatorSession();
     window.sessionStorage.removeItem(IMPERSONATION_STORAGE_KEY);
     clearQueryCache();
     purgeApiCache();
@@ -303,40 +313,20 @@ export const AuthProvider = ({ children }) => {
     // is the path the guard protects, and a 401 burst during the restore must
     // not re-enter it. It resets on the next impersonate().
 
-    let adminSession = null;
-    if (raw) {
-      try {
-        adminSession = JSON.parse(raw);
-      } catch {
-        adminSession = null;
-      }
-    }
-    if (!adminSession?.token || !adminSession?.user) {
+    if (!adminSession) {
       logout();
       return { success: false };
     }
 
-    let adminUser;
-    try {
-      adminUser = JSON.parse(adminSession.user);
-    } catch {
-      adminUser = null;
-    }
-    if (!adminUser) {
+    if (!publishSession(adminSession)) {
       logout();
       return { success: false };
     }
-
-    publishSession({
-      token: adminSession.token,
-      user: adminUser,
-      refreshToken: adminSession.refresh_token,
-    });
 
     // The stash may predate the admin token's expiry; refresh before the UI
     // serves requests that would otherwise 401 into a full logout.
     if (isTokenExpired(adminSession.token)) {
-      const refreshed = await refresh(adminSession.refresh_token);
+      const refreshed = await refresh(adminSession.refreshToken);
       return { success: refreshed };
     }
     return { success: true };

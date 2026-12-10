@@ -236,6 +236,25 @@ describe("AuthContext stopImpersonating", () => {
     expect(result).toEqual({ success: false });
     expect(ctx.user).toBeNull();
   });
+
+  it("signs out when the stash is poisoned instead of restoring it", async () => {
+    seedImpersonatedState();
+    sessionStorage.setItem(
+      IMPERSONATION_STORAGE_KEY,
+      JSON.stringify({ token: "<script>alert(1)</script>", user: "not-json" })
+    );
+    await mount();
+
+    let result;
+    await act(async () => {
+      result = await ctx.stopImpersonating();
+    });
+
+    expect(result).toEqual({ success: false });
+    expect(ctx.user).toBeNull();
+    expect(localStorage.getItem("token")).toBeNull();
+    expect(ctx.impersonating).toBe(false);
+  });
 });
 
 describe("AuthContext unauthorized handling while impersonating", () => {

@@ -1,6 +1,7 @@
 import { API_URL } from "@config";
 import { purgeApiCache } from "./apiCache";
 import { invalidatePrefix } from "@/shared/api/queryCache";
+import { getStoredToken } from "@/shared/auth/session";
 
 const HEADERS_DEFAULT = {
     "Content-Type": "application/json",
@@ -47,10 +48,12 @@ export async function request(endpoint, { body, invalidate, ...customConfig } = 
     // The AuthContext hydrates the in-memory token in an effect. Requests that
     // fire during the first paint (for example the notifications bell) can run
     // before that effect, so fall back to the persisted token instead of
-    // sending an unauthenticated request that returns a spurious 401.
+    // sending an unauthenticated request that returns a spurious 401. The
+    // fallback is validated so a poisoned storage value never reaches the
+    // Authorization header.
     let token = authToken;
-    if (!token && typeof window !== "undefined") {
-        token = window.localStorage.getItem("token");
+    if (!token) {
+        token = getStoredToken();
     }
     const headers = { ...HEADERS_DEFAULT };
 

@@ -98,4 +98,57 @@ describe('LocaleContext', () => {
 
     expect(screen.getByTestId('simple').textContent).toBe('Guardar');
   });
+
+  it('ignores an inherited Object.prototype key stored as the locale', async () => {
+    window.localStorage.setItem('userLocale', 'constructor');
+
+    render(
+      <MockAuthProvider user={null}>
+        <LocaleProvider>
+          <TestComponent />
+        </LocaleProvider>
+      </MockAuthProvider>
+    );
+
+    // Falls back to the deployment default (en), not the Object constructor.
+    await waitFor(() => expect(screen.getByTestId('simple').textContent).toBe('Save'));
+    expect(window.localStorage.getItem('userLocale')).toBe('constructor');
+  });
+
+  it('ignores an unsupported locale coming from the signed-in user', async () => {
+    render(
+      <MockAuthProvider user={{ locale: 'toString' }}>
+        <LocaleProvider>
+          <TestComponent />
+        </LocaleProvider>
+      </MockAuthProvider>
+    );
+
+    await waitFor(() => expect(screen.getByTestId('simple').textContent).toBe('Save'));
+  });
+
+  it('rejects setLocale with an inherited key', () => {
+    const LocaleSetter = () => {
+      const { locale, setLocale } = useLocale();
+      return (
+        <div>
+          <div data-testid="locale">{locale}</div>
+          <button onClick={() => setLocale('toString')}>bad</button>
+        </div>
+      );
+    };
+
+    render(
+      <MockAuthProvider user={null}>
+        <LocaleProvider>
+          <LocaleSetter />
+        </LocaleProvider>
+      </MockAuthProvider>
+    );
+
+    screen.getByText('bad').click();
+
+    expect(screen.getByTestId('locale').textContent).toBe('en');
+    expect(window.localStorage.getItem('userLocale')).toBeNull();
+  });
 });

@@ -30,9 +30,11 @@ npm run preview   # local preview of the production build
 
 `Dockerfile` is a two-stage build:
 
-1. `node:26-alpine` installs dependencies and runs `npm run build`.
-2. `nginx:alpine` serves `dist/` with SPA fallback, gzip, immutable caching for
-   hashed assets, and no-cache headers for `index.html`, `sw.js`, and
+1. `node:26-alpine` installs dependencies with `npm ci --ignore-scripts` and
+   runs `npm run build`.
+2. `nginxinc/nginx-unprivileged:alpine` serves `dist/` as the unprivileged
+   `nginx` user (uid 101) with SPA fallback, gzip, immutable caching for hashed
+   assets, and no-cache headers for `index.html`, `sw.js`, and
    `manifest.webmanifest`.
 
 Build and run locally:
@@ -52,6 +54,11 @@ automatically. Because Vite embeds `VITE_*` values at build time, configure
 `VITE_ROLLBAR_ACCESS_TOKEN`, `VITE_ROLLBAR_ENVIRONMENT`, and `VITE_APP_VERSION`
 as **build arguments** on the service (or pass `--build-arg` locally) and
 redeploy after changing them.
+
+Both the Docker build and CI install dependencies with `--ignore-scripts`. The
+lockfile has no lifecycle scripts required on Linux (only the optional,
+macOS-only `fsevents` package declares one), so skipping them does not affect
+the build.
 
 `.dockerignore` keeps the build context small by excluding `node_modules`,
 `dist`, tests, docs, OpenSpec, and local `.env*` files.

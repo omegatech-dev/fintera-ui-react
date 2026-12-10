@@ -74,7 +74,7 @@ function GeneralSettingsForm() {
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    submitDraft();
+    void submitDraft();
   };
 
   const inShell = useSettingsSaveBarRegistration("general", {

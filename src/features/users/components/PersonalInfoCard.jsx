@@ -14,7 +14,7 @@ const InfoItem = ({ label, value, icon, copyable }) => (
                     <button
                         className="opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-surface-2 rounded"
                         onClick={() => {
-                            navigator.clipboard.writeText(value);
+                            void navigator.clipboard.writeText(value).catch(() => {});
                             // Could add toast here
                         }}
                         title="Copy"

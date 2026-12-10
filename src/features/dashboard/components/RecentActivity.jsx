@@ -94,7 +94,7 @@ function RecentActivity() {
       }
     };
 
-    fetchActivities();
+    void fetchActivities();
   }, []);
 
   const now = new Date();

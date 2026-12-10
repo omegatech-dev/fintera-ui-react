@@ -456,7 +456,7 @@ function PaymentItem({
                 disabled={!meta.hasReceipt}
                 onClick={(event) => {
                   event.stopPropagation();
-                  handleDownloadReceipt();
+                  void handleDownloadReceipt();
                 }}
               >
                 {t("payments.receipt")}

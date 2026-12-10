@@ -33,7 +33,7 @@ export default function ProjectDrawingsPanel({ projectId, canManage }) {
   };
 
   useEffect(() => {
-    if (projectId) load();
+    if (projectId) void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId]);
 

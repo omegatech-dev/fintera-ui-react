@@ -91,7 +91,7 @@ function PersonalInfoForm({ userId }) {
       }
     };
 
-    fetchUser();
+    void fetchUser();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
 

@@ -76,7 +76,7 @@ function NotificationSettingsForm() {
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    submitDraft();
+    void submitDraft();
   };
 
   const inShell = useSettingsSaveBarRegistration("notifications", {

@@ -96,7 +96,7 @@ function CsvImportModal({ open, onClose, onImported }) {
     const [nextFile] = nextFiles;
 
     if (nextFile) {
-      analyzeFile(nextFile);
+      void analyzeFile(nextFile);
       return;
     }
 

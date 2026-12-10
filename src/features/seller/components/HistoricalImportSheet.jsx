@@ -211,7 +211,7 @@ function HistoricalImportSheet({ open, onClose, onImported }) {
           onDragOver={(event) => event.preventDefault()}
           onDrop={(event) => {
             event.preventDefault();
-            handleFile(event.dataTransfer.files);
+            void handleFile(event.dataTransfer.files);
           }}
         >
           <FontAwesomeIcon

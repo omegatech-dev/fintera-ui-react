@@ -364,7 +364,7 @@ function Contract() {
         console.error("Error fetching contract stats:", err);
       }
     };
-    fetchStats();
+    void fetchStats();
   }, [refreshTrigger, sellerFilter, userRole, financingTypeFilter]);
 
   const refreshContracts = useCallback(() => {

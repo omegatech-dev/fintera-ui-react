@@ -386,7 +386,7 @@ const SellerDashboard = ({ user }) => {
   const sendPanelReminder = (target) => {
     const contract = target?.contract;
     const row = target?.row;
-    sendReminder({
+    void sendReminder({
       payment: target?.payment,
       status:
         String(target?.payment?.status || "").toLowerCase() === "overdue"

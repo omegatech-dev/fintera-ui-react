@@ -88,7 +88,7 @@ function RegionalSettingsForm() {
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    submitDraft();
+    void submitDraft();
   };
 
   const updateField = (field, value) => {

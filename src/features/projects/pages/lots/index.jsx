@@ -183,7 +183,7 @@ function LotsList() {
         // Keep the last known summary; the table error state covers failures.
       }
     };
-    fetchSummary();
+    void fetchSummary();
     return () => {
       active = false;
     };

@@ -220,13 +220,13 @@ function SellerWorkspace() {
   };
 
   useEffect(() => {
-    loadContracts();
-    loadStats();
-    loadHistoricalSales();
+    void loadContracts();
+    void loadStats();
+    void loadHistoricalSales();
   }, []);
 
   useEffect(() => {
-    loadCommissions();
+    void loadCommissions();
   }, [loadCommissions]);
 
   useEffect(() => {
@@ -323,7 +323,7 @@ function SellerWorkspace() {
         next.delete(paymentId);
         return next;
       });
-      loadStats();
+      void loadStats();
     } catch (err) {
       showToast(err?.message || t("seller.uploadReceiptError"), "error");
     } finally {

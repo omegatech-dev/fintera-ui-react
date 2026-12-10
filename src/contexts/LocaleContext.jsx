@@ -192,6 +192,9 @@ export const LocaleProvider = ({ children }) => {
 
     // Replace parameters in the translation string
     return Object.keys(params).length > 0 ? replaceParams(value, params) : value;
+    // dictVersion is a cache-busting dependency: `t` must change identity when a
+    // lazily-loaded dictionary arrives, even though the value is never read.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [locale, dictVersion]);
 
   const changeLocale = useCallback((newLocale) => {

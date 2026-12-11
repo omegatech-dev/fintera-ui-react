@@ -228,7 +228,11 @@ describe("ContractDetail actions", () => {
 
     fireEvent.click(viewButtons[0]);
 
-    expect(await screen.findByText("AUTH-778899")).toBeInTheDocument();
+    // The receipt modal opens through a portal after an async blob download;
+    // give slow CI runners more than the default 1s timeout.
+    expect(
+      await screen.findByText("AUTH-778899", {}, { timeout: 3000 })
+    ).toBeInTheDocument();
     expect(screen.getByText("BAC Credomatic ****1234")).toBeInTheDocument();
   });
 

@@ -31,7 +31,7 @@ creating, editing and activating/deactivating a bank.
   it from the reservation and receipt selectors.
 - Names are unique (case-insensitive) and the reference percentage must be
   between 0 and 100.
-- `src/features/banks/api.js` owns the requests and short-lived cache;
+- `src/features/banks/api.ts` owns the requests and short-lived cache;
   `useFinancingBanks({ activeOnly })` is the shared hook.
 - If the request fails, the catalog shows a retry. Direct and cash reservations
   keep working.
@@ -70,8 +70,8 @@ Every receipt upload requires the originating bank, either a catalog
 `bank_id` or a free-text `bank_name` for **Other**. A registry bank and a
 free-text name are mutually exclusive because the API rejects both.
 
-The shared `src/shared/forms/ReceiptBankField.jsx` implements the selector and
-`src/shared/forms/receiptBank.js` owns the resolution/validation helpers. It is
+The shared `src/shared/forms/ReceiptBankField.tsx` implements the selector and
+`src/shared/forms/receiptBank.ts` owns the resolution/validation helpers. It is
 used by:
 
 - the reservation wizard documents step (required when a reservation receipt is
@@ -95,16 +95,16 @@ with `RECEIPT_BANK_REQUIRED`.
 ## Tests
 
 - `src/features/banks/` — API, hook, page and sheet.
-- `src/shared/forms/ReceiptBankField.test.jsx`.
-- `src/features/projects/pages/reserve/reserveRules.test.js`,
-  `reserveMath.test.js`, `ReserveWizard.test.jsx`, `index.test.jsx`.
-- `src/features/seller/pages/index.test.jsx`,
-  `src/features/dashboard/pages/SellerDashboard.test.jsx`.
-- `src/features/financing/pages/upload/index.test.jsx`,
-  `src/features/financing/components/TimelinePaymentCard.test.jsx`.
-- `src/features/payments/components/PaymentItem.test.jsx`,
-  `src/features/payments/pages/index.test.jsx`.
-- `src/features/contracts/pages/index.test.jsx`,
-  `src/features/contracts/pages/detail/index.test.jsx`.
+- `src/shared/forms/ReceiptBankField.test.tsx`.
+- `src/features/projects/pages/reserve/reserveRules.test.ts`,
+  `reserveMath.test.ts`, `ReserveWizard.test.tsx`, `index.test.tsx`.
+- `src/features/seller/pages/index.test.tsx`,
+  `src/features/dashboard/pages/SellerDashboard.test.tsx`.
+- `src/features/financing/pages/upload/index.test.tsx`,
+  `src/features/financing/components/TimelinePaymentCard.test.tsx`.
+- `src/features/payments/components/PaymentItem.test.tsx`,
+  `src/features/payments/pages/index.test.tsx`.
+- `src/features/contracts/pages/index.test.tsx`,
+  `src/features/contracts/pages/detail/index.test.tsx`.
 
 Run `npm run verify` after changes.

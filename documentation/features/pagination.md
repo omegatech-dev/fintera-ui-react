@@ -21,7 +21,7 @@ Props:
 It renders first/last pages, the current page with neighbors, and ellipses for
 large page counts. Previous/next buttons are disabled at the bounds.
 
-Example usage (`src/features/audits/pages/index.jsx`):
+Example usage (`src/features/audits/pages/index.tsx`):
 
 ```jsx
 <PaginationV2

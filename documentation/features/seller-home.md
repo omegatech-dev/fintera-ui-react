@@ -37,7 +37,7 @@ There is no in-app message preview. Tapping WhatsApp composes the text and opens
 - **Link share** uses the seller name and referral URL; WhatsApp asks for the
   recipient.
 
-The helper lives in `src/shared/utils/whatsapp.js`; templates live under
+The helper lives in `src/shared/utils/whatsapp.ts`; templates live under
 `sellerHome.whatsapp*` in the locales.
 
 ## States
@@ -63,6 +63,6 @@ exports are not implemented yet; they need a print/asset pipeline.
 
 ## Tests
 
-- `src/features/dashboard/pages/SellerDashboard.test.jsx`
-- `src/shared/utils/whatsapp.test.js`
-- `src/shared/sidebar/Sidebar.test.jsx`, `src/shared/layout/BottomNav.test.jsx`
+- `src/features/dashboard/pages/SellerDashboard.test.tsx`
+- `src/shared/utils/whatsapp.test.ts`
+- `src/shared/sidebar/Sidebar.test.tsx`, `src/shared/layout/BottomNav.test.tsx`

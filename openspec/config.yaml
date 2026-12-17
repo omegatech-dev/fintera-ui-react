@@ -6,32 +6,65 @@ context: |
   users, audits, analytics, and financing uploads/summaries.
 
   Tech stack:
+  - TypeScript 6 in strict mode with React TSX; all source files are .ts/.tsx.
+  - tsconfig.json references tsconfig.app.json (src/ and config.ts, including
+    tests) and tsconfig.node.json (Vite, ESLint, Tailwind configs and scripts).
   - React 19 function components, React Router 7, Vite 8.
-  - Tailwind CSS 4 (via @tailwindcss/vite); AOS for animations; Chart.js for charts.
-  - ESLint 10 flat config; Vitest 5 with jsdom 31 and Testing Library.
+  - Tailwind CSS 4 (via @tailwindcss/vite); Framer Motion; Chart.js for charts.
+  - Project config files are TypeScript: vite.config.ts, eslint.config.ts,
+    tailwind.config.ts, config.ts, scripts/build-report.ts.
+  - ESLint 10 flat config with type-aware typescript-eslint rules; Vitest 5
+    with jsdom 31 and Testing Library; Knip for dead-code analysis.
   - Node.js >= 26 LTS (CI uses 26.x; see .nvmrc).
 
   Source layout:
-  - src/features/<domain>/ -> api.js, pages/, components/, hooks/ (domain code).
-  - src/shared/ -> ui/, api/, auth/, layout/, forms/, modals/, overlays/, error/, utils/.
-  - src/contexts/ -> AuthContext, LocaleContext, ThemeContext, ToastContext, OnboardingContext.
-  - src/lib/apiClient.js -> shared fetch wrapper (apiClient.get/post/put/patch/delete).
+  - src/features/<domain>/ -> api.ts, schemas.ts, pages/, components/, hooks/ (domain code).
+  - src/shared/ -> ui/, api/, query/, auth/, layout/, forms/, modals/, overlays/, error/, utils/.
+  - src/shared/query/ -> QueryProvider, useApiQuery, query keys, invalidation, retry, and session cache (SWR).
+  - src/contexts/ -> AuthContext, BrandingContext, GeneralSettingsContext,
+    LocaleContext, ThemeContext, ToastContext, OnboardingContext.
+  - src/lib/apiClient.ts -> shared fetch wrapper (apiClient.get/post/put/patch/delete).
+  - src/lib/apiValidation.ts -> INVALID_RESPONSE code and payload-free validation telemetry hook.
   - src/locales/en.json and src/locales/es.json -> translations.
-  - Aliases: @ -> src, @config -> config.js, @auth -> auth.js.
+  - Aliases (only these two): @ -> src, @config -> config.ts.
 
   Conventions:
-  - Routes are defined in src/Router.jsx; pages are lazy-loaded.
-  - Access control uses ProtectedRoute, AdminRoute, AdminOrOwnerRoute.
-  - All HTTP calls go through src/lib/apiClient.js. A 401 dispatches the
+  - Routes are defined in src/routes.tsx and wired to createBrowserRouter in
+    src/Router.tsx; pages are lazy-loaded.
+  - Access control uses AdminRoute, AdminOrOwnerRoute,
+    AdminOrCollaboratorRoute, and SellerRoute from src/shared/auth.
+  - All HTTP calls go through src/lib/apiClient.ts. A 401 dispatches the
     "auth:unauthorized" window event. FormData bodies are supported.
-  - Each feature may expose an api.js that wraps apiClient.
+  - Every JSON response call passes a Zod schema defined feature-locally in
+    src/features/<domain>/schemas.ts. Validation failures reject with ApiError
+    code INVALID_RESPONSE, preserving HTTP status with issue diagnostics; the
+    response payload is never sent in telemetry. Non-JSON calls use explicit
+    responseType modes (blob, response, none).
+  - Component reads use useApiQuery from src/shared/query with a schema and
+    QueryProvider at the app root. SWR is in-memory only, with no polling or
+    focus refetch, reconnect revalidation, 2s deduping, and bounded retries
+    only for network/5xx failures (not validation failures, 4xx, or aborts).
+    Successful writes invalidate resource-prefix query matches and purge the
+    service-worker API cache; AuthContext clears the query cache on login,
+    logout, impersonation, and return to admin.
+  - Each feature may expose an api.ts that wraps apiClient.
   - User-facing strings should use LocaleContext / src/locales when practical.
-  - Tests live next to the code as *.test.jsx and import jest-dom matchers
-    explicitly (expect.extend(matchers)).
+  - Tests live next to the code as *.test.ts / *.test.tsx and import jest-dom
+    matchers explicitly (expect.extend(matchers)); tests are typechecked by
+    tsconfig.app.json. src/test/setup.ts resets the SWR query cache and query
+    invalidator registry before each test.
+  - Shared UI components are imported from their direct module for new code;
+    existing @/shared/ui barrel imports are legacy and should be migrated when
+    touching those files.
+  - Use explicit TypeScript types; do not add any, @ts-ignore, @ts-nocheck,
+    or runtime prop-types (the prop-types package has been removed).
 
   Commands:
   - npm run dev, npm run build, npm run preview
-  - npm run lint, npm run test, npm run test:run, npm run verify
+  - npm run lint, npm run typecheck (tsc -b), npm run deadcode (Knip)
+  - npm run test, npm run test:run
+  - npm run verify (typecheck + lint + test:run + build)
+  - CI (.github/workflows/ci.yml) matrix: Typecheck, Lint, Dead code, Test, Build.
 
   Behavior contracts for existing capabilities live in openspec/specs/. Proposals
   should describe observable behavior and only reference existing code paths when
@@ -58,7 +91,7 @@ rules:
 operations:
   apply:
     guidance:
-      - Run "npm run lint", "npm run test:run", and "npm run build" before reporting completion.
+      - Run "npm run verify" (typecheck, lint, test:run, build) and "npm run deadcode" before reporting completion.
       - Update documentation/ and openspec/specs/ when behavior or conventions change.
       - Keep changes scoped to the change proposal; do not refactor unrelated code.
   archive:

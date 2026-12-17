@@ -35,8 +35,8 @@ runtime. See the [deployment guide](../guides/deployment.md).
 Error tracking with Session Replay, via `@rollbar/react` and the
 `rollbar/replay` build of the SDK.
 
-- **Initialization:** `src/main.jsx` creates the client from
-  `src/lib/rollbarConfig.js` and wraps the app in `RollbarProvider` +
+- **Initialization:** `src/main.tsx` creates the client from
+  `src/lib/rollbarConfig.ts` and wraps the app in `RollbarProvider` +
   `ErrorBoundary`.
 - **Opt-in:** without `VITE_ROLLBAR_ACCESS_TOKEN` the app renders with a
   no-op provider — no reports, no network calls (also true in tests).
@@ -47,7 +47,7 @@ Error tracking with Session Replay, via `@rollbar/react` and the
 - **Session Replay** is restricted to money/contract flows (`/contracts`,
   `/payments`, `/financing`, and the contract-creation route) with password
   input masking, so admin screens are not recorded. See
-  `isImportantReplayPath` in `rollbarConfig.js`.
+  `isImportantReplayPath` in `rollbarConfig.ts`.
 - Configuration and post-deploy checks:
   [deployment guide](../guides/deployment.md#error-monitoring).
 

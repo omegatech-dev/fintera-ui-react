@@ -54,7 +54,7 @@ January 2025
 - Updated PropTypes to include new prop
 
 ### 3. Migrated Users Page to GenericList
-**File**: `src/features/users/pages/index.jsx`
+**File**: `src/features/users/pages/index.tsx`
 
 **Changes**:
 - Replaced `UsersList` import with `GenericList` and `UserData`
@@ -241,7 +241,7 @@ If issues are discovered:
 
 1. **Quick Rollback**: Restore old UsersList component
    ```jsx
-   // In src/features/users/pages/index.jsx
+   // In src/features/users/pages/index.tsx
    import UsersList from "../../component/user/UsersList";
    
    // Replace GenericList with UsersList
@@ -261,7 +261,7 @@ If issues are discovered:
 ```
 src/shared/ui/GenericList.jsx (NEW - 447 lines)
 src/features/users/components/UserData.jsx (MODIFIED - dual rendering)
-src/features/users/pages/index.jsx (MODIFIED - GenericList integration)
+src/features/users/pages/index.tsx (MODIFIED - GenericList integration)
 src/locales/en.json (MODIFIED - added translation keys)
 src/locales/es.json (MODIFIED - added translation keys)
 GENERICLIST_COMPONENT.md (NEW - documentation)
@@ -320,7 +320,7 @@ The Users page now uses GenericList and serves as a reference implementation for
 For questions or issues with this implementation, refer to:
 - **Documentation**: `GENERICLIST_COMPONENT.md`
 - **Code**: `src/shared/ui/GenericList.jsx`
-- **Example Usage**: `src/features/users/pages/index.jsx`
+- **Example Usage**: `src/features/users/pages/index.tsx`
 
 ---
 

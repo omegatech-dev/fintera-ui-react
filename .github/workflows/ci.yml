@@ -28,8 +28,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - name: Typecheck
+            command: npm run typecheck
           - name: Lint
             command: npm run lint
+          - name: Dead code
+            command: npm run deadcode
           - name: Test
             command: npm run test:run
           - name: Build

@@ -76,24 +76,24 @@ it while the record is pending.
 
 ## Frontend
 
-- **Create/edit form:** `src/features/seller/pages/clients/historical/index.jsx`,
+- **Create/edit form:** `src/features/seller/pages/clients/historical/index.tsx`,
   mounted at `/vendedor/clientes/historicos` and
   `/vendedor/clientes/historicos/:id`.
-- **Seller list actions:** `src/features/seller/pages/index.jsx` shows
+- **Seller list actions:** `src/features/seller/pages/index.tsx` shows
   `Historical · pending validation` and an **Edit** action for pending records.
   Admins also get **Validate** and **Reject**. When a historical client already
   has a contract, the rows merge by `client_user_id`.
-- **Admin queue:** `src/features/commissions/components/HistoricalValidationTab.jsx`,
+- **Admin queue:** `src/features/commissions/components/HistoricalValidationTab.tsx`,
   rendered from `/commissions?tab=historical` with KPIs, seller/status/search
   filters and Edit / Validate / Reject actions.
-- **Admin Users:** `src/features/users/pages/index.jsx` shows the
+- **Admin Users:** `src/features/users/pages/index.tsx` shows the
   **HISTÓRICO** chip, the **Históricos** filter and a friendly **No email**
   label for placeholder accounts.
 - **Reservations:** `ReserveWizard` owns the search state and
-  `ReserveStepClient.jsx` renders the same `users` endpoint results, marking
+  `ReserveStepClient.tsx` renders the same `users` endpoint results, marking
   historical records with the **HISTÓRICO** chip.
-- **CSV:** `src/features/seller/utils/historicalCsv.js` and
-  `src/features/seller/components/HistoricalImportSheet.jsx`. The template
+- **CSV:** `src/features/seller/utils/historicalCsv.ts` and
+  `src/features/seller/components/HistoricalImportSheet.tsx`. The template
   includes `tasa` and `comision`, mapped to `rate` and `commission_amount`.
 
 ## Permissions and audit

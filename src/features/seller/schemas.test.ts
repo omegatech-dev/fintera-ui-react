@@ -186,26 +186,14 @@ describe("seller response schemas", () => {
     expectInvalid(contractsResponseSchema, {});
     expectInvalid(contractsResponseSchema, { contracts: "not-a-list" });
     expectInvalid(contractsResponseSchema, { contracts: [contract], pagination: "bad" });
-    expectInvalid(contractsResponseSchema, { contracts: [{}] });
-    expectInvalid(contractsResponseSchema, {
-      contracts: [{ ...contract, id: undefined }],
-    });
     expectInvalid(contractsResponseSchema, {
       contracts: [{ ...contract, amount: { value: 1 } }],
     });
     expectInvalid(contractsResponseSchema, {
-      contracts: [{ ...contract, next_payment: {} }],
+      contracts: [{ ...contract, next_payment: { ...contract.next_payment, amount: { value: 1 } } }],
     });
     expectInvalid(contractsResponseSchema, {
-      contracts: [{ ...contract, next_payment: { ...contract.next_payment, amount: undefined } }],
-    });
-    expectInvalid(contractsResponseSchema, {
-      contracts: [
-        {
-          ...contract,
-          payment_schedule: [{ ...contract.payment_schedule[0], paid_amount: undefined }],
-        },
-      ],
+      contracts: [{ ...contract, id: {} }],
     });
     expectInvalid(contractsResponseSchema, {
       contracts: [
@@ -219,6 +207,43 @@ describe("seller response schemas", () => {
       contracts: [contract],
       pagination: {},
     });
+    expectInvalid(contractsResponseSchema, { data: {} });
+    expectInvalid(contractsResponseSchema, { data: null });
+  });
+
+  it("accepts absent or null optional contract fields and list metadata", () => {
+    expect(() => contractsResponseSchema.parse({ contracts: null })).not.toThrow();
+    expect(() =>
+      contractsResponseSchema.parse({
+        contracts: [contract],
+        data: null,
+        pagination: null,
+      })
+    ).not.toThrow();
+    expect(() =>
+      contractsResponseSchema.parse({
+        contracts: [{ id: 16, status: null, amount: null, next_payment: {} }],
+        pagination: { page: null, total: null },
+      })
+    ).not.toThrow();
+    expect(() =>
+      contractsResponseSchema.parse({
+        contracts: [
+          {
+            ...contract,
+            payment_schedule: [{ ...contract.payment_schedule[0], paid_amount: undefined }],
+          },
+        ],
+      })
+    ).not.toThrow();
+    expect(() => contractsResponseSchema.parse([contract])).not.toThrow();
+    expect(() => contractsResponseSchema.parse({ data: [contract] })).not.toThrow();
+    expect(() =>
+      contractsResponseSchema.parse({ data: { contracts: [contract] } })
+    ).not.toThrow();
+    expect(() =>
+      contractsResponseSchema.parse({ data: { contracts: null } })
+    ).not.toThrow();
   });
 
   it("validates referral metrics and their wrapper", () => {

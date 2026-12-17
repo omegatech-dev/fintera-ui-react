@@ -84,12 +84,48 @@ describe("seller referral endpoints", () => {
 
 describe("seller contract endpoint", () => {
   it("requests the seller's contracts with response validation", async () => {
+    getMock.mockResolvedValueOnce({ contracts: [] });
+
     await sellerApi.contracts();
 
     expect(apiClient.get).toHaveBeenCalledWith(
       "/api/v1/contracts?page=1&per_page=200",
       { schema: contractsResponseSchema }
     );
+  });
+
+  it("normalizes the supported contract list wrappers to one page shape", async () => {
+    const contract = { id: 16 };
+    getMock
+      .mockResolvedValueOnce([contract])
+      .mockResolvedValueOnce({ contracts: null })
+      .mockResolvedValueOnce({
+        contracts: [contract],
+        pagination: { page: 1, total: 1 },
+      })
+      .mockResolvedValueOnce({ data: [contract] })
+      .mockResolvedValueOnce({ data: { contracts: [contract] } });
+
+    await expect(sellerApi.contracts()).resolves.toEqual({
+      contracts: [contract],
+      pagination: null,
+    });
+    await expect(sellerApi.contracts()).resolves.toEqual({
+      contracts: [],
+      pagination: null,
+    });
+    await expect(sellerApi.contracts()).resolves.toEqual({
+      contracts: [contract],
+      pagination: { page: 1, total: 1 },
+    });
+    await expect(sellerApi.contracts()).resolves.toEqual({
+      contracts: [contract],
+      pagination: null,
+    });
+    await expect(sellerApi.contracts()).resolves.toEqual({
+      contracts: [contract],
+      pagination: null,
+    });
   });
 });
 

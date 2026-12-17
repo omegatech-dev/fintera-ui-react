@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { AuthUser } from "@/shared/auth/session";
 import type { Contract, PaymentScheduleRow } from "@/features/contracts/types";
 import { TABS } from "../config";
+import type { SellerContract } from "../schemas";
 
 export type SellerTab = (typeof TABS)[number]["value"];
 
@@ -18,27 +19,7 @@ interface WorkspaceRow {
 export type ScoreSource = SellerContractRow | CommissionEntryRow | AuthUser;
 
 /** Row of `GET /api/v1/contracts` as consumed by the seller workspace. */
-export interface SellerContractRow extends WorkspaceRow {
-  id?: string | number;
-  guid?: string;
-  status?: string | null;
-  amount?: number | string | null;
-  balance?: number | string | null;
-  created_at?: string | null;
-  applicant_user_id?: string | number | null;
-  applicant_name?: string | null;
-  applicant_phone?: string | null;
-  applicant_identity?: string | null;
-  project_name?: string | null;
-  lot_name?: string | null;
-  payments_in_review?: number | string | null;
-  next_payment?: PaymentScheduleRow | null;
-  next_payment_id?: string | number | null;
-  next_payment_amount?: number | string | null;
-  next_payment_date?: string | null;
-  next_payment_type?: string | null;
-  next_payment_label?: string | null;
-}
+export type SellerContractRow = SellerContract & WorkspaceRow;
 
 /** Normalized client row built in the clients tab (`clients` memo). */
 export interface ClientAggRow extends WorkspaceRow {

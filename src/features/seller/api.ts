@@ -25,6 +25,11 @@ import {
   sellersResponseSchema,
   upsertCommissionExceptionResponseSchema,
 } from "./schemas";
+import type {
+  ContractsResponse,
+  SellerContract,
+  SellerContractPagination,
+} from "./schemas";
 
 const API = "/api/v1";
 
@@ -67,6 +72,30 @@ const evidenceEndpoint = (id: string | number, query = "") =>
 
 const INVALID_RESPONSE_MESSAGE = "Invalid response from the server";
 
+interface SellerContractsPage {
+  contracts: SellerContract[];
+  pagination?: SellerContractPagination | null;
+}
+
+const normalizeContractsResponse = (
+  response: ContractsResponse
+): SellerContractsPage => {
+  if (Array.isArray(response)) {
+    return { contracts: response, pagination: null };
+  }
+
+  let contracts: SellerContract[] = [];
+  if (Array.isArray(response.contracts)) {
+    contracts = response.contracts;
+  } else if (Array.isArray(response.data)) {
+    contracts = response.data;
+  } else if (response.data?.contracts) {
+    contracts = response.data.contracts;
+  }
+
+  return { contracts, pagination: response.pagination ?? null };
+};
+
 const invalidEvidenceResponse = (
   id: string | number,
   status: number,
@@ -88,10 +117,12 @@ const invalidEvidenceResponse = (
 };
 
 export const sellerApi = {
-  contracts: () =>
-    apiClient.get("/api/v1/contracts?page=1&per_page=200", {
+  contracts: async () => {
+    const response = await apiClient.get("/api/v1/contracts?page=1&per_page=200", {
       schema: contractsResponseSchema,
-    }),
+    });
+    return normalizeContractsResponse(response);
+  },
 
   getReferral: () =>
     apiClient.get(`${API}/vendedor/referrals`, {

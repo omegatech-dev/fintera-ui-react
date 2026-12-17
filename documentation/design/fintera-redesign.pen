@@ -3698,7 +3698,7 @@
           "name": "02b - Contrato detalle",
           "clip": true,
           "width": 1440,
-          "height": 1024,
+          "height": 1130,
           "fill": "#F6F7F9",
           "layout": "vertical",
           "children": [
@@ -3800,7 +3800,7 @@
               "id": "Fnd19",
               "name": "Content",
               "width": "fill_container",
-              "height": "fill_container",
+              "height": 1066,
               "layout": "vertical",
               "gap": 20,
               "padding": [
@@ -3891,72 +3891,6 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "QDO9B",
-                          "name": "Download",
-                          "height": 40,
-                          "fill": "#FFFFFF",
-                          "cornerRadius": 10,
-                          "stroke": "#CBD5E1",
-                          "strokeWidth": 1,
-                          "strokeAlignment": "inner",
-                          "padding": [
-                            0,
-                            16
-                          ],
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "NSyM5",
-                              "name": "gbt",
-                              "fill": "#334155",
-                              "content": "Descargar PDF",
-                              "fontFamily": "Inter",
-                              "fontSize": 13,
-                              "fontWeight": "600"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "WtqNt",
-                          "name": "Register payment",
-                          "height": 40,
-                          "fill": "#15803D",
-                          "cornerRadius": 10,
-                          "gap": 8,
-                          "padding": [
-                            0,
-                            16
-                          ],
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "nXadE",
-                              "name": "pbi",
-                              "width": 16,
-                              "height": 16,
-                              "icon": "plus",
-                              "library": "lucide",
-                              "fill": "#FFFFFF"
-                            },
-                            {
-                              "type": "text",
-                              "id": "pUGdt",
-                              "name": "pbt",
-                              "fill": "#FFFFFF",
-                              "content": "Registrar pago",
-                              "fontFamily": "Inter",
-                              "fontSize": 13,
-                              "fontWeight": "700"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
                           "id": "Tzmw8",
                           "name": "More actions",
                           "width": 40,
@@ -4036,7 +3970,7 @@
                           "id": "EoBrD",
                           "name": "k1c",
                           "fill": "#64748B",
-                          "content": "84 meses · tasa 0%",
+                          "content": "Bancario",
                           "fontFamily": "Inter",
                           "fontSize": 11,
                           "fontWeight": "500"
@@ -4087,7 +4021,7 @@
                           "id": "Yi1uh",
                           "name": "k2c",
                           "fill": "#64748B",
-                          "content": "4% del total",
+                          "content": "reserva · 7.5% de la prima",
                           "fontFamily": "Inter",
                           "fontSize": 11,
                           "fontWeight": "500"
@@ -4138,7 +4072,7 @@
                           "id": "HWIzK",
                           "name": "k3c",
                           "fill": "#64748B",
-                          "content": "12 cuotas restantes",
+                          "content": "prima pendiente + saldo bancario",
                           "fontFamily": "Inter",
                           "fontSize": 11,
                           "fontWeight": "500"
@@ -4189,7 +4123,7 @@
                           "id": "CppUJ",
                           "name": "k4c",
                           "fill": "#64748B",
-                          "content": "L 54,583 · cuota 1 de 12",
+                          "content": "L 185,000 · prima pendiente",
                           "fontFamily": "Inter",
                           "fontSize": 11,
                           "fontWeight": "500"
@@ -4341,7 +4275,7 @@
                   "id": "ALzVE",
                   "name": "Grid",
                   "width": "fill_container",
-                  "height": "fill_container",
+                  "height": 760,
                   "gap": 16,
                   "children": [
                     {
@@ -4349,7 +4283,7 @@
                       "id": "9iGD5",
                       "name": "Left column",
                       "width": "fill_container",
-                      "height": "fill_container",
+                      "height": 760,
                       "layout": "vertical",
                       "gap": 14,
                       "children": [
@@ -4392,7 +4326,7 @@
                               "id": "8wxrV",
                               "name": "stc",
                               "fill": "#166534",
-                              "content": "El cliente pagó la prima. La próxima cuota vence el 1 de diciembre de 2026.",
+                              "content": "El cliente pagó la reserva. La prima vence el 1 de diciembre de 2026.",
                               "fontFamily": "Inter",
                               "fontSize": 12,
                               "fontWeight": "500"
@@ -4571,7 +4505,7 @@
                                   "fill": "#0F172A",
                                   "textGrowth": "fixed-width",
                                   "width": "fill_container",
-                                  "content": "Cuota 1 de 12",
+                                  "content": "Prima (complemento)",
                                   "fontFamily": "Inter",
                                   "fontSize": 13,
                                   "fontWeight": "600"
@@ -4595,7 +4529,7 @@
                                   "fill": "#0F172A",
                                   "textGrowth": "fixed-width",
                                   "width": 110,
-                                  "content": "L 54,583",
+                                  "content": "L 185,000",
                                   "fontFamily": "Inter",
                                   "fontSize": 13,
                                   "fontWeight": "600"
@@ -4646,7 +4580,7 @@
                                   "fill": "#0F172A",
                                   "textGrowth": "fixed-width",
                                   "width": "fill_container",
-                                  "content": "Cuota 2 de 12",
+                                  "content": "Pago total",
                                   "fontFamily": "Inter",
                                   "fontSize": 13,
                                   "fontWeight": "600"
@@ -4658,7 +4592,7 @@
                                   "fill": "#475569",
                                   "textGrowth": "fixed-width",
                                   "width": 110,
-                                  "content": "01 ene 2027",
+                                  "content": "01 mar 2027",
                                   "fontFamily": "Inter",
                                   "fontSize": 12,
                                   "fontWeight": "500"
@@ -4670,7 +4604,7 @@
                                   "fill": "#0F172A",
                                   "textGrowth": "fixed-width",
                                   "width": 110,
-                                  "content": "L 54,583",
+                                  "content": "L 200,000",
                                   "fontFamily": "Inter",
                                   "fontSize": 13,
                                   "fontWeight": "600"
@@ -4691,75 +4625,6 @@
                                       "id": "ir0xY",
                                       "name": "p2st",
                                       "fill": "#92400E",
-                                      "content": "Pendiente",
-                                      "fontFamily": "Inter",
-                                      "fontSize": 11,
-                                      "fontWeight": "700"
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "AT9vT",
-                              "name": "Payment / Cuota 3",
-                              "width": "fill_container",
-                              "height": 44,
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "USm2g",
-                                  "name": "p3c",
-                                  "fill": "#0F172A",
-                                  "textGrowth": "fixed-width",
-                                  "width": "fill_container",
-                                  "content": "Cuota 3 de 12",
-                                  "fontFamily": "Inter",
-                                  "fontSize": 13,
-                                  "fontWeight": "600"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "ebtoQ",
-                                  "name": "p3d",
-                                  "fill": "#475569",
-                                  "textGrowth": "fixed-width",
-                                  "width": 110,
-                                  "content": "01 feb 2027",
-                                  "fontFamily": "Inter",
-                                  "fontSize": 12,
-                                  "fontWeight": "500"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "ANIxu",
-                                  "name": "p3m",
-                                  "fill": "#0F172A",
-                                  "textGrowth": "fixed-width",
-                                  "width": 110,
-                                  "content": "L 54,583",
-                                  "fontFamily": "Inter",
-                                  "fontSize": 13,
-                                  "fontWeight": "600"
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "VQaUl",
-                                  "name": "Status",
-                                  "width": 100,
-                                  "height": 24,
-                                  "fill": "#E2E8F0",
-                                  "cornerRadius": 6,
-                                  "justifyContent": "center",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "HwrwF",
-                                      "name": "p3st",
-                                      "fill": "#334155",
                                       "content": "Programado",
                                       "fontFamily": "Inter",
                                       "fontSize": 11,
@@ -4782,7 +4647,7 @@
                                   "id": "Te7xW",
                                   "name": "pft",
                                   "fill": "#64748B",
-                                  "content": "12 cuotas restantes  ·  última cuota: 01 dic 2027",
+                                  "content": "2 pagos restantes  ·  saldo final: 01 mar 2027",
                                   "fontFamily": "Inter",
                                   "fontSize": 11,
                                   "fontWeight": "500"
@@ -4793,135 +4658,782 @@
                         },
                         {
                           "type": "frame",
-                          "id": "6jKhX",
-                          "name": "Payment history",
+                          "id": "sYipy",
+                          "name": "Lot and seller row",
                           "width": "fill_container",
-                          "fill": "#FFFFFF",
-                          "cornerRadius": 12,
-                          "stroke": "#E5E9F0",
-                          "strokeWidth": 1,
-                          "strokeAlignment": "inner",
-                          "layout": "vertical",
-                          "gap": 2,
-                          "padding": [
-                            16,
-                            16,
-                            8,
-                            16
-                          ],
+                          "height": 300,
+                          "gap": 16,
                           "children": [
                             {
-                              "type": "text",
-                              "id": "tqorc",
-                              "name": "histT",
-                              "fill": "#0F172A",
-                              "content": "Historial reciente",
-                              "fontFamily": "Inter",
-                              "fontSize": 15,
-                              "fontWeight": "700"
-                            },
-                            {
                               "type": "frame",
-                              "id": "mGUjE",
-                              "name": "History / reserve",
+                              "id": "d7b2R",
+                              "name": "Lot card",
                               "width": "fill_container",
-                              "height": 42,
-                              "stroke": "#F1F5F9",
-                              "strokeWidth": {
-                                "bottom": 1
-                              },
+                              "height": "fill_container",
+                              "fill": "#FFFFFF",
+                              "cornerRadius": 14,
+                              "stroke": "#E5E9F0",
+                              "strokeWidth": 1,
                               "strokeAlignment": "inner",
-                              "strokeLinejoin": "round",
-                              "justifyContent": "space_between",
-                              "alignItems": "center",
+                              "layout": "vertical",
+                              "gap": 10,
+                              "padding": 18,
                               "children": [
                                 {
-                                  "type": "text",
-                                  "id": "qAyJP",
-                                  "name": "h1t",
-                                  "fill": "#334155",
-                                  "content": "Reserva recibida",
-                                  "fontFamily": "Inter",
-                                  "fontSize": 12,
-                                  "fontWeight": "600"
+                                  "type": "frame",
+                                  "id": "m0PPQL",
+                                  "name": "Head",
+                                  "width": "fill_container",
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "usonQ",
+                                      "name": "t",
+                                      "fill": "#0F172A",
+                                      "content": "Lote",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 15,
+                                      "fontWeight": "700"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "Cf2uE",
+                                      "name": "Status",
+                                      "height": 24,
+                                      "fill": "#DBEAFE",
+                                      "cornerRadius": 6,
+                                      "padding": [
+                                        0,
+                                        8
+                                      ],
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "v1XSF",
+                                          "name": "t",
+                                          "fill": "#1E40AF",
+                                          "content": "Financiado",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 10,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 },
                                 {
-                                  "type": "text",
-                                  "id": "1N3vo",
-                                  "name": "h1v",
-                                  "fill": "#64748B",
-                                  "content": "L 15,000  ·  10 nov 2026",
-                                  "fontFamily": "Inter",
-                                  "fontSize": 11,
-                                  "fontWeight": "500"
+                                  "type": "frame",
+                                  "id": "Q0ym8a",
+                                  "name": "Name block",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 2,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "vYG0P",
+                                      "name": "n",
+                                      "fill": "#0F172A",
+                                      "content": "Lote 011  ·  Residencial Costamar",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 15,
+                                      "fontWeight": "700"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "SGmR4",
+                                      "name": "p",
+                                      "fill": "#64748B",
+                                      "content": "Etapa 1  ·  Omoa, Cortés",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 10.5,
+                                      "fontWeight": "500"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "W28WA",
+                                  "name": "Divider",
+                                  "width": "fill_container",
+                                  "height": 1,
+                                  "fill": "#F1F5F9"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "xHmsH",
+                                  "name": "Facts",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 8,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "sDS01",
+                                      "name": "Área",
+                                      "width": "fill_container",
+                                      "gap": 16,
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "F99cU8",
+                                          "name": "Área",
+                                          "width": "fill_container",
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "b2ai8",
+                                              "name": "l",
+                                              "fill": "#94A3B8",
+                                              "content": "Área",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 9.5,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "C7eicE",
+                                              "name": "v",
+                                              "fill": "#0F172A",
+                                              "content": "300 m²",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 12,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "DxNLd",
+                                          "name": "Dimensiones",
+                                          "width": "fill_container",
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "VVFDr",
+                                              "name": "l",
+                                              "fill": "#94A3B8",
+                                              "content": "Dimensiones",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 9.5,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "z7Ltzv",
+                                              "name": "v",
+                                              "fill": "#0F172A",
+                                              "content": "15 × 20 m",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 12,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "a6k7PN",
+                                      "name": "Precio del lote",
+                                      "width": "fill_container",
+                                      "gap": 16,
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "xo95c",
+                                          "name": "Precio del lote",
+                                          "width": "fill_container",
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "V3FQb",
+                                              "name": "l",
+                                              "fill": "#94A3B8",
+                                              "content": "Precio del lote",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 9.5,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "Dkwoz",
+                                              "name": "v",
+                                              "fill": "#0F172A",
+                                              "content": "L 400,000",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 12,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "HWc2j",
+                                          "name": "Precio por m²",
+                                          "width": "fill_container",
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "k0vuqm",
+                                              "name": "l",
+                                              "fill": "#94A3B8",
+                                              "content": "Precio por m²",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 9.5,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "pCcTw",
+                                              "name": "v",
+                                              "fill": "#0F172A",
+                                              "content": "L 1,333",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 12,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "T3Elqw",
+                                      "name": "Titular",
+                                      "width": "fill_container",
+                                      "gap": 16,
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "luBFb",
+                                          "name": "Titular",
+                                          "width": "fill_container",
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "exFRE",
+                                              "name": "l",
+                                              "fill": "#94A3B8",
+                                              "content": "Titular",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 9.5,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "G2jUu",
+                                              "name": "v",
+                                              "fill": "#0F172A",
+                                              "content": "Milton Perez",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 12,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "O2dml",
+                                          "name": "Contrato",
+                                          "width": "fill_container",
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "YZoh9",
+                                              "name": "l",
+                                              "fill": "#94A3B8",
+                                              "content": "Contrato",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 9.5,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "vr8rO",
+                                              "name": "v",
+                                              "fill": "#0F172A",
+                                              "content": "#16",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 12,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Sn4tn",
+                                  "name": "Actions",
+                                  "width": "fill_container",
+                                  "gap": 8,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "mK9YM",
+                                      "name": "View lot",
+                                      "width": "fill_container",
+                                      "height": 34,
+                                      "fill": "#FFFFFF",
+                                      "cornerRadius": 8,
+                                      "stroke": "#CBD5E1",
+                                      "strokeWidth": 1,
+                                      "strokeAlignment": "inner",
+                                      "gap": 6,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "lw5JX",
+                                          "name": "i",
+                                          "width": 13,
+                                          "height": 13,
+                                          "icon": "map-pin",
+                                          "library": "lucide",
+                                          "fill": "#475569"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "OfSGL",
+                                          "name": "t",
+                                          "fill": "#334155",
+                                          "content": "Ver lote",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 11,
+                                          "fontWeight": "600"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "RrOAq",
+                                      "name": "View plan",
+                                      "width": "fill_container",
+                                      "height": 34,
+                                      "fill": "#FFFFFF",
+                                      "cornerRadius": 8,
+                                      "stroke": "#CBD5E1",
+                                      "strokeWidth": 1,
+                                      "strokeAlignment": "inner",
+                                      "gap": 6,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "HqayH",
+                                          "name": "i",
+                                          "width": 13,
+                                          "height": 13,
+                                          "icon": "file-text",
+                                          "library": "lucide",
+                                          "fill": "#475569"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "fF55h",
+                                          "name": "t",
+                                          "fill": "#334155",
+                                          "content": "Ver plano",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 11,
+                                          "fontWeight": "600"
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ]
                             },
                             {
                               "type": "frame",
-                              "id": "mu6KT",
-                              "name": "History / prima",
+                              "id": "L9zR0",
+                              "name": "Seller assignment card",
                               "width": "fill_container",
-                              "height": 42,
-                              "stroke": "#F1F5F9",
-                              "strokeWidth": {
-                                "bottom": 1
-                              },
+                              "height": "fill_container",
+                              "fill": "#FFFFFF",
+                              "cornerRadius": 14,
+                              "stroke": "#E5E9F0",
+                              "strokeWidth": 1,
                               "strokeAlignment": "inner",
-                              "strokeLinejoin": "round",
-                              "justifyContent": "space_between",
-                              "alignItems": "center",
+                              "layout": "vertical",
+                              "gap": 10,
+                              "padding": 18,
                               "children": [
                                 {
-                                  "type": "text",
-                                  "id": "wdVIG",
-                                  "name": "h2t",
-                                  "fill": "#334155",
-                                  "content": "Pago inicial recibido",
-                                  "fontFamily": "Inter",
-                                  "fontSize": 12,
-                                  "fontWeight": "600"
+                                  "type": "frame",
+                                  "id": "LZ2yy",
+                                  "name": "Head",
+                                  "width": "fill_container",
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "Lte4E",
+                                      "name": "t",
+                                      "fill": "#0F172A",
+                                      "content": "Vendedor y asignación",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 15,
+                                      "fontWeight": "700"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "LJzcR",
+                                      "name": "Reassign",
+                                      "height": 30,
+                                      "fill": "#FFFFFF",
+                                      "cornerRadius": 8,
+                                      "stroke": "#CBD5E1",
+                                      "strokeWidth": 1,
+                                      "strokeAlignment": "inner",
+                                      "gap": 6,
+                                      "padding": [
+                                        0,
+                                        10
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "csXNg",
+                                          "name": "i",
+                                          "width": 12,
+                                          "height": 12,
+                                          "icon": "refresh-cw",
+                                          "library": "lucide",
+                                          "fill": "#475569"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "ghm2j",
+                                          "name": "t",
+                                          "fill": "#334155",
+                                          "content": "Reasignar",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 11,
+                                          "fontWeight": "600"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Tb9p9",
+                                  "name": "Seller",
+                                  "width": "fill_container",
+                                  "gap": 10,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "QlXvZ",
+                                      "name": "Avatar",
+                                      "width": 40,
+                                      "height": 40,
+                                      "fill": "#DCFCE7",
+                                      "cornerRadius": 20,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "b0cJB",
+                                          "name": "i",
+                                          "width": 18,
+                                          "height": 18,
+                                          "icon": "user-round",
+                                          "library": "lucide",
+                                          "fill": "#166534"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "aw16N",
+                                      "name": "Meta",
+                                      "layout": "vertical",
+                                      "gap": 1,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "mwzzG",
+                                          "name": "n",
+                                          "fill": "#0F172A",
+                                          "content": "Cristofer Mejía",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 13,
+                                          "fontWeight": "700"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "cXQvw",
+                                          "name": "d",
+                                          "fill": "#64748B",
+                                          "content": "98067431  ·  cristofer@gmail.com",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 10.5,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "b49Fs",
+                                  "name": "Divider",
+                                  "width": "fill_container",
+                                  "height": 1,
+                                  "fill": "#F1F5F9"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "LEQ9J",
+                                  "name": "Estado",
+                                  "width": "fill_container",
+                                  "height": 22,
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "qZq5p",
+                                      "name": "l",
+                                      "fill": "#64748B",
+                                      "content": "Estado",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "500"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "p9TYOL",
+                                      "name": "Chip",
+                                      "height": 20,
+                                      "fill": "#DCFCE7",
+                                      "cornerRadius": 5,
+                                      "padding": [
+                                        0,
+                                        7
+                                      ],
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "w1h0f",
+                                          "name": "t",
+                                          "fill": "#166534",
+                                          "content": "Aceptada",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 9.5,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "OKypI",
+                                  "name": "Origen",
+                                  "width": "fill_container",
+                                  "height": 18,
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "OAQOy",
+                                      "name": "l",
+                                      "fill": "#64748B",
+                                      "content": "Origen",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "500"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "E8MV8i",
+                                      "name": "Value",
+                                      "gap": 4,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "bt1Sk",
+                                          "name": "v",
+                                          "fill": "#0F172A",
+                                          "content": "Manual",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 11,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "drhlk",
+                                  "name": "Asignado",
+                                  "width": "fill_container",
+                                  "height": 18,
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "EdJPE",
+                                      "name": "l",
+                                      "fill": "#64748B",
+                                      "content": "Asignado",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "500"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "SzXGh",
+                                      "name": "Value",
+                                      "gap": 4,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "yIs1R",
+                                          "name": "v",
+                                          "fill": "#0F172A",
+                                          "content": "11 nov 2026",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 11,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "x1WHvl",
+                                  "name": "Comisión",
+                                  "width": "fill_container",
+                                  "height": 18,
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "D7Dcbm",
+                                      "name": "l",
+                                      "fill": "#64748B",
+                                      "content": "Comisión",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "500"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "YIydO",
+                                      "name": "Value",
+                                      "gap": 4,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "MSSwG",
+                                          "name": "v",
+                                          "fill": "#0F172A",
+                                          "content": "L 20,000",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 11,
+                                          "fontWeight": "700"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "XNgaG",
+                                          "name": "m",
+                                          "fill": "#94A3B8",
+                                          "content": "pagada",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 9.5,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "uqdsh",
+                                  "name": "Divider2",
+                                  "width": "fill_container",
+                                  "height": 1,
+                                  "fill": "#F1F5F9"
                                 },
                                 {
                                   "type": "text",
-                                  "id": "3zxXk",
-                                  "name": "h2v",
-                                  "fill": "#B45309",
-                                  "content": "L 0  ·  pendiente",
+                                  "id": "uvM1b",
+                                  "name": "hl",
+                                  "fill": "#94A3B8",
+                                  "content": "HISTORIAL",
                                   "fontFamily": "Inter",
-                                  "fontSize": 11,
-                                  "fontWeight": "600"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "YJVT6",
-                              "name": "History / contract",
-                              "width": "fill_container",
-                              "height": 42,
-                              "justifyContent": "space_between",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "NRQbq",
-                                  "name": "h3t",
-                                  "fill": "#334155",
-                                  "content": "Contrato aprobado",
-                                  "fontFamily": "Inter",
-                                  "fontSize": 12,
-                                  "fontWeight": "600"
+                                  "fontSize": 9,
+                                  "fontWeight": "700",
+                                  "letterSpacing": 0.5
                                 },
                                 {
-                                  "type": "text",
-                                  "id": "zIFr7",
-                                  "name": "h3v",
-                                  "fill": "#64748B",
-                                  "content": "11 nov 2026",
-                                  "fontFamily": "Inter",
-                                  "fontSize": 11,
-                                  "fontWeight": "500"
+                                  "type": "frame",
+                                  "id": "XuPlQ",
+                                  "name": "History row",
+                                  "width": "fill_container",
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "HVLYs",
+                                      "name": "n",
+                                      "fill": "#475569",
+                                      "content": "Cristofer Mejía",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 10.5,
+                                      "fontWeight": "500"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "B0lfl",
+                                      "name": "d",
+                                      "fill": "#94A3B8",
+                                      "content": "Aceptada · 11 nov 2026",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 10.5,
+                                      "fontWeight": "500"
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -4934,7 +5446,7 @@
                       "id": "lZj76",
                       "name": "Rail",
                       "width": 340,
-                      "height": "fill_container",
+                      "height": 760,
                       "layout": "vertical",
                       "gap": 14,
                       "children": [
@@ -4952,6 +5464,51 @@
                           "gap": 10,
                           "padding": 16,
                           "children": [
+                            {
+                              "type": "frame",
+                              "id": "uwiHy",
+                              "name": "Head",
+                              "width": "fill_container",
+                              "height": 24,
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Y4BQqZ",
+                                  "name": "l",
+                                  "fill": "#94A3B8",
+                                  "content": "CLIENTE",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 9,
+                                  "fontWeight": "700",
+                                  "letterSpacing": 0.5
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "zvb05",
+                                  "name": "Edit",
+                                  "width": 24,
+                                  "height": 24,
+                                  "fill": "#F8FAFC",
+                                  "cornerRadius": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "rT6Wk",
+                                      "name": "i",
+                                      "width": 13,
+                                      "height": 13,
+                                      "icon": "pencil",
+                                      "library": "lucide",
+                                      "fill": "#64748B"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
                             {
                               "type": "frame",
                               "id": "G0f5b",
@@ -5081,57 +5638,311 @@
                               "fill": "#E5E9F0"
                             },
                             {
-                              "type": "text",
-                              "id": "uaGIj",
-                              "name": "sl3",
-                              "fill": "#64748B",
-                              "content": "CALIFICACIÓN CREDITICIA",
-                              "fontFamily": "Inter",
-                              "fontSize": 11,
-                              "fontWeight": "700",
-                              "letterSpacing": 0.6
-                            },
-                            {
                               "type": "frame",
-                              "id": "hhiRT",
-                              "name": "Score row",
+                              "id": "oxI35",
+                              "name": "Credit score",
                               "width": "fill_container",
-                              "justifyContent": "space_between",
-                              "alignItems": "center",
+                              "layout": "vertical",
+                              "gap": 6,
                               "children": [
                                 {
-                                  "type": "text",
-                                  "id": "8Epiy",
-                                  "name": "sv3",
-                                  "fill": "#0F172A",
-                                  "content": "515",
-                                  "fontFamily": "Inter",
-                                  "fontSize": 20,
-                                  "fontWeight": "700"
-                                },
-                                {
                                   "type": "frame",
-                                  "id": "gdQDH",
-                                  "name": "Score chip",
-                                  "height": 24,
-                                  "fill": "#FEF3C7",
-                                  "cornerRadius": 6,
-                                  "padding": [
-                                    0,
-                                    8
-                                  ],
-                                  "justifyContent": "center",
+                                  "id": "dWdpV",
+                                  "name": "Head",
+                                  "width": "fill_container",
+                                  "justifyContent": "space_between",
                                   "alignItems": "center",
                                   "children": [
                                     {
                                       "type": "text",
-                                      "id": "pHNvY",
-                                      "name": "sch3t",
-                                      "fill": "#92400E",
-                                      "content": "Necesita mejorar",
+                                      "id": "Db5HF",
+                                      "name": "l",
+                                      "fill": "#94A3B8",
+                                      "content": "CALIFICACIÓN CREDITICIA",
                                       "fontFamily": "Inter",
-                                      "fontSize": 11,
+                                      "fontSize": 9,
+                                      "fontWeight": "700",
+                                      "letterSpacing": 0.5
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "rAyh5",
+                                      "name": "r",
+                                      "fill": "#94A3B8",
+                                      "content": "FICO 300–850",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 8.5,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "vRzvu",
+                                  "name": "Value row",
+                                  "width": "fill_container",
+                                  "gap": 8,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "hLjjO",
+                                      "name": "v",
+                                      "fill": "#B91C1C",
+                                      "content": "515",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 24,
                                       "fontWeight": "700"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "jkMmu",
+                                      "name": "Status chip",
+                                      "height": 20,
+                                      "fill": "#FEE2E2",
+                                      "cornerRadius": 5,
+                                      "padding": [
+                                        0,
+                                        7
+                                      ],
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "cnqyU",
+                                          "name": "t",
+                                          "fill": "#B91C1C",
+                                          "content": "Necesita mejorar",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 9,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "E892GA",
+                                  "name": "Range bar",
+                                  "width": "fill_container",
+                                  "height": 12,
+                                  "layout": "none",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "yN0V8",
+                                      "layoutPosition": "absolute",
+                                      "x": 0,
+                                      "y": 2,
+                                      "name": "Poor",
+                                      "width": 156,
+                                      "height": 8,
+                                      "fill": "#F87171"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "qeMHL",
+                                      "layoutPosition": "absolute",
+                                      "x": 156,
+                                      "y": 2,
+                                      "name": "Fair",
+                                      "width": 50,
+                                      "height": 8,
+                                      "fill": "#FBBF24"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "fRyal",
+                                      "layoutPosition": "absolute",
+                                      "x": 206,
+                                      "y": 2,
+                                      "name": "Good",
+                                      "width": 102,
+                                      "height": 8,
+                                      "fill": "#16A34A"
+                                    },
+                                    {
+                                      "type": "ellipse",
+                                      "id": "K9HnS",
+                                      "layoutPosition": "absolute",
+                                      "x": 114,
+                                      "y": 0,
+                                      "name": "Knob",
+                                      "fill": "#FFFFFF",
+                                      "width": 12,
+                                      "height": 12,
+                                      "stroke": "#0F172A",
+                                      "strokeWidth": 2
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "h6j2Lq",
+                                  "name": "Ticks",
+                                  "width": "fill_container",
+                                  "height": 12,
+                                  "layout": "none",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "oVK2b",
+                                      "layoutPosition": "absolute",
+                                      "x": 0,
+                                      "y": 0,
+                                      "name": "300",
+                                      "fill": "#94A3B8",
+                                      "textGrowth": "fixed-width",
+                                      "width": 24,
+                                      "content": "300",
+                                      "textAlign": "center",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 8.5,
+                                      "fontWeight": "500"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "FEy23",
+                                      "layoutPosition": "absolute",
+                                      "x": 142,
+                                      "y": 0,
+                                      "name": "580",
+                                      "fill": "#94A3B8",
+                                      "textGrowth": "fixed-width",
+                                      "width": 24,
+                                      "content": "580",
+                                      "textAlign": "center",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 8.5,
+                                      "fontWeight": "500"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "b5ZwTk",
+                                      "layoutPosition": "absolute",
+                                      "x": 192,
+                                      "y": 0,
+                                      "name": "670",
+                                      "fill": "#94A3B8",
+                                      "textGrowth": "fixed-width",
+                                      "width": 24,
+                                      "content": "670",
+                                      "textAlign": "center",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 8.5,
+                                      "fontWeight": "500"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "IZjYC",
+                                      "layoutPosition": "absolute",
+                                      "x": 284,
+                                      "y": 0,
+                                      "name": "850",
+                                      "fill": "#94A3B8",
+                                      "textGrowth": "fixed-width",
+                                      "width": 24,
+                                      "content": "850",
+                                      "textAlign": "center",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 8.5,
+                                      "fontWeight": "500"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "c2gPkq",
+                                  "name": "Legend",
+                                  "width": "fill_container",
+                                  "gap": 12,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "Pu5Eo",
+                                      "name": "Malo",
+                                      "gap": 5,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "z0OQ4",
+                                          "name": "dot",
+                                          "width": 6,
+                                          "height": 6,
+                                          "fill": "#F87171",
+                                          "cornerRadius": 3
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "qkHB4",
+                                          "name": "t",
+                                          "fill": "#64748B",
+                                          "content": "Malo",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 9,
+                                          "fontWeight": "600"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "QAvQa",
+                                      "name": "Regular",
+                                      "gap": 5,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "lx77P",
+                                          "name": "dot",
+                                          "width": 6,
+                                          "height": 6,
+                                          "fill": "#FBBF24",
+                                          "cornerRadius": 3
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "YfSa5",
+                                          "name": "t",
+                                          "fill": "#64748B",
+                                          "content": "Regular",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 9,
+                                          "fontWeight": "600"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "T6P0pR",
+                                      "name": "Bueno",
+                                      "gap": 5,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "txhIf",
+                                          "name": "dot",
+                                          "width": 6,
+                                          "height": 6,
+                                          "fill": "#16A34A",
+                                          "cornerRadius": 3
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "Jar0M",
+                                          "name": "t",
+                                          "fill": "#64748B",
+                                          "content": "Bueno",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 9,
+                                          "fontWeight": "600"
+                                        }
+                                      ]
                                     }
                                   ]
                                 }
@@ -5154,14 +5965,88 @@
                           "padding": 16,
                           "children": [
                             {
-                              "type": "text",
-                              "id": "KAZYa",
-                              "name": "tct",
-                              "fill": "#0F172A",
-                              "content": "Condiciones",
-                              "fontFamily": "Inter",
-                              "fontSize": 15,
-                              "fontWeight": "700"
+                              "type": "frame",
+                              "id": "h6LfDb",
+                              "name": "Head",
+                              "width": "fill_container",
+                              "height": 24,
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "KAZYa",
+                                  "name": "tct",
+                                  "fill": "#0F172A",
+                                  "content": "Condiciones",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 15,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "sK2CP",
+                                  "name": "Adjust",
+                                  "width": 24,
+                                  "height": 24,
+                                  "fill": "#F8FAFC",
+                                  "cornerRadius": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "S3Tvh",
+                                      "name": "i",
+                                      "width": 13,
+                                      "height": 13,
+                                      "icon": "pencil",
+                                      "library": "lucide",
+                                      "fill": "#64748B"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "x6ik1",
+                              "name": "Price",
+                              "width": "fill_container",
+                              "height": 15,
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "mGcwl",
+                                  "name": "l",
+                                  "fill": "#64748B",
+                                  "content": "Precio del lote",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Ezx8J",
+                                  "name": "Value",
+                                  "gap": 5,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "UVk67",
+                                      "name": "v",
+                                      "fill": "#0F172A",
+                                      "content": "L 400,000",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
                             },
                             {
                               "type": "frame",
@@ -5185,10 +6070,41 @@
                                   "id": "NyA8L",
                                   "name": "tr1v",
                                   "fill": "#334155",
-                                  "content": "Directo",
+                                  "content": "Bancario",
                                   "fontFamily": "Inter",
                                   "fontSize": 12,
                                   "fontWeight": "700"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Y9PiCf",
+                              "name": "Bank",
+                              "width": "fill_container",
+                              "height": 15,
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "y1KBah",
+                                  "name": "l",
+                                  "fill": "#64748B",
+                                  "content": "Banco",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "CXz9c",
+                                  "name": "v",
+                                  "fill": "#0F172A",
+                                  "content": "Banpaís",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "600"
                                 }
                               ]
                             },
@@ -5214,36 +6130,7 @@
                                   "id": "2jdkX",
                                   "name": "tr2v",
                                   "fill": "#334155",
-                                  "content": "84 meses",
-                                  "fontFamily": "Inter",
-                                  "fontSize": 12,
-                                  "fontWeight": "700"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "MnClz",
-                              "name": "Rate",
-                              "width": "fill_container",
-                              "justifyContent": "space_between",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "4eqqS",
-                                  "name": "tr3l",
-                                  "fill": "#64748B",
-                                  "content": "Tasa de interés",
-                                  "fontFamily": "Inter",
-                                  "fontSize": 12,
-                                  "fontWeight": "500"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "9sMK1",
-                                  "name": "tr3v",
-                                  "fill": "#334155",
-                                  "content": "0%",
+                                  "content": "Bancario",
                                   "fontFamily": "Inter",
                                   "fontSize": 12,
                                   "fontWeight": "700"
@@ -5301,7 +6188,7 @@
                                   "id": "r3nbI",
                                   "name": "tr5v",
                                   "fill": "#334155",
-                                  "content": "L 80,000",
+                                  "content": "L 200,000 · 50%",
                                   "fontFamily": "Inter",
                                   "fontSize": 12,
                                   "fontWeight": "700"
@@ -5312,8 +6199,8 @@
                         },
                         {
                           "type": "frame",
-                          "id": "xNpjM",
-                          "name": "Documents card",
+                          "id": "6jKhX",
+                          "name": "Payment history",
                           "width": "fill_container",
                           "fill": "#FFFFFF",
                           "cornerRadius": 12,
@@ -5321,100 +6208,202 @@
                           "strokeWidth": 1,
                           "strokeAlignment": "inner",
                           "layout": "vertical",
-                          "gap": 10,
-                          "padding": 16,
+                          "gap": 8,
+                          "padding": 14,
                           "children": [
                             {
-                              "type": "text",
-                              "id": "HFnTh",
-                              "name": "dct",
-                              "fill": "#0F172A",
-                              "content": "Documentos",
-                              "fontFamily": "Inter",
-                              "fontSize": 15,
-                              "fontWeight": "700"
-                            },
-                            {
                               "type": "frame",
-                              "id": "xHLx9",
-                              "name": "Doc 1",
+                              "id": "cVOwL",
+                              "name": "Head",
                               "width": "fill_container",
-                              "gap": 8,
+                              "justifyContent": "space_between",
                               "alignItems": "center",
                               "children": [
                                 {
-                                  "type": "icon",
-                                  "id": "HNRuv",
-                                  "name": "d1i",
-                                  "width": 15,
-                                  "height": 15,
-                                  "icon": "file-text",
-                                  "library": "lucide",
-                                  "fill": "#64748B"
+                                  "type": "text",
+                                  "id": "T4u5E",
+                                  "name": "t",
+                                  "fill": "#0F172A",
+                                  "content": "Historial reciente",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 13,
+                                  "fontWeight": "700"
                                 },
                                 {
                                   "type": "text",
-                                  "id": "SbyuL",
-                                  "name": "d1t",
-                                  "fill": "#334155",
-                                  "textGrowth": "fixed-width",
-                                  "width": "fill_container",
-                                  "content": "Contrato firmado.pdf",
+                                  "id": "Qvtzs",
+                                  "name": "a",
+                                  "fill": "#15803D",
+                                  "content": "Ver todo →",
                                   "fontFamily": "Inter",
-                                  "fontSize": 12,
-                                  "fontWeight": "600"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "iTrrK",
-                                  "name": "d1m",
-                                  "fill": "#94A3B8",
-                                  "content": "240 KB",
-                                  "fontFamily": "Inter",
-                                  "fontSize": 11,
-                                  "fontWeight": "500"
+                                  "fontSize": 10,
+                                  "fontWeight": "700"
                                 }
                               ]
                             },
                             {
                               "type": "frame",
-                              "id": "44vd4",
-                              "name": "Doc 2",
+                              "id": "FAHyU",
+                              "name": "Reserva recibida",
                               "width": "fill_container",
-                              "gap": 8,
+                              "height": 34,
                               "alignItems": "center",
                               "children": [
                                 {
-                                  "type": "icon",
-                                  "id": "INds4",
-                                  "name": "d2i",
-                                  "width": 15,
-                                  "height": 15,
-                                  "icon": "file-text",
-                                  "library": "lucide",
-                                  "fill": "#64748B"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "JNUF6",
-                                  "name": "d2t",
-                                  "fill": "#334155",
-                                  "textGrowth": "fixed-width",
+                                  "type": "frame",
+                                  "id": "OTe3X",
+                                  "name": "Left",
                                   "width": "fill_container",
-                                  "content": "Identidad de Milton.pdf",
-                                  "fontFamily": "Inter",
-                                  "fontSize": 12,
-                                  "fontWeight": "600"
+                                  "layout": "vertical",
+                                  "gap": 1,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "ckNFK",
+                                      "name": "t",
+                                      "fill": "#334155",
+                                      "content": "Reserva recibida",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "600"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "kug8e",
+                                      "name": "d",
+                                      "fill": "#94A3B8",
+                                      "content": "10 nov 2026",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9.5,
+                                      "fontWeight": "500"
+                                    }
+                                  ]
                                 },
                                 {
                                   "type": "text",
-                                  "id": "W8N9m",
-                                  "name": "d2m",
-                                  "fill": "#94A3B8",
-                                  "content": "1.2 MB",
+                                  "id": "ayjzN",
+                                  "name": "v",
+                                  "fill": "#15803D",
+                                  "content": "L 15,000",
                                   "fontFamily": "Inter",
                                   "fontSize": 11,
-                                  "fontWeight": "500"
+                                  "fontWeight": "700"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "M6Fltn",
+                              "name": "Contrato aprobado",
+                              "width": "fill_container",
+                              "height": 34,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "qtak5",
+                                  "name": "Left",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 1,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "iVKPX",
+                                      "name": "t",
+                                      "fill": "#334155",
+                                      "content": "Contrato aprobado",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "600"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "kMlA2",
+                                      "name": "d",
+                                      "fill": "#94A3B8",
+                                      "content": "11 nov 2026",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9.5,
+                                      "fontWeight": "500"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "LyI2C",
+                                  "name": "Chip",
+                                  "height": 20,
+                                  "fill": "#DCFCE7",
+                                  "cornerRadius": 5,
+                                  "padding": [
+                                    0,
+                                    7
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "R8LyeE",
+                                      "name": "t",
+                                      "fill": "#166534",
+                                      "content": "Aprobado",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "aARBd",
+                              "name": "Pago inicial",
+                              "width": "fill_container",
+                              "height": 34,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "qlFeY",
+                                  "name": "Left",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 1,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "FkAuJ",
+                                      "name": "t",
+                                      "fill": "#334155",
+                                      "content": "Pago inicial",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "600"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "NLcOY",
+                                      "name": "d",
+                                      "fill": "#94A3B8",
+                                      "content": "pendiente",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9.5,
+                                      "fontWeight": "500"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "p1vi0j",
+                                  "name": "v",
+                                  "fill": "#94A3B8",
+                                  "content": "L 0",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "700"
                                 }
                               ]
                             }
@@ -7898,7 +8887,7 @@
                       "id": "5l5k8",
                       "name": "chm",
                       "fill": "#64748B",
-                      "content": "12 cuotas  ·  L 400,000",
+                      "content": "2 pagos  ·  L 400,000",
                       "fontFamily": "Inter",
                       "fontSize": 12,
                       "fontWeight": "500"
@@ -7974,6 +8963,19 @@
                       "fontSize": 11,
                       "fontWeight": "700",
                       "letterSpacing": 0.6
+                    },
+                    {
+                      "type": "text",
+                      "id": "I8Anw6",
+                      "name": "cth5",
+                      "fill": "#94A3B8",
+                      "textGrowth": "fixed-width",
+                      "width": 90,
+                      "content": "ACCIONES",
+                      "fontFamily": "Inter",
+                      "fontSize": 9,
+                      "fontWeight": "700",
+                      "letterSpacing": 0.5
                     }
                   ]
                 },
@@ -8073,7 +9075,7 @@
                       "fill": "#0F172A",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "Cuota 1 de 12",
+                      "content": "Prima (complemento)",
                       "fontFamily": "Inter",
                       "fontSize": 13,
                       "fontWeight": "600"
@@ -8097,7 +9099,7 @@
                       "fill": "#0F172A",
                       "textGrowth": "fixed-width",
                       "width": 120,
-                      "content": "L 54,583",
+                      "content": "L 185,000",
                       "fontFamily": "Inter",
                       "fontSize": 13,
                       "fontWeight": "600"
@@ -8124,6 +9126,55 @@
                           "fontWeight": "700"
                         }
                       ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ngpln",
+                      "name": "Actions",
+                      "width": 90,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "lWpSC",
+                          "name": "Register",
+                          "height": 24,
+                          "fill": "#FFFFFF",
+                          "cornerRadius": 6,
+                          "stroke": "#CBD5E1",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "gap": 4,
+                          "padding": [
+                            0,
+                            7
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "A6ycz",
+                              "name": "i",
+                              "width": 10,
+                              "height": 10,
+                              "icon": "plus",
+                              "library": "lucide",
+                              "fill": "#475569"
+                            },
+                            {
+                              "type": "text",
+                              "id": "WxL9E",
+                              "name": "t",
+                              "fill": "#334155",
+                              "content": "Aplicar pago",
+                              "fontFamily": "Inter",
+                              "fontSize": 9.5,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },
@@ -8148,7 +9199,7 @@
                       "fill": "#0F172A",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "Cuota 2 de 12",
+                      "content": "Pago total",
                       "fontFamily": "Inter",
                       "fontSize": 13,
                       "fontWeight": "600"
@@ -8160,7 +9211,7 @@
                       "fill": "#475569",
                       "textGrowth": "fixed-width",
                       "width": 120,
-                      "content": "01 ene 2027",
+                      "content": "01 mar 2027",
                       "fontFamily": "Inter",
                       "fontSize": 12,
                       "fontWeight": "500"
@@ -8172,7 +9223,7 @@
                       "fill": "#0F172A",
                       "textGrowth": "fixed-width",
                       "width": 120,
-                      "content": "L 54,583",
+                      "content": "L 200,000",
                       "fontFamily": "Inter",
                       "fontSize": 13,
                       "fontWeight": "600"
@@ -8199,73 +9250,53 @@
                           "fontWeight": "700"
                         }
                       ]
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "COhoQ",
-                  "name": "Schedule / Cuota 3",
-                  "width": "fill_container",
-                  "height": 42,
-                  "alignItems": "center",
-                  "children": [
-                    {
-                      "type": "text",
-                      "id": "8b69W",
-                      "name": "sr4c",
-                      "fill": "#0F172A",
-                      "textGrowth": "fixed-width",
-                      "width": "fill_container",
-                      "content": "Cuota 3 de 12",
-                      "fontFamily": "Inter",
-                      "fontSize": 13,
-                      "fontWeight": "600"
-                    },
-                    {
-                      "type": "text",
-                      "id": "ScLA3",
-                      "name": "sr4d",
-                      "fill": "#475569",
-                      "textGrowth": "fixed-width",
-                      "width": 120,
-                      "content": "01 feb 2027",
-                      "fontFamily": "Inter",
-                      "fontSize": 12,
-                      "fontWeight": "500"
-                    },
-                    {
-                      "type": "text",
-                      "id": "68UzP",
-                      "name": "sr4m",
-                      "fill": "#0F172A",
-                      "textGrowth": "fixed-width",
-                      "width": 120,
-                      "content": "L 54,583",
-                      "fontFamily": "Inter",
-                      "fontSize": 13,
-                      "fontWeight": "600"
                     },
                     {
                       "type": "frame",
-                      "id": "nlufA",
-                      "name": "Status",
-                      "width": 104,
-                      "height": 24,
-                      "fill": "#E2E8F0",
-                      "cornerRadius": 6,
-                      "justifyContent": "center",
+                      "id": "w7Lgt3",
+                      "name": "Actions",
+                      "width": 90,
                       "alignItems": "center",
                       "children": [
                         {
-                          "type": "text",
-                          "id": "06ACT",
-                          "name": "sr4t",
-                          "fill": "#334155",
-                          "content": "Programado",
-                          "fontFamily": "Inter",
-                          "fontSize": 11,
-                          "fontWeight": "700"
+                          "type": "frame",
+                          "id": "I0iJg",
+                          "name": "Register",
+                          "height": 24,
+                          "fill": "#FFFFFF",
+                          "cornerRadius": 6,
+                          "stroke": "#CBD5E1",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "gap": 4,
+                          "padding": [
+                            0,
+                            7
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "tn0Ga",
+                              "name": "i",
+                              "width": 10,
+                              "height": 10,
+                              "icon": "plus",
+                              "library": "lucide",
+                              "fill": "#475569"
+                            },
+                            {
+                              "type": "text",
+                              "id": "t2soMi",
+                              "name": "t",
+                              "fill": "#334155",
+                              "content": "Aplicar pago",
+                              "fontFamily": "Inter",
+                              "fontSize": 9.5,
+                              "fontWeight": "700"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -21103,6 +22134,37 @@
                               "fontWeight": "500"
                             },
                             {
+                              "type": "frame",
+                              "id": "mxK0l",
+                              "name": "Address",
+                              "width": "fill_container",
+                              "height": 14,
+                              "gap": 5,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "GcVVF",
+                                  "name": "i",
+                                  "width": 11,
+                                  "height": 11,
+                                  "icon": "map-pin",
+                                  "library": "lucide",
+                                  "fill": "#94A3B8"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "s03sRJ",
+                                  "name": "t",
+                                  "fill": "#64748B",
+                                  "content": "Etapa 1, Bloque B",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 10.5,
+                                  "fontWeight": "500"
+                                }
+                              ]
+                            },
+                            {
                               "type": "text",
                               "id": "MiTA3",
                               "name": "c10ap",
@@ -21318,6 +22380,37 @@
                               "fontWeight": "500"
                             },
                             {
+                              "type": "frame",
+                              "id": "VRZck",
+                              "name": "Address",
+                              "width": "fill_container",
+                              "height": 14,
+                              "gap": 5,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "gQ4Ex",
+                                  "name": "i",
+                                  "width": 11,
+                                  "height": 11,
+                                  "icon": "map-pin",
+                                  "library": "lucide",
+                                  "fill": "#94A3B8"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "b5IsC",
+                                  "name": "t",
+                                  "fill": "#64748B",
+                                  "content": "Etapa 1, Bloque C",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 10.5,
+                                  "fontWeight": "500"
+                                }
+                              ]
+                            },
+                            {
                               "type": "text",
                               "id": "cGaO8",
                               "name": "c10cp",
@@ -21419,6 +22512,37 @@
                               "fontFamily": "Inter",
                               "fontSize": 12,
                               "fontWeight": "500"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "YUap0",
+                              "name": "Address",
+                              "width": "fill_container",
+                              "height": 14,
+                              "gap": 5,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "XXtHr",
+                                  "name": "i",
+                                  "width": 11,
+                                  "height": 11,
+                                  "icon": "map-pin",
+                                  "library": "lucide",
+                                  "fill": "#94A3B8"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "i2Pvf",
+                                  "name": "t",
+                                  "fill": "#64748B",
+                                  "content": "Etapa 2, Bloque A",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 10.5,
+                                  "fontWeight": "500"
+                                }
+                              ]
                             },
                             {
                               "type": "text",
@@ -22521,7 +23645,7 @@
                           "id": "kSuqg",
                           "name": "lhl13",
                           "fill": "#64748B",
-                          "content": "3 movimientos",
+                          "content": "4 movimientos",
                           "fontFamily": "Inter",
                           "fontSize": 11,
                           "fontWeight": "500"
@@ -22658,7 +23782,7 @@
                           "fill": "#0F172A",
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
-                          "content": "Cuota 1  ·  01 dic 2026",
+                          "content": "Prima  ·  01 dic 2026",
                           "fontFamily": "Inter",
                           "fontSize": 12,
                           "fontWeight": "600"
@@ -22670,7 +23794,7 @@
                           "fill": "#B45309",
                           "textGrowth": "fixed-width",
                           "width": 110,
-                          "content": "L 54,583",
+                          "content": "L 185,000",
                           "fontFamily": "Inter",
                           "fontSize": 12,
                           "fontWeight": "600"
@@ -22682,7 +23806,7 @@
                           "fill": "#475569",
                           "textGrowth": "fixed-width",
                           "width": 110,
-                          "content": "L 330,417",
+                          "content": "L 200,000",
                           "fontFamily": "Inter",
                           "fontSize": 12,
                           "fontWeight": "500"
@@ -22704,7 +23828,7 @@
                           "fill": "#0F172A",
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
-                          "content": "Cuota 2  ·  01 ene 2027",
+                          "content": "Pago total  ·  01 mar 2027",
                           "fontFamily": "Inter",
                           "fontSize": 12,
                           "fontWeight": "600"
@@ -22716,7 +23840,7 @@
                           "fill": "#94A3B8",
                           "textGrowth": "fixed-width",
                           "width": 110,
-                          "content": "L 54,583",
+                          "content": "L 200,000",
                           "fontFamily": "Inter",
                           "fontSize": 12,
                           "fontWeight": "600"
@@ -22728,7 +23852,7 @@
                           "fill": "#94A3B8",
                           "textGrowth": "fixed-width",
                           "width": 110,
-                          "content": "L 275,834",
+                          "content": "L 0",
                           "fontFamily": "Inter",
                           "fontSize": 12,
                           "fontWeight": "500"
@@ -26153,7 +27277,7 @@
                       "id": "2wjcA",
                       "name": "p18an",
                       "fill": "#0F172A",
-                      "content": "Cuota 1  ·  01 dic 2026",
+                      "content": "Prima  ·  01 dic 2026",
                       "fontFamily": "Inter",
                       "fontSize": 11,
                       "fontWeight": "600"
@@ -26171,7 +27295,7 @@
                           "id": "OVkeJ",
                           "name": "p18av",
                           "fill": "#0F172A",
-                          "content": "L 54,583",
+                          "content": "L 185,000",
                           "fontFamily": "Inter",
                           "fontSize": 13,
                           "fontWeight": "700"
@@ -26225,7 +27349,7 @@
                       "id": "olipe",
                       "name": "p18bn",
                       "fill": "#0F172A",
-                      "content": "Cuota 2  ·  01 ene 2027",
+                      "content": "Pago total  ·  01 mar 2027",
                       "fontFamily": "Inter",
                       "fontSize": 11,
                       "fontWeight": "600"
@@ -26243,7 +27367,7 @@
                           "id": "q4r33",
                           "name": "p18bv",
                           "fill": "#0F172A",
-                          "content": "L 54,583",
+                          "content": "L 200,000",
                           "fontFamily": "Inter",
                           "fontSize": 13,
                           "fontWeight": "700"
@@ -26323,7 +27447,7 @@
                       "id": "n9YIt",
                       "name": "cta18t",
                       "fill": "#FFFFFF",
-                      "content": "Registrar pago",
+                      "content": "Ver cronograma",
                       "fontFamily": "Inter",
                       "fontSize": 13,
                       "fontWeight": "700"
@@ -32385,7 +33509,6 @@
           "name": "02g - Contrato acciones",
           "clip": true,
           "width": 440,
-          "height": 540,
           "fill": "#FFFFFF",
           "layout": "vertical",
           "children": [
@@ -32505,41 +33628,6 @@
             },
             {
               "type": "frame",
-              "id": "l9U0W",
-              "name": "Registrar pago",
-              "width": "fill_container",
-              "height": 44,
-              "gap": 10,
-              "padding": [
-                0,
-                18
-              ],
-              "alignItems": "center",
-              "children": [
-                {
-                  "type": "icon",
-                  "id": "nq6Fp",
-                  "name": "i34ai",
-                  "width": 16,
-                  "height": 16,
-                  "icon": "plus",
-                  "library": "lucide",
-                  "fill": "#15803D"
-                },
-                {
-                  "type": "text",
-                  "id": "9mGNM",
-                  "name": "i34at",
-                  "fill": "#0F172A",
-                  "content": "Registrar pago",
-                  "fontFamily": "Inter",
-                  "fontSize": 13,
-                  "fontWeight": "600"
-                }
-              ]
-            },
-            {
-              "type": "frame",
               "id": "seSSQ",
               "name": "Editar",
               "width": "fill_container",
@@ -32567,6 +33655,41 @@
                   "name": "i34bt",
                   "fill": "#334155",
                   "content": "Editar contrato",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "500"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "MBKgb",
+              "name": "Ajustar condiciones",
+              "width": "fill_container",
+              "height": 44,
+              "gap": 10,
+              "padding": [
+                0,
+                18
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "Kn4eU",
+                  "name": "i34bi",
+                  "width": 16,
+                  "height": 16,
+                  "icon": "sliders-horizontal",
+                  "library": "lucide",
+                  "fill": "#64748B"
+                },
+                {
+                  "type": "text",
+                  "id": "p6oAV",
+                  "name": "i34bt",
+                  "fill": "#334155",
+                  "content": "Ajustar condiciones",
                   "fontFamily": "Inter",
                   "fontSize": 13,
                   "fontWeight": "500"
@@ -32936,67 +34059,27 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "3C3ar",
-                          "name": "Download",
+                          "id": "UBMjt",
+                          "name": "More actions",
+                          "width": 40,
                           "height": 40,
                           "fill": "#FFFFFF",
                           "cornerRadius": 10,
-                          "stroke": "#CBD5E1",
+                          "stroke": "#E5E9F0",
                           "strokeWidth": 1,
                           "strokeAlignment": "inner",
-                          "padding": [
-                            0,
-                            16
-                          ],
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "BU7rO",
-                              "name": "dl31t",
-                              "fill": "#334155",
-                              "content": "Descargar PDF",
-                              "fontFamily": "Inter",
-                              "fontSize": 13,
-                              "fontWeight": "600"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "l2bOM",
-                          "name": "Register payment",
-                          "height": 40,
-                          "fill": "#15803D",
-                          "cornerRadius": 10,
-                          "gap": 8,
-                          "padding": [
-                            0,
-                            16
-                          ],
                           "justifyContent": "center",
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "icon",
-                              "id": "1VBWs",
-                              "name": "py31i",
-                              "width": 16,
-                              "height": 16,
-                              "icon": "plus",
+                              "id": "AYVzP",
+                              "name": "ov3i",
+                              "width": 18,
+                              "height": 18,
+                              "icon": "ellipsis",
                               "library": "lucide",
-                              "fill": "#FFFFFF"
-                            },
-                            {
-                              "type": "text",
-                              "id": "cFho9",
-                              "name": "py31t",
-                              "fill": "#FFFFFF",
-                              "content": "Registrar pago",
-                              "fontFamily": "Inter",
-                              "fontSize": 13,
-                              "fontWeight": "700"
+                              "fill": "#475569"
                             }
                           ]
                         }
@@ -33052,7 +34135,7 @@
                           "id": "IwWXn",
                           "name": "k31ac",
                           "fill": "#64748B",
-                          "content": "84 meses  ·  tasa 0%",
+                          "content": "12 meses",
                           "fontFamily": "Inter",
                           "fontSize": 11,
                           "fontWeight": "500"
@@ -33148,7 +34231,7 @@
                           "id": "ZASQS",
                           "name": "k31cc",
                           "fill": "#64748B",
-                          "content": "12 cuotas restantes",
+                          "content": "2 pagos restantes",
                           "fontFamily": "Inter",
                           "fontSize": 11,
                           "fontWeight": "500"
@@ -33196,7 +34279,7 @@
                           "id": "5krTd",
                           "name": "k31dc",
                           "fill": "#64748B",
-                          "content": "L 54,583  ·  cuota 1 de 12",
+                          "content": "L 185,000  ·  prima pendiente",
                           "fontFamily": "Inter",
                           "fontSize": 11,
                           "fontWeight": "500"
@@ -33393,7 +34476,7 @@
                               "id": "nWBnH",
                               "name": "lh31m",
                               "fill": "#64748B",
-                              "content": "6 movimientos  ·  L 400,000",
+                              "content": "4 movimientos  ·  L 400,000",
                               "fontFamily": "Inter",
                               "fontSize": 11,
                               "fontWeight": "500"
@@ -33633,7 +34716,7 @@
                               "fill": "#334155",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "Cuota 1  ·  pendiente",
+                              "content": "Prima  ·  pendiente",
                               "fontFamily": "Inter",
                               "fontSize": 12,
                               "fontWeight": "600"
@@ -33645,7 +34728,7 @@
                               "fill": "#B45309",
                               "textGrowth": "fixed-width",
                               "width": 120,
-                              "content": "L 54,583",
+                              "content": "L 185,000",
                               "fontFamily": "Inter",
                               "fontSize": 12,
                               "fontWeight": "600"
@@ -33691,7 +34774,7 @@
                               "fill": "#94A3B8",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "Cuota 2  ·  programada",
+                              "content": "Pago total  ·  programada",
                               "fontFamily": "Inter",
                               "fontSize": 12,
                               "fontWeight": "500"
@@ -33703,7 +34786,7 @@
                               "fill": "#94A3B8",
                               "textGrowth": "fixed-width",
                               "width": 120,
-                              "content": "L 54,583",
+                              "content": "L 200,000",
                               "fontFamily": "Inter",
                               "fontSize": 12,
                               "fontWeight": "500"
@@ -33712,128 +34795,6 @@
                               "type": "text",
                               "id": "mgN6H",
                               "name": "r31ds",
-                              "fill": "#94A3B8",
-                              "textGrowth": "fixed-width",
-                              "width": 120,
-                              "content": "—",
-                              "fontFamily": "Inter",
-                              "fontSize": 12,
-                              "fontWeight": "500"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "34n1v",
-                          "name": "Entry 5",
-                          "width": "fill_container",
-                          "height": 46,
-                          "stroke": "#F1F5F9",
-                          "strokeWidth": {
-                            "bottom": 1
-                          },
-                          "strokeAlignment": "inner",
-                          "strokeLinejoin": "round",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "MFt4Y",
-                              "name": "r31ed",
-                              "fill": "#94A3B8",
-                              "textGrowth": "fixed-width",
-                              "width": 110,
-                              "content": "01 feb 2027",
-                              "fontFamily": "Inter",
-                              "fontSize": 11,
-                              "fontWeight": "500"
-                            },
-                            {
-                              "type": "text",
-                              "id": "n9TDM",
-                              "name": "r31ec",
-                              "fill": "#94A3B8",
-                              "textGrowth": "fixed-width",
-                              "width": "fill_container",
-                              "content": "Cuota 3  ·  programada",
-                              "fontFamily": "Inter",
-                              "fontSize": 12,
-                              "fontWeight": "500"
-                            },
-                            {
-                              "type": "text",
-                              "id": "20Sq6",
-                              "name": "r31em",
-                              "fill": "#94A3B8",
-                              "textGrowth": "fixed-width",
-                              "width": 120,
-                              "content": "L 54,583",
-                              "fontFamily": "Inter",
-                              "fontSize": 12,
-                              "fontWeight": "500"
-                            },
-                            {
-                              "type": "text",
-                              "id": "wV6FB",
-                              "name": "r31es",
-                              "fill": "#94A3B8",
-                              "textGrowth": "fixed-width",
-                              "width": 120,
-                              "content": "—",
-                              "fontFamily": "Inter",
-                              "fontSize": 12,
-                              "fontWeight": "500"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "A1YaG",
-                          "name": "Entry 6",
-                          "width": "fill_container",
-                          "height": 46,
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "tims2",
-                              "name": "r31fd",
-                              "fill": "#94A3B8",
-                              "textGrowth": "fixed-width",
-                              "width": 110,
-                              "content": "01 mar 2027",
-                              "fontFamily": "Inter",
-                              "fontSize": 11,
-                              "fontWeight": "500"
-                            },
-                            {
-                              "type": "text",
-                              "id": "gnc7B",
-                              "name": "r31fc",
-                              "fill": "#94A3B8",
-                              "textGrowth": "fixed-width",
-                              "width": "fill_container",
-                              "content": "Cuota 4  ·  programada",
-                              "fontFamily": "Inter",
-                              "fontSize": 12,
-                              "fontWeight": "500"
-                            },
-                            {
-                              "type": "text",
-                              "id": "mZYID",
-                              "name": "r31fm",
-                              "fill": "#94A3B8",
-                              "textGrowth": "fixed-width",
-                              "width": 120,
-                              "content": "L 54,583",
-                              "fontFamily": "Inter",
-                              "fontSize": 12,
-                              "fontWeight": "500"
-                            },
-                            {
-                              "type": "text",
-                              "id": "eGlVc",
-                              "name": "r31fs",
                               "fill": "#94A3B8",
                               "textGrowth": "fixed-width",
                               "width": 120,
@@ -109025,6 +109986,1284 @@
                       "fontWeight": "700"
                     }
                   ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "us3cJ",
+          "x": 15380,
+          "y": 1224,
+          "name": "02i - Ajustar condiciones del contrato",
+          "clip": true,
+          "width": 560,
+          "fill": "#FFFFFF",
+          "cornerRadius": 16,
+          "stroke": "#E5E9F0",
+          "strokeWidth": 1,
+          "strokeAlignment": "inner",
+          "layout": "vertical",
+          "children": [
+            {
+              "type": "frame",
+              "id": "uEpXo",
+              "name": "Top",
+              "width": "fill_container",
+              "height": 62,
+              "stroke": "#E5E9F0",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "strokeAlignment": "inner",
+              "padding": [
+                0,
+                20
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "tWVgn",
+                  "name": "Title",
+                  "layout": "vertical",
+                  "gap": 2,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Z6Wd9",
+                      "name": "t",
+                      "fill": "#0F172A",
+                      "content": "Ajustar condiciones",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "zW2DA",
+                      "name": "s",
+                      "fill": "#64748B",
+                      "content": "Contrato #16  ·  Lote 011  ·  Milton Perez",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "icon",
+                  "id": "HduEe",
+                  "name": "x",
+                  "width": 18,
+                  "height": 18,
+                  "icon": "x",
+                  "library": "lucide",
+                  "fill": "#64748B"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "uZbFr",
+              "name": "Body",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                16,
+                20,
+                18,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "J0bx88",
+                  "name": "Notice",
+                  "width": "fill_container",
+                  "fill": "#FFFBEB",
+                  "cornerRadius": 10,
+                  "stroke": "#FDE68A",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "gap": 8,
+                  "padding": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "RIiMd",
+                      "name": "i",
+                      "width": 14,
+                      "height": 14,
+                      "icon": "info",
+                      "library": "lucide",
+                      "fill": "#B45309"
+                    },
+                    {
+                      "type": "text",
+                      "id": "u44gRw",
+                      "name": "t",
+                      "fill": "#92400E",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Aplica a reservas aprobadas: al guardar se regenera el plan de pagos completo.",
+                      "fontFamily": "Inter",
+                      "fontSize": 10.5,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Y4ugM",
+                  "name": "Field",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Nvq9p",
+                      "name": "l",
+                      "fill": "#475569",
+                      "content": "Precio del lote",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "yWXmb",
+                      "name": "Input",
+                      "width": "fill_container",
+                      "height": 44,
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 10,
+                      "stroke": "#CBD5E1",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        0,
+                        12
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Q1rZ4",
+                          "name": "Value",
+                          "gap": 6,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "lNtjo",
+                              "name": "v",
+                              "fill": "#0F172A",
+                              "content": "400,000",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "PpkUT",
+                              "name": "u",
+                              "fill": "#94A3B8",
+                              "content": "HNL",
+                              "fontFamily": "Inter",
+                              "fontSize": 11,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "icon",
+                          "id": "ICgRC",
+                          "name": "i",
+                          "width": 13,
+                          "height": 13,
+                          "icon": "pencil",
+                          "library": "lucide",
+                          "fill": "#64748B"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "mWFdR",
+                      "name": "h",
+                      "fill": "#94A3B8",
+                      "content": "Se negoció con el cliente; recalcula la prima y las cuotas.",
+                      "fontFamily": "Inter",
+                      "fontSize": 10,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Kvj5v",
+                  "name": "Field",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "O2Cdo",
+                      "name": "Head",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Al4nX",
+                          "name": "l",
+                          "fill": "#475569",
+                          "content": "Prima",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "uT47S",
+                          "name": "r",
+                          "fill": "#15803D",
+                          "content": "L 200,000",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "gZTU9",
+                      "name": "Input",
+                      "width": "fill_container",
+                      "height": 44,
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 10,
+                      "stroke": "#CBD5E1",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        0,
+                        12
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "OPWF6",
+                          "name": "Value",
+                          "gap": 6,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "y2rw6",
+                              "name": "v",
+                              "fill": "#0F172A",
+                              "content": "50",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "umMws",
+                              "name": "u",
+                              "fill": "#94A3B8",
+                              "content": "%",
+                              "fontFamily": "Inter",
+                              "fontSize": 11,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "fjqWi",
+                          "name": "hint",
+                          "fill": "#94A3B8",
+                          "content": "Por defecto 50%",
+                          "fontFamily": "Inter",
+                          "fontSize": 10,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "ihoD6",
+                      "name": "h",
+                      "fill": "#94A3B8",
+                      "content": "Negociable por lote. El mínimo es 10%; si cambia, cambia todo el plan.",
+                      "fontFamily": "Inter",
+                      "fontSize": 10,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "EDbtg",
+                  "name": "Row",
+                  "width": "fill_container",
+                  "gap": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "uLSN2",
+                      "name": "Plazo",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "D5VW2",
+                          "name": "l",
+                          "fill": "#475569",
+                          "content": "Plazo",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ocNKw",
+                          "name": "Input",
+                          "width": "fill_container",
+                          "height": 44,
+                          "fill": "#FFFFFF",
+                          "cornerRadius": 10,
+                          "stroke": "#CBD5E1",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Ahkmo",
+                              "name": "v",
+                              "fill": "#0F172A",
+                              "content": "12 meses",
+                              "fontFamily": "Inter",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "i0hqqy",
+                          "name": "h",
+                          "fill": "#94A3B8",
+                          "content": "Cuotas mensuales",
+                          "fontFamily": "Inter",
+                          "fontSize": 10,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ndiHp",
+                  "name": "Preview",
+                  "width": "fill_container",
+                  "fill": "#F8FAFC",
+                  "cornerRadius": 10,
+                  "stroke": "#E5E9F0",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "padding": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "j5DePQ",
+                      "name": "Head",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Q41Xz",
+                          "name": "l",
+                          "fill": "#94A3B8",
+                          "content": "PLAN RECALCULADO",
+                          "fontFamily": "Inter",
+                          "fontSize": 9,
+                          "fontWeight": "700",
+                          "letterSpacing": 0.5
+                        },
+                        {
+                          "type": "text",
+                          "id": "pPkq6",
+                          "name": "r",
+                          "fill": "#15803D",
+                          "content": "12 cuotas",
+                          "fontFamily": "Inter",
+                          "fontSize": 10,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "t59KZc",
+                      "name": "Prima (50%)",
+                      "width": "fill_container",
+                      "height": 18,
+                      "justifyContent": "space_between",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "YY7Im",
+                          "name": "l",
+                          "fill": "#64748B",
+                          "content": "Prima (50%)",
+                          "fontFamily": "Inter",
+                          "fontSize": 10.5,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "text",
+                          "id": "u8RB54",
+                          "name": "v",
+                          "fill": "#0F172A",
+                          "content": "L 200,000",
+                          "fontFamily": "Inter",
+                          "fontSize": 10.5,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "EXit5",
+                      "name": "A financiar",
+                      "width": "fill_container",
+                      "height": 18,
+                      "justifyContent": "space_between",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "k9XT3l",
+                          "name": "l",
+                          "fill": "#64748B",
+                          "content": "A financiar",
+                          "fontFamily": "Inter",
+                          "fontSize": 10.5,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "text",
+                          "id": "vm9cS",
+                          "name": "v",
+                          "fill": "#0F172A",
+                          "content": "L 200,000",
+                          "fontFamily": "Inter",
+                          "fontSize": 10.5,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "KbqEx",
+                      "name": "Cuota mensual",
+                      "width": "fill_container",
+                      "height": 18,
+                      "justifyContent": "space_between",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "W3Cuua",
+                          "name": "l",
+                          "fill": "#64748B",
+                          "content": "Cuota mensual",
+                          "fontFamily": "Inter",
+                          "fontSize": 10.5,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "text",
+                          "id": "eCFz0",
+                          "name": "v",
+                          "fill": "#15803D",
+                          "content": "L 16,666.67",
+                          "fontFamily": "Inter",
+                          "fontSize": 10.5,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "lhuik",
+                      "name": "h",
+                      "fill": "#94A3B8",
+                      "content": "Las 12 cuotas se regeneran desde el 01 dic 2026.",
+                      "fontFamily": "Inter",
+                      "fontSize": 9.5,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Uzlme",
+                  "name": "Warning",
+                  "width": "fill_container",
+                  "fill": "#FEF2F2",
+                  "cornerRadius": 10,
+                  "stroke": "#FECACA",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "gap": 8,
+                  "padding": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "C5xxRH",
+                      "name": "i",
+                      "width": 14,
+                      "height": 14,
+                      "icon": "triangle-alert",
+                      "library": "lucide",
+                      "fill": "#B91C1C"
+                    },
+                    {
+                      "type": "text",
+                      "id": "v1fQLA",
+                      "name": "t",
+                      "fill": "#991B1B",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Se regeneran 12 cuotas pendientes. Las cuotas ya pagadas (L 15,000) no cambian y el ajuste queda en auditoría.",
+                      "fontFamily": "Inter",
+                      "fontSize": 10.5,
+                      "fontWeight": "500"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "itK6m",
+              "name": "Footer",
+              "width": "fill_container",
+              "stroke": "#E5E9F0",
+              "strokeWidth": {
+                "top": 1
+              },
+              "strokeAlignment": "inner",
+              "layout": "vertical",
+              "gap": 8,
+              "padding": [
+                14,
+                20,
+                18,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "x1i9n",
+                  "name": "Save",
+                  "width": "fill_container",
+                  "height": 44,
+                  "fill": "#15803D",
+                  "cornerRadius": 10,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "UWBFs",
+                      "name": "t",
+                      "fill": "#FFFFFF",
+                      "content": "Guardar y recalcular plan",
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "c03Ahp",
+                  "name": "cancel",
+                  "fill": "#475569",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Cancelar",
+                  "textAlign": "center",
+                  "fontFamily": "Inter",
+                  "fontSize": 11.5,
+                  "fontWeight": "600"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "O9g6j",
+          "x": 16020,
+          "y": 1224,
+          "name": "02i b - Ajustar condiciones · Bancario",
+          "clip": true,
+          "width": 560,
+          "fill": "#FFFFFF",
+          "cornerRadius": 16,
+          "stroke": "#E5E9F0",
+          "strokeWidth": 1,
+          "strokeAlignment": "inner",
+          "layout": "vertical",
+          "children": [
+            {
+              "type": "frame",
+              "id": "ertZG",
+              "name": "Top",
+              "width": "fill_container",
+              "height": 62,
+              "stroke": "#E5E9F0",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "strokeAlignment": "inner",
+              "padding": [
+                0,
+                20
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "yx3qd",
+                  "name": "Title",
+                  "layout": "vertical",
+                  "gap": 2,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "ITZ2f",
+                      "name": "t",
+                      "fill": "#0F172A",
+                      "content": "Ajustar condiciones",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "MfPCa",
+                      "name": "s",
+                      "fill": "#64748B",
+                      "content": "Contrato #16  ·  Lote 011  ·  Milton Perez",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "icon",
+                  "id": "ngTNh",
+                  "name": "x",
+                  "width": 18,
+                  "height": 18,
+                  "icon": "x",
+                  "library": "lucide",
+                  "fill": "#64748B"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "BO56W",
+              "name": "Body",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                16,
+                20,
+                18,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "KiOAt",
+                  "name": "Notice",
+                  "width": "fill_container",
+                  "fill": "#FFFBEB",
+                  "cornerRadius": 10,
+                  "stroke": "#FDE68A",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "gap": 8,
+                  "padding": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "VeRcC",
+                      "name": "i",
+                      "width": 14,
+                      "height": 14,
+                      "icon": "info",
+                      "library": "lucide",
+                      "fill": "#B45309"
+                    },
+                    {
+                      "type": "text",
+                      "id": "CSpjh",
+                      "name": "t",
+                      "fill": "#92400E",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Aplica a reservas aprobadas: al guardar se regenera el plan de pagos completo.",
+                      "fontFamily": "Inter",
+                      "fontSize": 10.5,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "FdyTH",
+                  "name": "Field",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "yaKlK",
+                      "name": "l",
+                      "fill": "#475569",
+                      "content": "Precio del lote",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "LqeNu",
+                      "name": "Input",
+                      "width": "fill_container",
+                      "height": 44,
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 10,
+                      "stroke": "#CBD5E1",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        0,
+                        12
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "UKKjV",
+                          "name": "Value",
+                          "gap": 6,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "OlNZi",
+                              "name": "v",
+                              "fill": "#0F172A",
+                              "content": "400,000",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "ZkKBv",
+                              "name": "u",
+                              "fill": "#94A3B8",
+                              "content": "HNL",
+                              "fontFamily": "Inter",
+                              "fontSize": 11,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "icon",
+                          "id": "QxC2b",
+                          "name": "i",
+                          "width": 13,
+                          "height": 13,
+                          "icon": "pencil",
+                          "library": "lucide",
+                          "fill": "#64748B"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "IxAX5",
+                      "name": "h",
+                      "fill": "#94A3B8",
+                      "content": "Se negoció con el cliente; recalcula la prima y las cuotas.",
+                      "fontFamily": "Inter",
+                      "fontSize": 10,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "FMAmX",
+                  "name": "Field",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Ghak1",
+                      "name": "Head",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "juGvD",
+                          "name": "l",
+                          "fill": "#475569",
+                          "content": "Prima",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "zvBDC",
+                          "name": "r",
+                          "fill": "#15803D",
+                          "content": "L 200,000",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "fETrF",
+                      "name": "Input",
+                      "width": "fill_container",
+                      "height": 44,
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 10,
+                      "stroke": "#CBD5E1",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        0,
+                        12
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "M6GFN",
+                          "name": "Value",
+                          "gap": 6,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "tE31G",
+                              "name": "v",
+                              "fill": "#0F172A",
+                              "content": "50",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "P7AyoG",
+                              "name": "u",
+                              "fill": "#94A3B8",
+                              "content": "%",
+                              "fontFamily": "Inter",
+                              "fontSize": 11,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "v1k6ko",
+                          "name": "hint",
+                          "fill": "#94A3B8",
+                          "content": "Por defecto 50%",
+                          "fontFamily": "Inter",
+                          "fontSize": 10,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "V1GG2",
+                      "name": "h",
+                      "fill": "#94A3B8",
+                      "content": "Negociable por lote. El mínimo es 10%; si cambia, cambia todo el plan.",
+                      "fontFamily": "Inter",
+                      "fontSize": 10,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "chvUB",
+                  "name": "Row",
+                  "width": "fill_container",
+                  "gap": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "l1Xi9U",
+                      "name": "Plazo",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "jAJoq",
+                          "name": "l",
+                          "fill": "#475569",
+                          "content": "Saldo",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "jqAqk",
+                          "name": "Input",
+                          "width": "fill_container",
+                          "height": 44,
+                          "fill": "#FFFFFF",
+                          "cornerRadius": 10,
+                          "stroke": "#CBD5E1",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "DfjcW",
+                              "name": "v",
+                              "fill": "#0F172A",
+                              "content": "01 mar 2027",
+                              "fontFamily": "Inter",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "m12Hd",
+                          "name": "h",
+                          "fill": "#94A3B8",
+                          "content": "Pago al banco",
+                          "fontFamily": "Inter",
+                          "fontSize": 10,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "fL5mi",
+                  "name": "Preview",
+                  "width": "fill_container",
+                  "fill": "#F8FAFC",
+                  "cornerRadius": 10,
+                  "stroke": "#E5E9F0",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "padding": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "E4jZZx",
+                      "name": "Head",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "kQ4AD",
+                          "name": "l",
+                          "fill": "#94A3B8",
+                          "content": "PLAN RECALCULADO",
+                          "fontFamily": "Inter",
+                          "fontSize": 9,
+                          "fontWeight": "700",
+                          "letterSpacing": 0.5
+                        },
+                        {
+                          "type": "text",
+                          "id": "E47sOb",
+                          "name": "r",
+                          "fill": "#15803D",
+                          "content": "2 pagos",
+                          "fontFamily": "Inter",
+                          "fontSize": 10,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "B1xrpT",
+                      "name": "Prima (50%)",
+                      "width": "fill_container",
+                      "height": 18,
+                      "justifyContent": "space_between",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "B4V4L",
+                          "name": "l",
+                          "fill": "#64748B",
+                          "content": "Prima (50%)",
+                          "fontFamily": "Inter",
+                          "fontSize": 10.5,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "text",
+                          "id": "GrVEa",
+                          "name": "v",
+                          "fill": "#0F172A",
+                          "content": "L 200,000",
+                          "fontFamily": "Inter",
+                          "fontSize": 10.5,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "oOCiQ",
+                      "name": "A financiar",
+                      "width": "fill_container",
+                      "height": 18,
+                      "justifyContent": "space_between",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "MjCDF",
+                          "name": "l",
+                          "fill": "#64748B",
+                          "content": "A financiar",
+                          "fontFamily": "Inter",
+                          "fontSize": 10.5,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "text",
+                          "id": "w5G69g",
+                          "name": "v",
+                          "fill": "#0F172A",
+                          "content": "L 200,000",
+                          "fontFamily": "Inter",
+                          "fontSize": 10.5,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "K8Xypl",
+                      "name": "Cuota mensual",
+                      "width": "fill_container",
+                      "height": 18,
+                      "justifyContent": "space_between",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "gIXwf",
+                          "name": "l",
+                          "fill": "#64748B",
+                          "content": "Saldo pendiente",
+                          "fontFamily": "Inter",
+                          "fontSize": 10.5,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "text",
+                          "id": "j7xiXL",
+                          "name": "v",
+                          "fill": "#15803D",
+                          "content": "L 200,000",
+                          "fontFamily": "Inter",
+                          "fontSize": 10.5,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "Xt0Wm",
+                      "name": "h",
+                      "fill": "#94A3B8",
+                      "content": "La prima y el saldo se regeneran desde el 25 nov 2026.",
+                      "fontFamily": "Inter",
+                      "fontSize": 9.5,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Tru5a",
+                  "name": "Warning",
+                  "width": "fill_container",
+                  "fill": "#FEF2F2",
+                  "cornerRadius": 10,
+                  "stroke": "#FECACA",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "gap": 8,
+                  "padding": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "x7i1ER",
+                      "name": "i",
+                      "width": 14,
+                      "height": 14,
+                      "icon": "triangle-alert",
+                      "library": "lucide",
+                      "fill": "#B91C1C"
+                    },
+                    {
+                      "type": "text",
+                      "id": "f4JSK",
+                      "name": "t",
+                      "fill": "#991B1B",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Se regeneran 2 pagos pendientes. Las cuotas ya pagadas (L 15,000) no cambian y el ajuste queda en auditoría.",
+                      "fontFamily": "Inter",
+                      "fontSize": 10.5,
+                      "fontWeight": "500"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "g1YQt3",
+              "name": "Footer",
+              "width": "fill_container",
+              "stroke": "#E5E9F0",
+              "strokeWidth": {
+                "top": 1
+              },
+              "strokeAlignment": "inner",
+              "layout": "vertical",
+              "gap": 8,
+              "padding": [
+                14,
+                20,
+                18,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "nka7d",
+                  "name": "Save",
+                  "width": "fill_container",
+                  "height": 44,
+                  "fill": "#15803D",
+                  "cornerRadius": 10,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "A2ByBD",
+                      "name": "t",
+                      "fill": "#FFFFFF",
+                      "content": "Guardar y recalcular plan",
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "JMgIV",
+                  "name": "cancel",
+                  "fill": "#475569",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Cancelar",
+                  "textAlign": "center",
+                  "fontFamily": "Inter",
+                  "fontSize": 11.5,
+                  "fontWeight": "600"
                 }
               ]
             }

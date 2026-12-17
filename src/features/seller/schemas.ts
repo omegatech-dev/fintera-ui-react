@@ -87,7 +87,7 @@ const sellerContractSchema = z.looseObject({
   next_payment_date: timestampSchema.optional(),
   next_payment_type: nullableStringSchema.optional(),
   next_payment_label: nullableStringSchema.optional(),
-  payment_schedule: z.array(scheduleRowSchema).optional(),
+  payment_schedule: z.array(scheduleRowSchema).nullable().optional(),
 });
 
 const contractsListEnvelopeSchema = z.looseObject({

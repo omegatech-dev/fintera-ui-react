@@ -222,7 +222,15 @@ describe("seller response schemas", () => {
     ).not.toThrow();
     expect(() =>
       contractsResponseSchema.parse({
-        contracts: [{ id: 16, status: null, amount: null, next_payment: {} }],
+        contracts: [
+          {
+            id: 16,
+            status: null,
+            amount: null,
+            next_payment: {},
+            payment_schedule: null,
+          },
+        ],
         pagination: { page: null, total: null },
       })
     ).not.toThrow();

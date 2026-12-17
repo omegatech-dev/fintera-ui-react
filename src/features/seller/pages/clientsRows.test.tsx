@@ -286,3 +286,30 @@ describe("historical rows in seller clients (21b)", () => {
     ).toBeInTheDocument();
   });
 });
+
+describe("sparse contract responses", () => {
+  it.each(["/vendedor/clientes", "/vendedor/cobros"])(
+    "renders a contract without its optional descriptive fields on %s",
+    async (path) => {
+      vi.mocked(sellerApi.contracts).mockResolvedValue({
+        contracts: [
+          {
+            id: 16,
+            status: "approved",
+            amount: 500000,
+            balance: 450000,
+            applicant_name: "Sparse Client",
+          },
+        ],
+      });
+      vi.mocked(sellerApi.listHistoricalSales).mockResolvedValue({
+        historical_sales: [],
+      });
+
+      renderWorkspace(path);
+
+      expect((await screen.findAllByText("Sparse Client")).length).toBeGreaterThan(0);
+      expect(screen.queryByText("We couldn't load your contracts.")).toBeNull();
+    }
+  );
+});

@@ -13,10 +13,10 @@ const timestampSchema = z.string().nullable();
 
 const paginationSchema = z
   .looseObject({
-    page: numericLikeSchema.optional(),
-    per_page: numericLikeSchema.optional(),
-    total: numericLikeSchema.optional(),
-    total_pages: numericLikeSchema.optional(),
+    page: numericLikeSchema.nullable().optional(),
+    per_page: numericLikeSchema.nullable().optional(),
+    total: numericLikeSchema.nullable().optional(),
+    total_pages: numericLikeSchema.nullable().optional(),
   })
   .refine(
     (pagination) =>
@@ -28,10 +28,10 @@ const paginationSchema = z
   );
 
 const nextPaymentSchema = z.looseObject({
-  id: idSchema,
-  amount: nullableNumericLikeSchema,
-  due_date: timestampSchema,
-  status: nullableStringSchema,
+  id: idSchema.optional(),
+  amount: nullableNumericLikeSchema.optional(),
+  due_date: timestampSchema.optional(),
+  status: nullableStringSchema.optional(),
   due_time: z.union([z.string(), z.number()]).nullable().optional(),
   time: z.union([z.string(), z.number()]).nullable().optional(),
   payment_type: nullableStringSchema.optional(),
@@ -44,22 +44,22 @@ const nextPaymentSchema = z.looseObject({
 });
 
 const scheduleRowSchema = z.looseObject({
-  amount: nullableNumericLikeSchema,
-  due_date: timestampSchema,
-  status: nullableStringSchema,
-  paid_amount: nullableNumericLikeSchema,
+  amount: nullableNumericLikeSchema.optional(),
+  due_date: timestampSchema.optional(),
+  status: nullableStringSchema.optional(),
+  paid_amount: nullableNumericLikeSchema.optional(),
 });
 
 const sellerContractSchema = z.looseObject({
-  id: idSchema,
-  guid: nullableStringSchema,
-  status: nullableStringSchema,
-  amount: nullableNumericLikeSchema,
-  balance: nullableNumericLikeSchema,
-  applicant_name: nullableStringSchema,
-  project_name: nullableStringSchema,
-  lot_name: nullableStringSchema,
-  created_at: timestampSchema,
+  id: idSchema.optional(),
+  guid: nullableStringSchema.optional(),
+  status: nullableStringSchema.optional(),
+  amount: nullableNumericLikeSchema.optional(),
+  balance: nullableNumericLikeSchema.optional(),
+  applicant_name: nullableStringSchema.optional(),
+  project_name: nullableStringSchema.optional(),
+  lot_name: nullableStringSchema.optional(),
+  created_at: timestampSchema.optional(),
   contract_id: idSchema.optional(),
   financing_type: nullableStringSchema.optional(),
   total_amount: nullableNumericLikeSchema.optional(),
@@ -91,17 +91,22 @@ const sellerContractSchema = z.looseObject({
 });
 
 const contractsListEnvelopeSchema = z.looseObject({
-  contracts: z.array(sellerContractSchema).optional(),
+  contracts: z.array(sellerContractSchema).nullable().optional(),
   data: z
     .union([
-      z.array(sellerContractSchema),
-      z.looseObject({ contracts: z.array(sellerContractSchema).optional() }),
+      z.array(sellerContractSchema).nullable(),
+      z.looseObject({
+        contracts: z.array(sellerContractSchema).nullable(),
+      }),
     ])
     .optional(),
-  pagination: paginationSchema.optional(),
+  pagination: paginationSchema.nullable().optional(),
 }).refine(
   (response) =>
-    response.contracts !== undefined || response.data !== undefined,
+    response.contracts !== undefined ||
+    (Array.isArray(response.data)
+      ? true
+      : response.data != null && response.data.contracts !== undefined),
   { message: "Expected a contracts list" }
 );
 
@@ -109,6 +114,9 @@ export const contractsResponseSchema = z.union([
   z.array(sellerContractSchema),
   contractsListEnvelopeSchema,
 ]);
+export type SellerContract = z.infer<typeof sellerContractSchema>;
+export type SellerContractPagination = z.infer<typeof paginationSchema>;
+export type ContractsResponse = z.infer<typeof contractsResponseSchema>;
 
 const referralMetricsSchema = z.looseObject({
   period_days: numericLikeSchema.optional(),

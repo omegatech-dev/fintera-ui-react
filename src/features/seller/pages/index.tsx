@@ -204,13 +204,10 @@ function SellerWorkspace() {
     mutate: mutateContracts,
   } = useSWR(
     apiQueryKey("/api/v1/contracts", { page: 1, per_page: 200 }),
-    () =>
-      sellerApi.contracts() as unknown as Promise<{
-        contracts?: unknown[];
-      }>
+    () => sellerApi.contracts()
   );
   const contracts = useMemo<SellerContractRow[]>(
-    () => (contractsData?.contracts ?? []) as SellerContractRow[],
+    () => contractsData?.contracts ?? [],
     [contractsData]
   );
   const loading = contractsLoading;

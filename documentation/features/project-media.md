@@ -1,7 +1,7 @@
 # Project media
 
 Project drawings and gallery photos are managed from the project edit page
-(`src/features/projects/pages/edit/index.jsx`) by users with the `admin` role.
+(`src/features/projects/pages/edit/index.tsx`) by users with the `admin` role.
 Lot photos reuse the same gallery from the lot edit page.
 
 ## Drawings

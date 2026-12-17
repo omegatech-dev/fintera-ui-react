@@ -1,0 +1,161 @@
+import { useMemo, useState } from "react";
+import useSWR from "swr";
+import { Link } from "react-router-dom";
+import { useLocale } from "@/contexts/LocaleContext";
+import ProjectSelect from "@/shared/ui/ProjectSelect";
+import Table from "@/shared/ui/Table";
+import EmptyState from "@/shared/ui/EmptyState";
+import { formatCurrency } from "@/shared/utils/formatters";
+import { apiQueryKey } from "@/shared/query/queryKeys";
+import { analyticsApi } from "../../api";
+import { useAnalyticsPeriod } from "../../hooks/useAnalyticsPeriod";
+import PeriodSelect from "../../components/PeriodSelect";
+import RankingLayout from "../../components/RankingLayout";
+import type { PerformanceRow } from "../../types";
+
+export default function GrowthRankingPage() {
+  const { t } = useLocale();
+  const { period, setMode, step, applyCustomRange } = useAnalyticsPeriod(t);
+  const [filterValue, setFilterValue] = useState("All");
+  const projectParams = useMemo(
+    () => (filterValue !== "All" ? { project_id: filterValue } : {}),
+    [filterValue]
+  );
+  const performanceParams = useMemo(
+    () => ({
+      ...projectParams,
+      start_date: period.startDate,
+      end_date: period.endDate,
+    }),
+    [projectParams, period.endDate, period.startDate]
+  );
+
+  const performanceQuery = useSWR<PerformanceRow[]>(
+    apiQueryKey("/api/v1/analytics/performance", performanceParams),
+    () => analyticsApi.getPerformance(performanceParams)
+  );
+  const performance = performanceQuery.data ?? null;
+  const loading = performanceQuery.isLoading;
+
+  const rows = useMemo(() => {
+    const list: PerformanceRow[] = Array.isArray(performance) ? performance : [];
+    return [...list]
+      .map((item) => ({
+        ...item,
+        growth:
+          item.has_previous_period === false
+            ? 0
+            : Number(item.growth_percentage) || 0,
+      }))
+      .sort(
+        (a, b) =>
+          b.growth - a.growth ||
+          (Number(b.current_amount) || 0) - (Number(a.current_amount) || 0)
+      );
+  }, [performance]);
+
+  return (
+    <RankingLayout
+      title={{
+        text: t("analytics.rankingsGrowthTitle"),
+        backLabel: t("analytics.rankingsBack"),
+      }}
+      rangeLabel={t("analytics.comparedWith", {
+        range: period.label,
+        prev: period.prevLabel,
+      })}
+      filters={
+        <>
+          <ProjectSelect
+            value={filterValue}
+            onChange={(val: string) => setFilterValue(val)}
+            allLabel={t("common.all")}
+            ariaLabel={t("analytics.allProjects")}
+          />
+          <PeriodSelect
+            period={period}
+            setMode={setMode}
+            step={step}
+            applyCustomRange={applyCustomRange}
+          />
+        </>
+      }
+    >
+      <section
+        aria-label={t("analytics.rankingsGrowthTitle")}
+        className="rounded-card border border-line bg-surface p-5"
+      >
+        {loading ? (
+          <div className="flex flex-col gap-2">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="h-10 animate-pulse rounded-control bg-surface-2" />
+            ))}
+          </div>
+        ) : (
+          <Table
+            columns={[
+              {
+                key: "rank",
+                header: "#",
+                render: (row) => (
+                  <span className="text-label font-bold text-ink-3">
+                    {row.rank}
+                  </span>
+                ),
+              },
+              {
+                key: "project_name",
+                header: t("analytics.projectLabel"),
+                render: (row) => (
+                  <Link
+                    to={`/projects/${row.project_id}`}
+                    className="text-body font-semibold text-ink hover:text-brand-strong hover:underline"
+                  >
+                    {row.project_name}
+                  </Link>
+                ),
+              },
+              {
+                key: "current_amount",
+                header: t("analytics.totalSales"),
+                align: "right",
+                render: (row) => (
+                  <span className="text-body font-bold tabular-nums text-ink">
+                    {formatCurrency(row.current_amount)}
+                  </span>
+                ),
+              },
+              {
+                key: "growth",
+                header: t("analytics.rankGrowthColumn"),
+                align: "right",
+                render: (row) => (
+                  <span
+                    className={`text-body font-bold tabular-nums ${
+                      row.growth < 0
+                        ? "text-danger"
+                        : row.growth === 0
+                          ? "text-ink-3"
+                          : "text-brand-strong"
+                    }`}
+                  >
+                    {row.growth >= 0 ? "+" : ""}
+                    {row.growth.toFixed(1)}%
+                  </span>
+                ),
+              },
+            ]}
+            rows={rows.map((row, index) => ({ ...row, rank: index + 1 }))}
+            getRowKey={(row) => String(row.project_id ?? row.project_name)}
+            empty={
+              <EmptyState
+                variant="no-results"
+                title={t("analytics.rankEmptyGrowth")}
+              />
+            }
+          />
+        )}
+      </section>
+    </RankingLayout>
+  );
+}

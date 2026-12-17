@@ -7,11 +7,11 @@ payments, edit mora (late fees), and inspect the ledger and notes.
 
 | Component | Path |
 | --- | --- |
-| `PaymentSchedulePanel` | `src/features/contracts/components/PaymentSchedulePanel.jsx` |
-| `PaymentScheduleModal` | `src/features/contracts/components/PaymentScheduleModal.jsx` |
-| `PaymentScheduleTab` | `src/features/contracts/components/PaymentScheduleTab.jsx` |
-| `LedgerEntriesTab` | `src/features/contracts/components/LedgerEntriesTab.jsx` |
-| `ContractNotesTab` | `src/features/contracts/components/ContractNotesTab.jsx` |
+| `PaymentSchedulePanel` | `src/features/contracts/components/PaymentSchedulePanel.tsx` |
+| `PaymentScheduleModal` | `src/features/contracts/components/PaymentScheduleModal.tsx` |
+| `PaymentScheduleTab` | `src/features/contracts/components/PaymentScheduleTab.tsx` |
+| `LedgerEntriesTab` | `src/features/contracts/components/LedgerEntriesTab.tsx` |
+| `ContractNotesTab` | `src/features/contracts/components/ContractNotesTab.tsx` |
 | `ContractDetailsModal` | `src/features/contracts/components/ContractDetailsModal.jsx` |
 
 ## Behavior
@@ -53,7 +53,7 @@ payments, edit mora (late fees), and inspect the ledger and notes.
 
 ## API
 
-Contract and payment calls live in `src/features/contracts/api.js`
+Contract and payment calls live in `src/features/contracts/api.ts`
 (`contractsApi`), for example:
 
 - `getDetails(projectId, lotId, contractId)`
@@ -64,6 +64,6 @@ Contract and payment calls live in `src/features/contracts/api.js`
 
 ## Tests and QA
 
-- Unit test: `src/features/contracts/components/PaymentScheduleModal.test.jsx`
-- Unit test: `src/features/contracts/components/PaymentSchedulePanel.test.jsx`
+- Unit test: `src/features/contracts/components/PaymentScheduleModal.test.tsx`
+- Unit test: `src/features/contracts/components/PaymentSchedulePanel.test.tsx`
 - Manual QA: [payment schedule QA scenarios](../qa/payment-schedule-scenarios.md)

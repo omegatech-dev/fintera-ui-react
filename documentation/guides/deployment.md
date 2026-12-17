@@ -91,12 +91,12 @@ Vite embeds `VITE_*` variables at build time, so rebuild after changing them.
   preceding `NetworkOnly` rule so they never evict JSON entries.
 - Successful non-GET requests through `apiClient` purge the `api-cache`, so
   the offline/slow-network fallback cannot serve pre-write data. The cache
-  name is shared with the service worker via `src/lib/apiCache.js`.
+  name is shared with the service worker via `src/lib/apiCache.ts`.
 - `npm run generate-pwa-assets` regenerates icons from `public/logo.png`.
 
 ## Error monitoring
 
-Rollbar is initialized in `src/main.jsx` through `src/lib/rollbarConfig.js`
+Rollbar is initialized in `src/main.tsx` through `src/lib/rollbarConfig.ts`
 only when `VITE_ROLLBAR_ACCESS_TOKEN` is set. Uncaught errors and unhandled
 rejections are reported, and the environment label comes from
 `VITE_ROLLBAR_ENVIRONMENT` (falling back to `VITE_APP_ENV`, then the Vite

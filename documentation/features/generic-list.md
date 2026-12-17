@@ -8,12 +8,12 @@ The `GenericList` component is a highly reusable, feature-rich list component th
 
 Every list and table in the admin UI shows at most 20 rows per page and offers
 pagination controls with the current range and the total. The shared
-`Pagination` component (`src/shared/ui/Pagination.jsx`) is used with
+`Pagination` component (`src/shared/ui/Pagination.tsx`) is used with
 `perPage={20}`, and the page is requested from the server; lists must not
 download every item to paginate in the browser.
 
 Read pagination metadata with `readPagination`
-(`src/shared/utils/pagination.js`). It accepts the standard `total_pages` key,
+(`src/shared/utils/pagination.ts`). It accepts the standard `total_pages` key,
 the legacy `pages` key, and computes the page count from `total` when the API
 omits both.
 
@@ -27,7 +27,7 @@ omits both.
   load the seller's whole book, because "select all" must not mean "the visible
   page". See `openspec/changes/paginate-client-portfolio/proposal.md`.
 - Project selectors are not tables: they use the `ProjectSelect` component
-  (`src/shared/ui/ProjectSelect.jsx`), which loads 20 projects at a time, searches
+  (`src/shared/ui/ProjectSelect.tsx`), which loads 20 projects at a time, searches
   on the server after a 400 ms pause, offers "load more", and keeps the name of a
   selected project that is not on the loaded page.
 

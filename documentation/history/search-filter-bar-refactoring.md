@@ -22,7 +22,7 @@ A flexible, reusable search and filter bar with:
 - Full accessibility support
 
 ### 2. Migrated Users Page
-**File**: `src/features/users/pages/index.jsx`
+**File**: `src/features/users/pages/index.tsx`
 
 **Before**:
 ```jsx
@@ -124,7 +124,7 @@ const actions = [
 2. ✅ `SEARCHFILTERBAR_COMPONENT.md` - Component documentation
 
 ### Modified
-1. ✅ `src/features/users/pages/index.jsx` - Migrated to use SearchFilterBar
+1. ✅ `src/features/users/pages/index.tsx` - Migrated to use SearchFilterBar
 
 ### Preserved (for backward compatibility)
 - `src/features/users/components/UserFilter.jsx` - Can be deprecated later

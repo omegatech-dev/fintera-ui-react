@@ -96,9 +96,9 @@ reverses the ledger entry, returns the payment to `submitted` and keeps
 - API: `internal/models/contract_test.go` (selection and labels),
   `internal/repository/contract_repository_test.go` (batched query),
   `internal/handlers/contract_handler_test.go` (list payload).
-- UI: `src/features/seller/pages/index.test.jsx`,
-  `src/features/seller/components/RegisterCollectionPanel.jsx`,
-  `src/features/payments/components/PaymentItem.test.jsx` (declared-amount
-  approval and review context), `src/features/payments/pages/index.test.jsx`,
-  `src/features/dashboard/pages/SellerDashboard.test.jsx` (panel focus and
+- UI: `src/features/seller/pages/index.test.tsx`,
+  `src/features/seller/components/RegisterCollectionPanel.tsx`,
+  `src/features/payments/components/PaymentItem.test.tsx` (declared-amount
+  approval and review context), `src/features/payments/pages/index.test.tsx`,
+  `src/features/dashboard/pages/SellerDashboard.test.tsx` (panel focus and
   partial amount payload).

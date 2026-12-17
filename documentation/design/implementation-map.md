@@ -26,10 +26,10 @@ App
    └─ ToastProvider / DialogProvider (new)
 ```
 
-- `src/routes.jsx` keeps the flat child routes under one layout route; guards
+- `src/routes.tsx` keeps the flat child routes under one layout route; guards
   stay `AdminRoute` / `AdminOrOwnerRoute`.
 - `ProtectedRoute` is currently only used in tests — do not add it to routes.
-- Navigation moves to `src/shared/layout/nav.js`:
+- Navigation moves to `src/shared/layout/nav.ts`:
 
 ```js
 export const NAV = [
@@ -151,34 +151,35 @@ single largest contrast failure in the app.
 
 ## 3. Primitives
 
-All land in `src/shared/ui/` and are exported from `index.js`.
+All land in `src/shared/ui/`. Import each module directly; the `index.ts`
+barrel has been removed.
 `reuse` = wire the mock to an existing component; otherwise it is new code.
 
 | Pencil component | Target file | Variants / props | Replaces |
 | --- | --- | --- | --- |
-| Button/Primary…Danger | `Button.jsx` | `variant`, `size` (md 44 / sm 34), `iconOnly` (requires `aria-label`), `loading` | ad-hoc button classes in every feature |
-| IconButton | `Button.jsx` (`iconOnly`) | `aria-label` required by prop check | 32px icon buttons, `title`-only actions |
-| Chip/Success…Neutral | `Chip.jsx` | `tone`: success/warning/danger/info/neutral/violet | `formatStatus` + inline color classes |
-| Field/Default…Disabled | `Field.jsx` | `label`, `hint`, `error`, `required`, `disabled`; wires `aria-describedby` + `aria-invalid` | per-form label/error markup |
-| Input / Select | `Input.jsx`, `Select.jsx` | 44px tall, 16px text on mobile (no iOS zoom), native `<select>` | `GenericFilter`, `SearchFilterBar` dropdowns |
-| Card | `Card.jsx` | `title`, `action`, `bodyClassName` | duplicated `bg-white … rounded-2xl` |
+| Button/Primary…Danger | `Button.tsx` | `variant`, `size` (md 44 / sm 34), `iconOnly` (requires `aria-label`), `loading` | ad-hoc button classes in every feature |
+| IconButton | `Button.tsx` (`iconOnly`) | `aria-label` required by prop check | 32px icon buttons, `title`-only actions |
+| Chip/Success…Neutral | `Chip.tsx` | `tone`: success/warning/danger/info/neutral/violet | `formatStatus` + inline color classes |
+| Field/Default…Disabled | `Field.tsx` | `label`, `hint`, `error`, `required`, `disabled`; wires `aria-describedby` + `aria-invalid` | per-form label/error markup |
+| Input / Select | `Input.tsx`, `Select.tsx` | 44px tall, 16px text on mobile (no iOS zoom), native `<select>` | `GenericFilter`, `SearchFilterBar` dropdowns |
+| Card | `Card.tsx` | `title`, `action`, `bodyClassName` | duplicated `bg-white … rounded-2xl` |
 | KpiCard | `KpiCard.jsx` | `label`, `value`, `caption`, `tone` | `StatsGrid`, dashboard stat markup |
-| Banner | `Banner.jsx` | `tone`, `action` | inline alert divs |
-| EmptyState | `EmptyState.jsx` | `variant="empty" \| "no-results"`, `icon`, `title`, `description`, `action` | `GenericList` empty block, projects empty block |
-| ErrorState | `ErrorState.jsx` | `title`, `description`, `onRetry` | raw API messages, blank screens |
-| Skeleton | `Skeleton.jsx` | `rows`, `variant` | spinners in lists |
-| Dialog | `Dialog.jsx` | `open`, `onClose`, `title`, `description`, `size`; portal, `role="dialog"`, `aria-modal`, Esc, focus trap, scroll lock, restore focus, single-instance guard | 6 hand-rolled overlays |
-| ConfirmDialog | `ConfirmDialog.jsx` | `tone`, `confirmLabel`, `objectName` | 9 `window.confirm` calls |
-| Tabs | `Tabs.jsx` | `items[]`, `value`, `onChange`; roving tabindex, arrows, `aria-selected` | local tab buttons |
-| Table | `Table.jsx` | `columns[]`, `rows[]`, `getRowKey`, `sort`, `onSortChange`, `mobileCard` | `GenericList` desktop table + users divs |
-| Pagination | `Pagination.jsx` | `page`, `pageCount`, `total`, `perPage`, `onPageChange`; `aria-current` | `PaginationV2`, inline page strings |
-| Menu | `Menu.jsx` | `trigger`, `items[]`; Esc, arrows, click-outside | row action popovers |
-| Toggle | `Toggle.jsx` | `checked`, `onChange`, `label`; `role="switch"` | raw switches in settings |
-| FileUpload | `FileUpload.jsx` | `accept`, `maxSize`, `files`, `onChange`, `hint` | 4 dropzones |
+| Banner | `Banner.tsx` | `tone`, `action` | inline alert divs |
+| EmptyState | `EmptyState.tsx` | `variant="empty" \| "no-results"`, `icon`, `title`, `description`, `action` | `GenericList` empty block, projects empty block |
+| ErrorState | `ErrorState.tsx` | `title`, `description`, `onRetry` | raw API messages, blank screens |
+| Skeleton | `Skeleton.tsx` | `rows`, `variant` | spinners in lists |
+| Dialog | `Dialog.tsx` | `open`, `onClose`, `title`, `description`, `size`; portal, `role="dialog"`, `aria-modal`, Esc, focus trap, scroll lock, restore focus, single-instance guard | 6 hand-rolled overlays |
+| ConfirmDialog | `ConfirmDialog.tsx` | `tone`, `confirmLabel`, `objectName` | 9 `window.confirm` calls |
+| Tabs | `Tabs.tsx` | `items[]`, `value`, `onChange`; roving tabindex, arrows, `aria-selected` | local tab buttons |
+| Table | `Table.tsx` | `columns[]`, `rows[]`, `getRowKey`, `sort`, `onSortChange`, `mobileCard` | `GenericList` desktop table + users divs |
+| Pagination | `Pagination.tsx` | `page`, `pageCount`, `total`, `perPage`, `onPageChange`; `aria-current` | `PaginationV2`, inline page strings |
+| Menu | `Menu.tsx` | `trigger`, `items[]`; Esc, arrows, click-outside | row action popovers |
+| Toggle | `Toggle.tsx` | `checked`, `onChange`, `label`; `role="switch"` | raw switches in settings |
+| FileUpload | `FileUpload.tsx` | `accept`, `maxSize`, `files`, `onChange`, `hint` | 4 dropzones |
 | Stepper | `Stepper.jsx` | `steps[]`, `current`; `aria-current="step"` | — (reserve wizard) |
-| SegmentedControl | `SegmentedControl.jsx` | `options[]`, `value`; `role="radiogroup"` | financing-type tabs |
-| Toast | `Toast.jsx` (refactor) | provider + `useToast`; `aria-live="polite"` | current single-mount toast |
-| SaveBar | `SaveBar.jsx` | `dirty`, `onSave`, `onDiscard`; generalizes `SettingsSaveBar` | per-form footers |
+| SegmentedControl | `SegmentedControl.tsx` | `options[]`, `value`; `role="radiogroup"` | financing-type tabs |
+| Toast | `Toast.tsx` (refactor) | provider + `useToast`; `aria-live="polite"` | current single-mount toast |
+| SaveBar | `SaveBar.tsx` | `dirty`, `onSave`, `onDiscard`; generalizes `SettingsSaveBar` | per-form footers |
 
 Notes
 
@@ -225,9 +226,9 @@ previous numbering.
 
 | Frame | Route | Guard | Page entry | Key components |
 | --- | --- | --- | --- | --- |
-| 01 | `/` | A | `features/dashboard/pages/index.jsx` | `AdminDashboard`, `AttentionCard`, `CollectionsTable`, `MonthSummary`, `RecentActivity` |
+| 01 | `/` | A | `features/dashboard/pages/index.tsx` | `AdminDashboard`, `AttentionCard`, `CollectionsTable`, `MonthSummary`, `RecentActivity` |
 | 01b | *(states of 01)* | A | same | `EmptyState`, `ErrorState`, `Skeleton`, `NotificationsPopover`, focus/hover states |
-| 02 | `/projects/:id/lots/:lot_id/contracts/create` | AO | `features/projects/pages/reserve/index.jsx` | `ReserveWizard`, `ReserveStepClient`, `ReserveStepFinancing`, `ReserveStepDocuments`, `ReserveRail`, `useReserveDraft`, `reserveRules.js` |
+| 02 | `/projects/:id/lots/:lot_id/contracts/create` | AO | `features/projects/pages/reserve/index.tsx` | `ReserveWizard`, `ReserveStepClient`, `ReserveStepFinancing`, `ReserveStepDocuments`, `ReserveRail`, `useReserveDraft`, `reserveRules.ts` |
 | 02b | *(steps 1 & 3 of 02)* | AO | same | `ReserveStepClient`, `ReserveStepDocuments`, `SubmitStates` (loading/success/error) |
 | 03 | `/contracts/:guid` *(new)* | A | `features/contracts/pages/ContractDetail.jsx` *(new)* | `ContractHeader`, `ContractKpis`, `ContractTabs`, `StatusBanner` |
 | 03b | *(tab states of 03)* | A | same | `CronogramaTab`, `ApproveDialog`, `RationaleCard` |
@@ -236,47 +237,47 @@ previous numbering.
 | 03c | `/contracts/:guid?tab=pagos` | A | same | `LedgerTable`, `AccountSummary`, `ContractNotes` |
 | 03d | `/contracts/:guid?tab=documentos` | A | same | `DocumentChecklist`, `FileUpload`, `DocumentPreview` |
 | 03e | *(action sheet)* | A | `components/ContractActionsSheet.jsx` *(new)* | `Menu` items + `ConfirmDialog` |
-| 04 | `/contracts` | A | `features/contracts/pages/index.jsx` | `ContractKpis`, `ContractFilters`, `ContractTable`, `ContractRow` |
-| 05 | `/projects` | AO | `features/projects/pages/index.jsx` | `ProjectFilters`, `ProjectCard` (`components/index.jsx`), `Pagination`, `EmptyState` |
-| 05b | `/projects/:id` *(new)* | AO | `features/projects/pages/detail/index.jsx` *(new)* | `ProjectHeader`, `ProjectFacts`, `ProjectTabs`, `AvailabilityCard`, `ProjectMetaCard` |
-| 05c | `/projects/:id/payment-instructions` | AO | `features/projects/pages/paymentInstructions/index.jsx` | `ProjectTabs`, `BankAccountsCard`, `PaymentInstructionsEditor`, `ClientPreviewCard` |
-| 05d | *(sheet on 05c)* | AO | `features/projects/components/BankAccountSheet.jsx` *(new)* | bank, type, currency, number, holder, default toggle |
-| 07 | `/analytics` | A | `features/analytics/pages/index.jsx` | `StatsGrid`→`KpiCard`, `RevenueTrendChart`, `DistributionChart`, `SellerPerformance` |
-| 06 | `/users` | A | `features/users/pages/index.jsx` | `UserFilters`, `UserTable`, `UserRow`, `Menu` |
-| 06b | `/users/:id/edit` | A | `features/users/pages/edit/index.jsx` | `UserForm`, `RoleSelect`, `SecurityPanel`, `PermissionsCard`, `SaveBar` |
-| 06c | *(drawer on 06)* | A | `features/users/components/RightSidebar.jsx` | profile, contacts, contracts, created by, activity, actions |
-| 06d | `/users/create` | A | `features/users/pages/create/index.jsx` | same `UserForm` in create mode |
-| 06e | `/users/:id/clients` | A | `features/users/pages/clients/index.jsx` | `ClientsPortfolioView`, `SellerFilterChip`, `portfolioFormat`, `ReassignClientsSheet` |
-| 06e-all | `/users/clients` | A | `features/users/pages/clients/all.jsx` | same `ClientsPortfolioView` without a seller + `Vendedor` select |
-| 06f | *(sheet on 06e)* | A | `features/users/components/ReassignClientsSheet.jsx` | origin seller, seller select, client checklist, notice, reason, submit |
-| 08 | `/payments` | A | `features/payments/pages/index.jsx` | `PaymentKpis`, `PaymentTabs`, `OverdueAgeFilter`, `PaymentTable`, `PaymentRow`, `PaymentDetailSheet` |
-| 10 | `/projects/:id/lots` | AO | `features/projects/pages/lots/index.jsx` | `LotFilters`, `LotCard`, `LotStatusChip`, `EmptyState` |
+| 04 | `/contracts` | A | `features/contracts/pages/index.tsx` | `ContractKpis`, `ContractFilters`, `ContractTable`, `ContractRow` |
+| 05 | `/projects` | AO | `features/projects/pages/index.tsx` | `ProjectFilters`, `ProjectCard` (`components/index.tsx`), `Pagination`, `EmptyState` |
+| 05b | `/projects/:id` *(new)* | AO | `features/projects/pages/detail/index.tsx` *(new)* | `ProjectHeader`, `ProjectFacts`, `ProjectTabs`, `AvailabilityCard`, `ProjectMetaCard` |
+| 05c | `/projects/:id/payment-instructions` | AO | `features/projects/pages/paymentInstructions/index.tsx` | `ProjectTabs`, `BankAccountsCard`, `PaymentInstructionsEditor`, `ClientPreviewCard` |
+| 05d | *(sheet on 05c)* | AO | `features/projects/components/BankAccountSheet.tsx` *(new)* | bank, type, currency, number, holder, default toggle |
+| 07 | `/analytics` | A | `features/analytics/pages/index.tsx` | `StatsGrid`→`KpiCard`, `RevenueTrendChart`, `DistributionChart`, `SellerPerformance` |
+| 06 | `/users` | A | `features/users/pages/index.tsx` | `UserFilters`, `UserTable`, `UserRow`, `Menu` |
+| 06b | `/users/:id/edit` | A | `features/users/pages/edit/index.tsx` | `UserForm`, `RoleSelect`, `SecurityPanel`, `PermissionsCard`, `SaveBar` |
+| 06c | *(drawer on 06)* | A | `features/users/components/RightSidebar.tsx` | profile, contacts, contracts, created by, activity, actions |
+| 06d | `/users/create` | A | `features/users/pages/create/index.tsx` | same `UserForm` in create mode |
+| 06e | `/users/:id/clients` | A | `features/users/pages/clients/index.tsx` | `ClientsPortfolioView`, `SellerFilterChip`, `portfolioFormat`, `ReassignClientsSheet` |
+| 06e-all | `/users/clients` | A | `features/users/pages/clients/all.tsx` | same `ClientsPortfolioView` without a seller + `Vendedor` select |
+| 06f | *(sheet on 06e)* | A | `features/users/components/ReassignClientsSheet.tsx` | origin seller, seller select, client checklist, notice, reason, submit |
+| 08 | `/payments` | A | `features/payments/pages/index.tsx` | `PaymentKpis`, `PaymentTabs`, `OverdueAgeFilter`, `PaymentTable`, `PaymentRow`, `PaymentDetailSheet` |
+| 10 | `/projects/:id/lots` | AO | `features/projects/pages/lots/index.tsx` | `LotFilters`, `LotCard`, `LotStatusChip`, `EmptyState` |
 | 11 | *(drawer on 10)* | AO | `features/projects/components/lots/LotDetailsSheet.jsx` *(new)* | stats grid, owner block, actions, documents |
 | 12 | *(drawer on 08)* | A | `features/payments/components/PaymentDetailSheet.jsx` *(new)* | breakdown, receipt preview, `ApprovePaymentDialog` |
 | 13 | `/contracts/:guid` tabs | A | `features/contracts/components/tabs/PagosTab.jsx`, `DocumentosTab.jsx` | ledger table, document checklist, `FileUpload` |
-| 14 | `/signin` | P | `features/auth/pages/signin/index.jsx` | `BrandPanel`, `LoginForm` |
+| 14 | `/signin` | P | `features/auth/pages/signin/index.tsx` | `BrandPanel`, `LoginForm` |
 | 15 | `/projects/create`, `/projects/:id/edit` | AO | `features/projects/pages/create|edit` | `ProjectForm`, `PublishPanel`, `SaveBar` |
 | 16 | *(system)* | — | `shared/ui/EmptyState`, `ErrorState`, `ForbiddenPage`, `shared/error/NotFound` | states used by every page |
-| 17 | *(system)* | — | `src/index.css`, `tailwind.config.js` | tokens |
+| 17 | *(system)* | — | `src/index.css`, `tailwind.config.ts` | tokens |
 | 18 | mobile of 03 | A | same as 03 | sticky CTA, 2×2 KPIs |
-| 20 | `/audits` | A | `features/audits/pages/index.jsx` | `AuditFilters`, `AuditEvent`, `AuditTimeline` |
-| 21 | `/` seller | S | `features/dashboard/pages/SellerDashboard.jsx` | `TodayQueue`, `CommissionCard`, `SellerKpis` |
+| 20 | `/audits` | A | `features/audits/pages/index.tsx` | `AuditFilters`, `AuditEvent`, `AuditTimeline` |
+| 21 | `/` seller | S | `features/dashboard/pages/SellerDashboard.tsx` | `TodayQueue`, `CommissionCard`, `SellerKpis` |
 | 21b | `/vendedor/clientes` *(new)* | S | `features/seller/pages/clients/index.jsx` *(new)* | `SellerClientTable`, `ClientFilters` |
 | 21c | `/vendedor/cobros` *(new)* | S | `features/seller/pages/collections/index.jsx` *(new)* | `CollectionKpis`, `CollectionTabs`, `CollectionTable` |
 | 21c-bis | *(sheet on 21c)* | S | `features/seller/components/RegisterCollectionSheet.jsx` *(new)* | amount, method, date, reference, receipt, notice |
 | 21c-ter | *(state of 21c-bis)* | S | same | `EnRevisionChip`, `InfoNotice` |
 | 21d | `/vendedor/comisiones` *(new)* | S | `features/seller/pages/commissions/index.jsx` *(new)* | `CommissionKpis`, `CommissionTable` |
 | 21e | `/vendedor/documentos` *(new)* | S | `features/seller/pages/documents/index.jsx` *(new)* | `DocumentGrid`, `DocumentCard` |
-| 22 | `/commissions` *(new)* | A | `features/commissions/pages/index.jsx` *(new)* | `CommissionKpis`, `CommissionFilters`, `CommissionTable`, `CommissionRulesSheet` |
-| 22b | *(sheet on 22)* | A | `features/commissions/components/CommissionRulesSheet.jsx` *(new)* | default rate, payment rule, per-seller exceptions |
+| 22 | `/commissions` *(new)* | A | `features/commissions/pages/index.tsx` *(new)* | `CommissionKpis`, `CommissionFilters`, `CommissionTable`, `CommissionRulesSheet` |
+| 22b | *(sheet on 22)* | A | `features/commissions/components/CommissionRulesSheet.tsx` *(new)* | default rate, payment rule, per-seller exceptions |
 | 05e | `/projects/:id?tab=medios` | AO | `features/projects/pages/detail/MediaTab.jsx` *(new)* | `PhotoGrid`, `PlansList`, `DocumentList`, `FileUpload` |
-| 05f | *(sheet on `/projects`)* | AO | `features/projects/components/CsvImportModal.jsx` | dropzone, template, import toggles, column mapping |
-| 09 | `/settings/general` | A | `features/settings/pages/admin/index.jsx` | `SettingsNav`, `GeneralSettingsForm`, `SaveBar` |
-| 09b | `/settings/branding` | A | `features/branding/pages/general.jsx` | `LogoUploadCard`, `BrandPreview` |
-| 09c | `/settings/user/:id/security` | AO | `features/settings/pages/security/index.jsx` | `ChangePasswordForm`, `SessionsList` |
-| 09d | `/settings/user/:id` | AO | `features/settings/pages/personal-info/index.jsx` | `ProfileForm`, `SaveBar` |
-| 09e | `/settings/terms` | A | `features/settings/pages/terms&condition/index.jsx` | `TermsEditor`, `TermsPreview` |
-| 14b | `/signup` | A (or removed) | `features/auth/pages/signup/index.jsx` | `BrandPanel`, `SignUpForm` |
+| 05f | *(sheet on `/projects`)* | AO | `features/projects/components/CsvImportModal.tsx` | dropzone, template, import toggles, column mapping |
+| 09 | `/settings/general` | A | `features/settings/pages/admin/index.tsx` | `SettingsNav`, `GeneralSettingsForm`, `SaveBar` |
+| 09b | `/settings/branding` | A | `features/branding/pages/general.tsx` | `LogoUploadCard`, `BrandPreview` |
+| 09c | `/settings/user/:id/security` | AO | `features/settings/pages/security/index.tsx` | `ChangePasswordForm`, `SessionsList` |
+| 09d | `/settings/user/:id` | AO | `features/settings/pages/personal-info/index.tsx` | `ProfileForm`, `SaveBar` |
+| 09e | `/settings/terms` | A | `features/settings/pages/terms&condition/index.tsx` | `TermsEditor`, `TermsPreview` |
+| 14b | `/signup` | A (or removed) | `features/auth/pages/signup/index.tsx` | `BrandPanel`, `SignUpForm` |
 | 14c | *(sheet on signin)* | P | `features/auth/components/ForgotPasswordSheet.jsx` *(new)* | email field, send-link |
 | 23 | *(bell dropdown)* | all | `shared/header/NotificationsPopover.jsx` *(new)* | `NotificationList`, `NotificationItem`, filter + mark-read |
 
@@ -413,7 +414,7 @@ previous numbering.
 
 ### 05 / 10 — Projects and lots
 
-- `ProjectCard` exists (`features/projects/components/index.jsx`) — restyle,
+- `ProjectCard` exists (`features/projects/components/index.tsx`) — restyle,
   keep the photo carousel logic.
 - **05b** adds the missing project home at `/projects/:id`: header with status,
   facts strip (código, ubicación, entrega, lotes), tabs (Resumen, Lotes, Medios,
@@ -568,7 +569,7 @@ previous numbering.
   Sections: datos personales, acceso y rol, seguridad, notas internas and
   notificaciones. Layout is a single fill form column plus one 340px rail
   (avatar, permisos, actividad) — never more than one rail.
-- The current 656-line `users/pages/create/index.jsx` and the inline edit logic
+- The current 656-line `users/pages/create/index.tsx` and the inline edit logic
   in `UserData`/`RightSidebar` collapse into this form.
 - Deleting a user moves from `window.confirm` to `ConfirmDialog` naming the
   user, and deactivation is the default action (delete is admin-only).
@@ -783,7 +784,7 @@ Each PR keeps `npm run verify` green and ships behind the existing routes.
 restrictions, remove the duplicate font import. No visual refactors yet.
 
 **PR 1 — shell**
-`AppShell`, `nav.js`, `Sidebar` rewrite, `PageHeader`, delete `SidebarV2`, fix
+`AppShell`, `nav.ts`, `Sidebar` rewrite, `PageHeader`, delete `SidebarV2`, fix
 active matching and the 640–768px drawer conflict. Update `Layout.test` (if
 present) and `Router.test`.
 
@@ -842,9 +843,9 @@ dashboard, contracts and payments.
 - `window.confirm` (9 instances) — `ConfirmDialog`.
 - `src/shared/ui/PaginationV2.jsx`, `src/shared/ui/SearchFilterBar.jsx`,
   `src/shared/forms/GenericFilter.jsx`.
-- Dynamic Tailwind maps: `QuickActionCard.jsx`, `payments/pages/index.jsx`
-  (`bg-${card.color}-500`), `users/components/RightSidebar.jsx`.
-- `src/shared/header/ModeToggler.jsx` class wipe
+- Dynamic Tailwind maps: `QuickActionCard.jsx`, `payments/pages/index.tsx`
+  (`bg-${card.color}-500`), `users/components/RightSidebar.tsx`.
+- `src/shared/header/ModeToggler.tsx` class wipe
   (`document.querySelector("html").classList = theme`).
 - 7–10px type and `text-bgray-500` for text.
 - `t(key) || "Fallback"` patterns; `t()` already returns the key.
@@ -877,7 +878,7 @@ Every primitive and screen must satisfy:
 
 ## 9. Formatting and copy
 
-Extend `src/shared/utils/formatters.js` (no new parallel module) with:
+Extend `src/shared/utils/formatters.ts` (no new parallel module) with:
 
 - `formatCurrency(value, { currency, locale, compact })` — `L 188,750`,
   compact `L 1.99M`; never string-replace `$`.

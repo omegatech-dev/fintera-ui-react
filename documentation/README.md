@@ -15,6 +15,7 @@ Technical documentation for the FinteraUI frontend.
 | [Third-party services](architecture/third-party-services.md) | Railway and Rollbar in FinteraUI, product-wide map |
 | [API and auth](architecture/api-and-auth.md) | `apiClient`, AuthContext, roles, and route guards |
 | [Internationalization](architecture/i18n.md) | LocaleContext, translation keys, and locale files |
+| [Performance and React audit](performance/optimization-report.md) | Bundle measurements, React best-practices rule audit, data-layer behavior, and limitations |
 | [Development guide](guides/development.md) | Setup, scripts, aliases, and workflow |
 | [Testing guide](guides/testing.md) | Vitest, Testing Library, and test conventions |
 | [Deployment guide](guides/deployment.md) | Build, PWA, environment, and hosting |
@@ -65,7 +66,7 @@ Implementation summaries are kept for context and are marked as historical:
 ## Keeping docs current
 
 - Update the relevant document in the same change that alters behavior.
-- Prefer linking to source paths such as `src/shared/ui/GenericList.jsx`.
-- Do not duplicate long API payloads; link to the feature `api.js` instead.
+- Prefer linking to source paths such as `src/shared/ui/Button.tsx`.
+- Do not duplicate long API payloads; link to the feature `api.ts` instead.
 - Use the `/docs-sync` command to map a working-tree diff to affected docs and
   specs.

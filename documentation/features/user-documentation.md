@@ -26,26 +26,26 @@ Access uses `AdminOrOwnerRoute` on both `/docs` and `/docs/:slug`.
 
 ```
 src/features/docs/
-  data/manifest.js          # sections, articles, per-locale titles, audience
+  data/manifest.ts          # sections, articles, per-locale titles, audience
   content/
-    index.js                # Vite import.meta.glob loader with role variants
+    index.ts                # Vite import.meta.glob loader with role variants
     en/<section>/<slug>.md  # English articles
     es/<section>/<slug>.md  # Spanish articles
     <locale>/<section>/<slug>.<role>.md  # optional role-specific variant
   hooks/
-    useDocs.js              # locale + role filtering
-    useDocsSearch.js        # fuse.js search
+    useDocs.ts              # locale + role filtering
+    useDocsSearch.ts        # fuse.js search
   components/
-    DocsSidebar.jsx         # sections, article links, search
-    DocsSearch.jsx          # search input
-    MarkdownViewer.jsx      # react-markdown + remark-gfm + rehype-slug
-    TableOfContents.jsx     # reads rendered h2/h3 ids
-  pages/index.jsx           # two-column guide layout
+    DocsSidebar.tsx         # sections, article links, search
+    DocsSearch.tsx          # search input
+    MarkdownViewer.tsx      # react-markdown + remark-gfm + rehype-slug
+    TableOfContents.tsx     # reads rendered h2/h3 ids
+  pages/index.tsx           # two-column guide layout
 ```
 
 ## Adding or editing an article
 
-1. Add an entry to `ARTICLES` in `src/features/docs/data/manifest.js` with a
+1. Add an entry to `ARTICLES` in `src/features/docs/data/manifest.ts` with a
    unique `slug`, `section`, `order`, `audience`, and `en`/`es` titles.
 2. Add the matching markdown file under `content/en/<section>/<slug>.md` and
    `content/es/<section>/<slug>.md`.
@@ -77,8 +77,8 @@ or audience.
 
 Tests live next to the code:
 
-- `hooks/useDocs.test.js` — role filtering, locale loading, role-specific variants, section pruning.
-- `components/MarkdownViewer.test.jsx` — GFM tables, safe raw HTML, internal
+- `hooks/useDocs.test.ts` — role filtering, locale loading, role-specific variants, section pruning.
+- `components/MarkdownViewer.test.tsx` — GFM tables, safe raw HTML, internal
   links.
-- `components/TableOfContents.test.jsx` — heading anchors.
-- `pages/index.test.jsx` — admin/seller visibility, search, selected article.
+- `components/TableOfContents.test.tsx` — heading anchors.
+- `pages/index.test.tsx` — admin/seller visibility, search, selected article.

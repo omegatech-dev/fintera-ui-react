@@ -21,7 +21,7 @@ The same toggle is available on the project edit page. Publishing changes only
 
 ## Public portal link
 
-`config.js` exposes `PUBLIC_PORTAL_URL` from `VITE_PUBLIC_PORTAL_URL`. When it is
+`config.ts` exposes `PUBLIC_PORTAL_URL` from `VITE_PUBLIC_PORTAL_URL`. When it is
 configured, published cards link to:
 
 ```

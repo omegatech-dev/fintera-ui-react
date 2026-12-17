@@ -3,8 +3,8 @@
 Este documento contiene escenarios de prueba para el componente `PaymentScheduleModal` en la aplicación FinteraUI. Los escenarios cubren funcionalidades clave como visualización de planes de pagos, aplicación de pagos, edición de mora, navegación por pestañas y manejo de errores. Todos los escenarios están escritos en español para facilitar su ejecución por el equipo de QA.
 
 ## Información General
-- **Componente Probado**: `PaymentScheduleModal.jsx`
-- **Ubicación**: `src/features/contracts/components/PaymentScheduleModal.jsx`
+- **Componente Probado**: `PaymentScheduleModal.tsx`
+- **Ubicación**: `src/features/contracts/components/PaymentScheduleModal.tsx`
 - **Dependencias**: Requiere contrato válido, usuario autenticado (preferiblemente admin), y acceso a APIs de backend.
 - **Entorno de Prueba**: Staging o desarrollo, con datos de prueba.
 - **Herramientas**: Navegador web, consola de desarrollador para logs.

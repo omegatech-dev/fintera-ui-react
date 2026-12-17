@@ -16,7 +16,7 @@ cubre los strings del flujo._
 - User detail drawer (row click) → **Log in as** button in the action area.
 
 Both are gated by the shared predicate
-`src/features/users/utils/impersonation.js`.
+`src/features/users/utils/impersonation.ts`.
 
 ## Who can be impersonated
 
@@ -31,7 +31,7 @@ The option appears **only** when:
 
 Sellers, collaborators and clients never see the action. Collaborators also
 cannot reset another user's password (`canImpersonate` and `canChangeRoles` are
-admin-only in `src/shared/auth/roles.js`). Impersonation is **single-level**: a
+admin-only in `src/shared/auth/roles.ts`). Impersonation is **single-level**: a
 seller session cannot re-impersonate, and the action is hidden while
 impersonating (defense in depth for a future admin-target extension).
 
@@ -44,14 +44,17 @@ impersonating (defense in depth for a future admin-target extension).
    login).
 3. On success the admin session is stashed in
    `sessionStorage["impersonator_session"]`, the seller session is published,
-   and **all caches are purged** (in-memory query cache + service-worker API
-   cache) so neither identity ever reads the other's cached data.
+   and **all caches are cleared** — the in-memory SWR query cache
+   (`clearApiQueryCache`, which also drops in-flight reads) and the
+   service-worker API cache — so neither identity ever reads the other's
+   cached data.
 4. The app lands on the destination the seller would reach after a normal
    sign-in (`/`, or their security page if `must_change_password`).
 5. A persistent sticky banner at the top of every page reads
    **"You are signed in as {name}"** with a **Return to admin** control.
 6. **Return to admin** restores the stashed session (refreshing it first if the
-   admin token expired while away) and navigates back to `/users`.
+   admin token expired while away), clears the query cache again, and navigates
+   back to `/users`.
 
 ## Failure behavior
 
@@ -99,16 +102,16 @@ impersonating (defense in depth for a future admin-target extension).
    `localStorage` session keys and the `sessionStorage` stash.
 7. **Cache isolation** — impersonate a seller who shares a resource with the
    admin (e.g. `/users` list counts); after the swap, no pre-swap data renders
-   from cache, and the same holds after returning to admin.
+   from the in-memory SWR cache, and the same holds after returning to admin.
 
 ## Implementation map
 
 | Concern | Location |
 | --- | --- |
-| Endpoint wrapper | `src/features/auth/api.js` |
-| Session swap/restore, 401 branching | `src/contexts/AuthContext.jsx` |
-| Gating predicate | `src/features/users/utils/impersonation.js` |
-| Row menu + confirm flow | `src/features/users/pages/index.jsx` |
-| Drawer button | `src/features/users/components/RightSidebar.jsx` |
-| Banner | `src/shared/layout/Layout.jsx` |
+| Endpoint wrapper | `src/features/auth/api.ts` |
+| Session swap/restore, 401 branching | `src/contexts/AuthContext.tsx` |
+| Gating predicate | `src/features/users/utils/impersonation.ts` |
+| Row menu + confirm flow | `src/features/users/pages/index.tsx` |
+| Drawer button | `src/features/users/components/RightSidebar.tsx` |
+| Banner | `src/shared/layout/Layout.tsx` |
 | Behavior contract | `openspec/specs/authentication/spec.md`, `openspec/specs/users/spec.md` |

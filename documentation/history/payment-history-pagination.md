@@ -17,7 +17,7 @@ The Payment History page now has **full pagination support** for both UI and bac
 
 ### 2. UI Components ✅
 
-#### Enhanced Pagination Component (`Pagination.jsx`)
+#### Enhanced Pagination Component (`Pagination.tsx`)
 Located at: `src/pages/paymentHistory/components/Pagination.jsx`
 
 Features:

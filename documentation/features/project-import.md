@@ -1,9 +1,9 @@
 # Project CSV import
 
 The projects page lets admins create or update several projects from a CSV file.
-The import sheet lives in `src/features/projects/components/CsvImportModal.jsx`
+The import sheet lives in `src/features/projects/components/CsvImportModal.tsx`
 and the parsing, template and validation helpers live in
-`src/features/projects/csvImport.js`.
+`src/features/projects/csvImport.ts`.
 
 > **Nota en español:** la plantilla se genera en el navegador con encabezados en
 > español. El campo `codigo` es la clave para actualizar u omitir duplicados.
@@ -39,7 +39,7 @@ The template includes one example row. Values:
 - Numeric fields use a plain decimal point (`1200`, not `1,200`).
 
 Every header is an alias accepted by FinteraAPI. Keep `TARGET_FIELDS` and
-`TEMPLATE_HEADERS` in `csvImport.js` aligned with `ProjectCSVCanonicalHeaders`
+`TEMPLATE_HEADERS` in `csvImport.ts` aligned with `ProjectCSVCanonicalHeaders`
 and `projectCSVFields` in the API.
 
 ## Import flow
@@ -89,8 +89,8 @@ final row errors.
 
 ## Related files
 
-- `src/features/projects/components/CsvImportModal.jsx`
-- `src/features/projects/csvImport.js`
-- `src/features/projects/pages/index.jsx`
-- `src/shared/ui/FileUpload.jsx`
+- `src/features/projects/components/CsvImportModal.tsx`
+- `src/features/projects/csvImport.ts`
+- `src/features/projects/pages/index.tsx`
+- `src/shared/ui/FileUpload.tsx`
 - `openspec/specs/projects/spec.md`

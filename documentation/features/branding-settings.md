@@ -25,7 +25,7 @@ navigation shows the forbidden page. The personal profile link is labeled
 `/settings/general` is presented as open sections separated by dividers, with no
 nested cards:
 
-- **Application name** — `src/features/branding/components/AppNameForm.jsx`
+- **Application name** — `src/features/branding/components/AppNameForm.tsx`
   updates `app_name` through `brandingApi.update()` and previews the browser
   tab. The preview shows the bundled favicon (`/pwa-64x64.png`): the browser
   icon is not derived from the 4:1 wordmark.
@@ -34,7 +34,7 @@ nested cards:
   effective date, and the Spanish/English terms content.
 - **Regional** — default locale and timezone.
 
-`/settings/finance` (`src/features/branding/pages/finance.jsx`, rendered by
+`/settings/finance` (`src/features/branding/pages/finance.tsx`, rendered by
 `FinanceSettingsForm`) owns the money rules: default currency, prima min/max
 percent of the lot price, reservation minimum percent of the prima, reservation
 target amount, direct financing markup, payment-term min/max, reservation hold
@@ -45,12 +45,12 @@ rewrites existing contracts. The section links to the financing bank catalog
 (`/settings/finance/banks`), which owns the accepted banks and their reference
 down-payment percentages.
 
-`/settings/notifications` (`src/features/branding/pages/notifications.jsx`) owns
+`/settings/notifications` (`src/features/branding/pages/notifications.tsx`) owns
 **Notifications** — email notifications, overdue reminders, and upcoming
 reminder lead time.
 
 The terms content uses a reusable Quill editor
-(`src/shared/editor/RichTextEditor.jsx`) with bold, italic, underline, H2/H3,
+(`src/shared/editor/RichTextEditor.tsx`) with bold, italic, underline, H2/H3,
 bullet/numbered lists, links, and clear-format. Each locale has a **Use default
 template** action that loads the current i18n sections as editable HTML, so they
 can be adjusted without retyping the legal text. The default sections contain
@@ -71,7 +71,7 @@ API supports (see **Partial updates** below).
 
 `GeneralSettingsProvider` loads `GET /api/v1/settings` on startup, caches the
 result in `fintera_general_settings`, and exposes `useGeneralSettings()`.
-Formatting defaults are applied through `src/shared/utils/formatSettings.js`, so
+Formatting defaults are applied through `src/shared/utils/formatSettings.ts`, so
 `formatCurrency`, `formatLargeNumber`, and `formatDate` use the configured
 currency/locale/timezone while record-specific values still win.
 
@@ -126,7 +126,7 @@ dynamic hold copy.
 
 ## Brand identity
 
-`src/features/branding/components/BrandIdentityForm.jsx` manages pending logo
+`src/features/branding/components/BrandIdentityForm.tsx` manages pending logo
 files and removals. It reuses the existing API:
 
 - `brandingApi.uploadLogo(file, "light" | "dark")`
@@ -140,10 +140,10 @@ The section includes:
   metadata, remove/undo, and inline validation.
 - `BrandPreview` — one combined sign-in-style preview (logo + name) with a
   light/dark toggle.
-- `BrandSaveBar` (`src/features/branding/components/BrandSaveBar.jsx`) —
+- `BrandSaveBar` (`src/features/branding/components/BrandSaveBar.tsx`) —
   appears when there are unsaved changes and offers Discard.
 
-`src/features/branding/logoRules.js` owns the validation rules. File type and
+`src/features/branding/logoRules.ts` owns the validation rules. File type and
 the 2 MB limit are hard errors. Images below the recommended size or far from a
 horizontal aspect ratio (outside roughly 2:1–6:1) show a non-blocking warning so
 admins can still save.
@@ -153,11 +153,11 @@ logo falls back to the configured light logo, and the preview notes this.
 
 ### Theme palette
 
-`src/features/branding/components/PaletteSection.jsx` manages the brand theme
+`src/features/branding/components/PaletteSection.tsx` manages the brand theme
 that the FinteraWeb landing consumes. It is rendered inside the brand identity
 form, so palette and logo changes share one save bar.
 
-- **Detection** — `src/features/branding/themePalette.js` draws the configured
+- **Detection** — `src/features/branding/themePalette.ts` draws the configured
   or pending light logo onto a small canvas, quantizes its opaque pixels, and
   ranks colors by area and saturation. All detected colors (up to the detector
   limit) are shown; each swatch has a copy action that copies its hex value
@@ -219,31 +219,31 @@ New strings use `settings.admin.*`, `branding.general.*`,
 
 ## Tests
 
-- `src/features/branding/logoRules.test.js`
-- `src/features/branding/themePalette.test.js`
-- `src/features/branding/components/PaletteSection.test.jsx`
-- `src/features/branding/api.test.js`
-- `src/features/branding/components/AppNameForm.test.jsx`
-- `src/features/branding/components/BrandIdentityForm.test.jsx`
-- `src/features/branding/components/BrandIdentityForm.integration.test.jsx`
-- `src/contexts/BrandingContext.test.jsx`
-- `src/features/settings/components/GeneralSettingsForm.test.jsx`
-- `src/features/settings/components/FinanceSettingsForm.test.jsx`
-- `src/shared/editor/RichTextEditor.test.jsx`
-- `src/shared/editor/termsTemplate.test.js`
-- `src/shared/utils/brandTokens.test.js`
-- `src/shared/utils/sanitizeHtml.test.js`
-- `src/features/settings/pages/terms&condition/index.test.jsx`
-- `src/contexts/GeneralSettingsContext.test.jsx`
-- `src/shared/utils/formatters.test.js`
-- `src/features/projects/pages/reserve/reserveRules.test.js`
-- `src/features/projects/pages/reserve/ReserveWizard.test.jsx`
-- `src/features/projects/pages/paymentInstructions/PaymentInstructionsPage.test.jsx`
-- `src/shared/modals/LoginTermsModal.test.jsx`
-- `src/contexts/__tests__/LocaleContext.test.jsx`
-- `src/shared/sidebar/Sidebar.test.jsx`
-- `src/Router.test.jsx`
-- `src/contexts/BrandingContext.test.jsx`
-- `src/shared/branding/BrandingLogo.test.jsx`
+- `src/features/branding/logoRules.test.ts`
+- `src/features/branding/themePalette.test.ts`
+- `src/features/branding/components/PaletteSection.test.tsx`
+- `src/features/branding/api.test.ts`
+- `src/features/branding/components/AppNameForm.test.tsx`
+- `src/features/branding/components/BrandIdentityForm.test.tsx`
+- `src/features/branding/components/BrandIdentityForm.integration.test.tsx`
+- `src/contexts/BrandingContext.test.tsx`
+- `src/features/settings/components/GeneralSettingsForm.test.tsx`
+- `src/features/settings/components/FinanceSettingsForm.test.tsx`
+- `src/shared/editor/RichTextEditor.test.tsx`
+- `src/shared/editor/termsTemplate.test.ts`
+- `src/shared/utils/brandTokens.test.ts`
+- `src/shared/utils/sanitizeHtml.test.ts`
+- `src/features/settings/pages/terms&condition/index.test.tsx`
+- `src/contexts/GeneralSettingsContext.test.tsx`
+- `src/shared/utils/formatters.test.ts`
+- `src/features/projects/pages/reserve/reserveRules.test.ts`
+- `src/features/projects/pages/reserve/ReserveWizard.test.tsx`
+- `src/features/projects/pages/paymentInstructions/PaymentInstructionsPage.test.tsx`
+- `src/shared/modals/LoginTermsModal.test.tsx`
+- `src/contexts/__tests__/LocaleContext.test.tsx`
+- `src/shared/sidebar/Sidebar.test.tsx`
+- `src/Router.test.tsx`
+- `src/contexts/BrandingContext.test.tsx`
+- `src/shared/branding/BrandingLogo.test.tsx`
 
 Run `npm run verify` after changes.

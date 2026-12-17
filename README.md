@@ -17,20 +17,24 @@ Una aplicación web moderna para la gestión financiera de contratos inmobiliari
 ## 🛠️ Tecnologías Utilizadas
 
 ### Frontend
+- **TypeScript 6 (modo estricto)**: todo el código fuente usa `.ts` / `.tsx`, sin archivos `.js` / `.jsx`
 - **React 19**: Framework principal para la interfaz de usuario
 - **Vite 8**: Herramienta de desarrollo rápida y moderna
 - **Tailwind CSS 4**: Framework de estilos utilitario
-- **React Router**: Navegación y enrutamiento
+- **React Router 7**: Navegación y enrutamiento
 - **Chart.js**: Gráficos y visualizaciones
 - **FontAwesome**: Iconos vectoriales
-- **AOS**: Animaciones de scroll
+- **Framer Motion**: Animaciones de interfaz
 - **Quill**: Editor de texto rico
+- **Zod**: Validación de esquemas para respuestas JSON de la API
+- **SWR**: Caché en memoria para lecturas de la API (sin persistencia)
 
 ### Desarrollo y Testing
+- **TypeScript estricto**: `tsconfig.app.json` (aplicación y tests) y `tsconfig.node.json` (configuración y scripts)
 - **Vitest 5**: Framework de testing moderno
 - **Testing Library**: Utilidades para testing de componentes
-- **ESLint 10**: Linting y calidad de código
-- **PropTypes**: Validación de props en componentes
+- **ESLint 10 + typescript-eslint**: Linting con reglas type-aware (`eslint.config.ts`)
+- **Knip**: Detección de archivos, exports y dependencias sin uso (`npm run deadcode`)
 
 ### PWA y Producción
 - **Vite PWA Plugin**: Generación de service workers
@@ -114,7 +118,9 @@ npm run test:run   # ejecución única (CI)
 ### 8. Linting y verificación
 ```bash
 npm run lint
-npm run verify     # lint + test:run + build
+npm run typecheck  # comprobación estricta de TypeScript (tsc -b)
+npm run deadcode   # archivos, exports y dependencias sin uso (Knip)
+npm run verify     # typecheck + lint + test:run + build
 ```
 
 ## 📁 Estructura del Proyecto
@@ -125,32 +131,40 @@ FinteraUI/
 ├── src/
 │   ├── assets/                # CSS, imágenes y fuentes
 │   ├── features/<dominio>/    # Código por dominio
-│   │   ├── api.js             # Llamadas API del dominio (apiClient)
+│   │   ├── api.ts             # Llamadas API del dominio (apiClient)
+│   │   ├── schemas.ts         # Esquemas Zod de respuestas del dominio
 │   │   ├── pages/             # Páginas de ruta (lazy-loaded)
 │   │   ├── components/        # Componentes del dominio
 │   │   └── hooks/             # Hooks del dominio
 │   ├── shared/                # Código reutilizable
-│   │   ├── ui/                # Componentes UI (exportados en index.js)
-│   │   ├── auth/              # ProtectedRoute, AdminRoute, AdminOrOwnerRoute
+│   │   ├── ui/                # Componentes UI (preferir importación directa; el barrel index.ts es legacy)
+│   │   ├── auth/              # AdminRoute, AdminOrOwnerRoute, AdminOrCollaboratorRoute, SellerRoute
 │   │   ├── layout/            # Shell de la aplicación
 │   │   ├── api/               # Helpers API compartidos
+│   │   ├── query/             # SWR: QueryProvider, useApiQuery, invalidación y reintentos
 │   │   └── utils/             # Formatters y helpers
-│   ├── contexts/              # Auth, Locale, Theme, Toast, Onboarding
+│   ├── contexts/              # Auth, Branding, GeneralSettings, Locale, Theme, Toast, Onboarding
 │   ├── hooks/                 # Hooks compartidos
-│   ├── lib/apiClient.js       # Wrapper fetch para todas las llamadas HTTP
+│   ├── lib/apiClient.ts       # Wrapper fetch para todas las llamadas HTTP
 │   ├── locales/               # en.json, es.json
-│   ├── App.jsx                # Composición de providers
-│   ├── main.jsx               # Punto de entrada
-│   └── Router.jsx             # Tabla de rutas
+│   ├── App.tsx                # Composición de providers
+│   ├── main.tsx               # Punto de entrada
+│   ├── routes.tsx             # Tabla de rutas
+│   └── Router.tsx             # Instancia de React Router
 ├── documentation/             # Arquitectura, guías, features y QA
 ├── openspec/                  # Especificaciones de comportamiento (OpenSpec)
 ├── AGENTS.md                  # Instrucciones para agentes de IA
 ├── opencode.json              # Configuración de opencode
-├── config.js                  # Configuración de API
-├── auth.js                    # Utilidades de autenticación
+├── config.ts                  # Configuración de API
 ├── package.json               # Dependencias y scripts
-├── vite.config.js             # Configuración de Vite
-├── tailwind.config.js         # Configuración de Tailwind
+├── tsconfig.json              # Solución TypeScript (referencia app y node)
+├── tsconfig.app.json          # Configuración TypeScript de src/ y config.ts
+├── tsconfig.node.json         # Configuración TypeScript de Vite, ESLint, Tailwind y scripts
+├── vite.config.ts             # Configuración de Vite
+├── eslint.config.ts           # Configuración flat de ESLint
+├── tailwind.config.ts         # Configuración de Tailwind
+├── knip.json                  # Configuración de análisis de código muerto
+├── scripts/                   # Scripts de build en TypeScript (build-report.ts)
 ├── Dockerfile                 # Imagen de producción (Vite build + Nginx)
 ├── .docker/nginx.conf.template # Configuración de Nginx para SPA y PWA
 └── Procfile                   # Configuración para Heroku
@@ -191,10 +205,11 @@ chore: cambios en herramientas
 ```
 
 ### 4. Code Quality
-- **ESLint**: Configurado para React y hooks
-- **ESLint**: Configuración flat para React y hooks
+- **TypeScript estricto**: `npm run typecheck` (`tsc -b`); sin `any`, `@ts-ignore` ni `prop-types` en runtime
+- **ESLint**: configuración flat en TypeScript (`eslint.config.ts`) con reglas type-aware para React y hooks
+- **Dead code**: `npm run deadcode` (Knip)
 - **Testing**: Vitest + Testing Library (tests colocados junto al código)
-- **Type Checking**: Uso de PropTypes para validación
+- **CI**: matriz de Typecheck, Lint, Dead code, Test y Build
 
 ### 5. Testing Strategy
 - **Unit Tests**: Componentes individuales con Testing Library
@@ -226,6 +241,11 @@ cambiarlas. Ver [`documentation/guides/deployment.md`](documentation/guides/depl
 - Assets generados automáticamente con `@vite-pwa/assets-generator`
 - Service worker para caching offline
 - Manifest para instalación como app
+
+> La capa de consultas (SWR) es solo en memoria: no persiste en
+> `localStorage`/`sessionStorage`. Las escrituras exitosas invalidan las
+> lecturas relacionadas y purgan la caché del service worker; el inicio y
+> cierre de sesión y la impersonación vacían la caché de consultas.
 
 ## 🤝 Contribución
 

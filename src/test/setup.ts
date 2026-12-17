@@ -48,6 +48,15 @@ function installStorage(name: string) {
 installStorage("localStorage");
 installStorage("sessionStorage");
 
+// jsdom 31.3 changed its Blob internals and the jsdom environment's
+// URL.createObjectURL polyfill can no longer read them, throwing on every
+// Blob. Provide a deterministic stand-in; tests that assert on object URLs
+// override these themselves.
+if (typeof window !== "undefined") {
+  window.URL.createObjectURL = () => "blob:test-url";
+  window.URL.revokeObjectURL = () => {};
+}
+
 // SWR caches are module-level and survive renders; clear them between tests
 // to keep fetch-count assertions deterministic.
 import { beforeEach } from "vitest";

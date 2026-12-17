@@ -1,10 +1,11 @@
 import { z } from "zod";
+import { isNumericLikeString } from "@/shared/utils/text";
 
 const idSchema = z.union([z.string(), z.number()]);
 const nullableIdSchema = idSchema.nullable();
 const numericLikeSchema = z.union([
   z.number(),
-  z.string().regex(/^\s*-?(?:\d+\.?\d*|\.\d+)\s*$/),
+  z.string().refine(isNumericLikeString),
 ]);
 const nullableNumericLikeSchema = numericLikeSchema.nullable();
 const nullableStringSchema = z.string().nullable();

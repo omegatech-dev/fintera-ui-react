@@ -1,4 +1,4 @@
-import { render, screen, cleanup } from "@testing-library/react";
+import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import * as matchers from "@testing-library/jest-dom/matchers";
 
@@ -193,5 +193,35 @@ describe("LoginTermsModal", () => {
     expect(screen.getByText("Custom terms.")).toBeInTheDocument();
     expect(screen.getByText(/Acme S\.A\./)).toBeInTheDocument();
     expect(screen.getByText(/help@acme\.test/)).toBeInTheDocument();
+  });
+
+  it("keeps the scrollable terms region keyboard accessible", () => {
+    render(<LoginTermsModal isActive onClose={() => {}} />);
+
+    const region = screen.getByRole("region", {
+      name: /termsAndConditions\.title/,
+    });
+    Object.defineProperty(region, "clientHeight", {
+      configurable: true,
+      value: 300,
+    });
+    Object.defineProperty(region, "scrollHeight", {
+      configurable: true,
+      value: 1200,
+    });
+
+    expect(region).toHaveFocus();
+    expect(region).toHaveAttribute("tabindex", "-1");
+
+    fireEvent.keyDown(screen.getByRole("button", { name: "common.close" }), {
+      key: "PageDown",
+    });
+    expect(region.scrollTop).toBe(270);
+
+    fireEvent.keyDown(document.body, { key: "End" });
+    expect(region.scrollTop).toBe(900);
+
+    fireEvent.keyDown(document.body, { key: "Home" });
+    expect(region.scrollTop).toBe(0);
   });
 });

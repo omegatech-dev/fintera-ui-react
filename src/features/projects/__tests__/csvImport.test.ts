@@ -51,6 +51,11 @@ describe("csvImport", () => {
     ).toBe(",");
   });
 
+  it("falls back to the comma delimiter when no headers map", () => {
+    expect(detectCsvDelimiter("foo;bar\nbaz;qux\n").delimiter).toBe(",");
+    expect(detectCsvDelimiter("").delimiter).toBe(",");
+  });
+
   it("maps canonical headers and aliases and counts mapped rows", () => {
     const analysis = analyzeCsv(
       "\uFEFFnombre,codigo,direccion,precio_m2,foo\n" +

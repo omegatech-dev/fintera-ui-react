@@ -291,7 +291,12 @@ export function detectCsvDelimiter(text: string): { delimiter: string; rows: str
     return { delimiter, rows, mapped };
   });
 
-  return candidates.reduce((best, candidate) => candidate.mapped > best.mapped ? candidate : best);
+  const [firstCandidate, ...remainingCandidates] = candidates;
+  if (!firstCandidate) return { delimiter: ",", rows: [], mapped: 0 };
+  return remainingCandidates.reduce(
+    (best, candidate) => candidate.mapped > best.mapped ? candidate : best,
+    firstCandidate
+  );
 }
 
 const parseNumber = (value: unknown) => {

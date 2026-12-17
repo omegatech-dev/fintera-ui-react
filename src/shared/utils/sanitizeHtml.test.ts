@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import {
   containsHtml,
   countVisibleCharacters,
@@ -57,5 +57,23 @@ describe("htmlToPlainText", () => {
 
   it("counts code points like the API rune limit", () => {
     expect(countVisibleCharacters("<p>Hola 😀</p>")).toBe(6);
+  });
+
+  it("normalizes spaces before breaks and collapses long newline runs", () => {
+    expect(htmlToPlainText("<p>First   <br>Second<br><br><br><br>Third</p>")).toBe(
+      "First\nSecond\n\nThird"
+    );
+  });
+
+  it("keeps the plain-text fallback linear without a DOM parser", () => {
+    vi.stubGlobal("DOMParser", undefined);
+    try {
+      expect(htmlToPlainText("<p>Hello <strong>world</strong></p>")).toBe(
+        "Hello world"
+      );
+      expect(htmlToPlainText("a < b > c")).toBe("a c");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

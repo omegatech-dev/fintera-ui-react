@@ -1,4 +1,8 @@
 import { CUSTOMER_PORTAL_URL } from "@config";
+import {
+  trimLeadingSlashes as trimLeadingSlashesText,
+  trimTrailingSlashes as trimTrailingSlashesText,
+} from "@/shared/utils/text";
 
 const REFERRAL_PATH = "r";
 type DataRecord = Record<string, unknown>;
@@ -25,10 +29,10 @@ const withProtocol = (value: unknown) => {
 };
 
 const trimTrailingSlashes = (value: unknown) =>
-  String(value ?? "").trim().replace(/\/+$/, "");
+  trimTrailingSlashesText(String(value ?? "").trim());
 
 const trimLeadingSlashes = (value: unknown) =>
-  String(value ?? "").trim().replace(/^\/+/, "");
+  trimLeadingSlashesText(String(value ?? "").trim());
 
 export const normalizeReferral = (payload: unknown): DataRecord | null => {
   if (!payload || typeof payload !== "object") return null;
@@ -65,9 +69,9 @@ export const referralUrl = (referral: DataRecord | null | undefined) => {
 };
 
 export const displayReferralUrl = (url: string | null | undefined) =>
-  String(url || "")
-    .replace(/^https?:\/\//i, "")
-    .replace(/\/+$/, "");
+  trimTrailingSlashesText(
+    String(url || "").replace(/^https?:\/\//i, "")
+  );
 
 export const referralMetrics = (referral: DataRecord | null | undefined) => {
   const visits = firstNumber(referral, [

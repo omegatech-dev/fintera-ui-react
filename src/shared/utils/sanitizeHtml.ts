@@ -1,4 +1,5 @@
 import DOMPurify from "dompurify";
+import { collapseWhitespace, stripHtmlTags } from "./text";
 
 /**
  * Sanitize HTML from Quill or other rich text editors to prevent XSS.
@@ -11,6 +12,38 @@ const ALLOWED_TAGS = [
 ];
 
 const ALLOWED_ATTR = ["href", "src", "alt", "title", "class", "target", "rel"];
+
+const normalizeDomPlainText = (value: string): string => {
+  const characters: string[] = [];
+  for (let index = 0; index < value.length; index += 1) {
+    const char = value.charAt(index);
+    if (char === "\u00a0") {
+      characters.push(" ");
+    } else if (char === "\n") {
+      while (characters.length > 0) {
+        const previous = characters[characters.length - 1];
+        if (previous !== " " && previous !== "\t") break;
+        characters.pop();
+      }
+      characters.push("\n");
+    } else {
+      characters.push(char);
+    }
+  }
+
+  const collapsed: string[] = [];
+  let newlineRun = 0;
+  for (const char of characters) {
+    if (char === "\n") {
+      newlineRun += 1;
+      if (newlineRun <= 2) collapsed.push(char);
+    } else {
+      newlineRun = 0;
+      collapsed.push(char);
+    }
+  }
+  return collapsed.join("").trim();
+};
 
 export function sanitizeHtml(html: unknown): string {
   if (typeof html !== "string") return "";
@@ -40,7 +73,7 @@ export function containsHtml(value: unknown): boolean {
 export function htmlToPlainText(html: unknown): string {
   if (typeof html !== "string" || !html) return "";
   if (typeof DOMParser === "undefined") {
-    return html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+    return collapseWhitespace(stripHtmlTags(html));
   }
   const document = new DOMParser().parseFromString(html, "text/html");
   document.querySelectorAll("br").forEach((node) => {
@@ -49,11 +82,7 @@ export function htmlToPlainText(html: unknown): string {
   document
     .querySelectorAll("p, li, h1, h2, h3, blockquote, div")
     .forEach((node) => node.append(document.createTextNode("\n")));
-  return (document.body.textContent || "")
-    .replace(/\u00a0/g, " ")
-    .replace(/[ \t]+\n/g, "\n")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+  return normalizeDomPlainText(document.body.textContent || "");
 }
 
 /**

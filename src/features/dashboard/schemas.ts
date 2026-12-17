@@ -1,8 +1,9 @@
 import { z } from "zod";
+import { isNumericLikeString } from "@/shared/utils/text";
 
 const numericLike = z.union([
     z.number(),
-    z.string().regex(/^\s*-?(?:\d+\.?\d*|\.\d+)\s*$/),
+    z.string().refine(isNumericLikeString),
 ]);
 const nullableNumeric = numericLike.nullable();
 

@@ -33,6 +33,7 @@ import {
 } from "@/contexts/generalSettings";
 import { useToast } from "@/contexts/ToastContext";
 import { sanitizeHtml } from "@/shared/utils/sanitizeHtml";
+import { stripHtmlTags } from "@/shared/utils/text";
 import { formatStatus } from "@/shared/utils/formatStatus";
 import { formatDate } from "@/shared/utils/formatters";
 import { areaUnitLabel, linearUnitLabel } from "@/shared/utils/units";
@@ -1263,7 +1264,7 @@ function ContractDetail() {
             </Card>
             <Card title={t("contracts.notes")} bodyClassName="px-5 pb-5 pt-3">
               <p className="line-clamp-6 text-body text-ink-2">
-                {noteContent ? noteContent.replace(/<[^>]*>/g, " ") : t("contracts.noNotes")}
+                {noteContent ? stripHtmlTags(noteContent) : t("contracts.noNotes")}
               </p>
             </Card>
           </div>

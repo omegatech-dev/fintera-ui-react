@@ -1,4 +1,5 @@
 import { API_URL } from "@config";
+import { trimTrailingSlashes } from "@/shared/utils/text";
 
 export const DRAWING_ACCEPT = ".svg,.png,.jpg,.jpeg,.pdf";
 export const DRAWING_MAX_BYTES = 50 * 1024 * 1024;
@@ -36,9 +37,10 @@ export function validatePhotoFile(file: Pick<File, "name" | "size">): FileValida
   return { ok: true };
 }
 
-const ORIGIN = String(API_URL || "")
-  .replace(/\/+$/, "")
-  .replace(/\/api\/v1$/, "");
+const ORIGIN = trimTrailingSlashes(String(API_URL || "")).replace(
+  /\/api\/v1$/,
+  ""
+);
 
 export function mediaUrl(path: string | null | undefined): string {
   if (!path) return "";

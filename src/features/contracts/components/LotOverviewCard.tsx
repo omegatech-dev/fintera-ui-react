@@ -6,14 +6,8 @@ import Card from "@/shared/ui/Card";
 import Chip from "@/shared/ui/Chip";
 import { useLocale } from "@/contexts/LocaleContext";
 import { formatCurrency } from "@/shared/utils/formatters";
+import { stripManzana } from "../utils/lotAddress";
 import type { Contract } from "../types";
-
-const stripManzana = (address: unknown): string =>
-  String(address || "")
-    .replace(/,?\s*manzana\s+[^,]+/gi, "")
-    .replace(/\s*,\s*,/g, ",")
-    .replace(/^,\s*|,\s*$/g, "")
-    .trim();
 
 type ChipTone = "success" | "danger" | "warning" | "info" | "violet" | "neutral";
 

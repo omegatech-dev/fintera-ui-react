@@ -1,4 +1,4 @@
-import { describe, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 // We copy the logic here to avoid importing the component file which has dependencies that might fail in this isolated test environment without full app context.
 // The goal is to benchmark the logic change.
 
@@ -40,6 +40,7 @@ const formatTimeAgo = (
 
 describe('Date Formatting Benchmark', () => {
     const iterations = 1000000;
+    const expectedOutput = /^(?:common\.justNow|\d+[mhd] ago)$/;
     const dates = Array.from({ length: iterations }, (_, i) => {
         const d = new Date();
         d.setMinutes(d.getMinutes() - (i % 10000)); // Distribute dates
@@ -48,16 +49,35 @@ describe('Date Formatting Benchmark', () => {
 
     test('Original Implementation (new Date() in loop)', () => {
         const start = performance.now();
-        dates.forEach(date => originalFormatDate(date));
-        const end = performance.now();
-        console.log(`Original Implementation: ${(end - start).toFixed(4)}ms`);
+        const outputs = dates.map(date => originalFormatDate(date));
+        const elapsed = performance.now() - start;
+        console.log(`Original Implementation: ${elapsed.toFixed(4)}ms`);
+
+        expect(outputs).toHaveLength(iterations);
+        expect(outputs.every(output => expectedOutput.test(output))).toBe(true);
+        expect(outputs[0]).toBe('common.justNow');
+        expect(outputs[iterations - 1]).toBe('6d ago');
+        expect(originalFormatDate(new Date(Date.now() - 5 * 60_000).toISOString())).toBe('5m ago');
+        expect(originalFormatDate(new Date(Date.now() - 2 * 60 * 60_000).toISOString())).toBe('2h ago');
+        expect(originalFormatDate(new Date(Date.now() - 3 * 24 * 60 * 60_000).toISOString())).toBe('3d ago');
+        expect(Number.isFinite(elapsed)).toBe(true);
+        expect(elapsed).toBeGreaterThanOrEqual(0);
     });
 
     test('Optimized Implementation (Shared now)', () => {
-        const start = performance.now();
         const now = new Date();
-        dates.forEach(date => formatTimeAgo(date, now, t));
-        const end = performance.now();
-        console.log(`Optimized Implementation: ${(end - start).toFixed(4)}ms`);
+        const start = performance.now();
+        const outputs = dates.map(date => formatTimeAgo(date, now, t));
+        const elapsed = performance.now() - start;
+        console.log(`Optimized Implementation: ${elapsed.toFixed(4)}ms`);
+
+        expect(outputs).toHaveLength(iterations);
+        expect(outputs.every(output => expectedOutput.test(output))).toBe(true);
+        expect(outputs[0]).toBe('common.justNow');
+        expect(formatTimeAgo(new Date(now.getTime() - 5 * 60_000).toISOString(), now, t)).toBe('5m ago');
+        expect(formatTimeAgo(new Date(now.getTime() - 2 * 60 * 60_000).toISOString(), now, t)).toBe('2h ago');
+        expect(formatTimeAgo(new Date(now.getTime() - 3 * 24 * 60 * 60_000).toISOString(), now, t)).toBe('3d ago');
+        expect(Number.isFinite(elapsed)).toBe(true);
+        expect(elapsed).toBeGreaterThanOrEqual(0);
     });
 });

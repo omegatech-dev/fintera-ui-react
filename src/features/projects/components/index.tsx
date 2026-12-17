@@ -6,6 +6,7 @@ import { projectsApi, type Project as ProjectRecord } from "../api";
 import { useLocale } from "../../../contexts/LocaleContext";
 import { useToast } from "../../../contexts/ToastContext";
 import { areaUnitLabel } from "@/shared/utils/units";
+import { trimTrailingSlashes } from "@/shared/utils/text";
 import ProjectPhotoCarousel from "./ProjectPhotoCarousel";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -63,7 +64,7 @@ const ProjectComponent = memo(function Project({ project, user, onDeleted, onVis
 
   const portalURL =
     PUBLIC_PORTAL_URL && guid
-      ? `${PUBLIC_PORTAL_URL.replace(/\/+$/, "")}/projects/${guid}`
+      ? `${trimTrailingSlashes(PUBLIC_PORTAL_URL)}/projects/${guid}`
       : "";
 
   const gallery = useMemo(() => {

@@ -486,7 +486,9 @@ function PaymentItem({
                 title={contractGuid}
                 onClick={(event) => {
                   event.stopPropagation();
-                  onOpenContract?.(contractGuid);
+                  void Promise.resolve(onOpenContract?.(contractGuid)).catch(
+                    () => undefined
+                  );
                 }}
                 className="font-mono font-semibold text-brand-strong hover:underline"
               >
@@ -1012,7 +1014,7 @@ function RejectPaymentModal({
 
   const onSubmit = (event: { preventDefault: () => void }) => {
     event.preventDefault();
-    handleReject(reason.trim() || undefined);
+    void handleReject(reason.trim() || undefined);
   };
 
   return (

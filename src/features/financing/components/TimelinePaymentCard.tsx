@@ -94,7 +94,7 @@ function TimelinePaymentCard({
 
             showToast(t('payments.paymentSuccessful'), "success");
             setIsModalOpen(false);
-            onPaymentSuccess?.();
+            void Promise.resolve(onPaymentSuccess?.()).catch(() => undefined);
             setSelectedFile(null);
             setBankId('');
             setBankName('');

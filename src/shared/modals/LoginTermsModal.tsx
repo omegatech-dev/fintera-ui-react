@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useLocale } from "../../contexts/LocaleContext";
 import { useGeneralSettings } from "../../contexts/generalSettings";
 import { useBranding } from "../../contexts/branding";
@@ -26,6 +26,69 @@ function LoginTermsModal({
   const { branding } = useBranding();
   const appName = branding.app_name;
   const tTerms = (key: string) => t(key, { appName });
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isActive) return undefined;
+    const region = scrollRef.current;
+    if (!region) return undefined;
+    region.focus({ preventScroll: true });
+
+    const handleScrollKey = (event: KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey
+      ) {
+        return;
+      }
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+      if (
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
+        target.isContentEditable
+      ) {
+        return;
+      }
+      // Focus inside the region scrolls natively; this handles focus that
+      // has moved to the dialog footer or another control outside it.
+      if (region.contains(target)) return;
+
+      let next: number;
+      switch (event.key) {
+        case "ArrowDown":
+          next = region.scrollTop + 40;
+          break;
+        case "ArrowUp":
+          next = region.scrollTop - 40;
+          break;
+        case "PageDown":
+          next = region.scrollTop + region.clientHeight * 0.9;
+          break;
+        case "PageUp":
+          next = region.scrollTop - region.clientHeight * 0.9;
+          break;
+        case "Home":
+          next = 0;
+          break;
+        case "End":
+          next = region.scrollHeight;
+          break;
+        default:
+          return;
+      }
+      event.preventDefault();
+      const maxScroll = Math.max(0, region.scrollHeight - region.clientHeight);
+      region.scrollTop = Math.min(maxScroll, Math.max(0, next));
+    };
+
+    document.addEventListener("keydown", handleScrollKey);
+    return () => document.removeEventListener("keydown", handleScrollKey);
+  }, [isActive]);
+
   const currentDate = useMemo(
     () =>
       new Date().toLocaleDateString(locale === "es" ? "es" : "en-US", {
@@ -142,10 +205,11 @@ function LoginTermsModal({
       className="max-h-[90vh]"
     >
       <div
+        ref={scrollRef}
         role="region"
         aria-label={tTerms("termsAndConditions.title")}
         className="max-h-[60vh] space-y-4 overflow-y-auto pr-1 text-body text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
-        tabIndex={0}
+        tabIndex={-1}
       >
         <p>{tTerms("termsAndConditions.sections.welcome")}</p>
 

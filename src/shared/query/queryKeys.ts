@@ -1,3 +1,5 @@
+import { trimTrailingSlashes } from "@/shared/utils/text";
+
 const GET_QUERY_KEY_PREFIX = "GET ";
 
 export type QueryParams = Record<string, unknown> | URLSearchParams;
@@ -67,7 +69,7 @@ const normalizePrefix = (prefix: string): string => {
   }
   const { path } = splitEndpoint(normalized);
   if (path.length > 1) {
-    normalized = path.replace(/\/+$/, "");
+    normalized = trimTrailingSlashes(path);
   } else {
     normalized = path;
   }

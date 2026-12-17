@@ -163,9 +163,11 @@ export const LocaleProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     if (!isSupportedLocale(locale) || translations[locale]) return undefined;
     let active = true;
-    ensureLoaded(locale).then((dict) => {
-      if (active && dict) setDictVersion((version) => version + 1);
-    });
+    void ensureLoaded(locale)
+      .then((dict) => {
+        if (active && dict) setDictVersion((version) => version + 1);
+      })
+      .catch(() => undefined);
     return () => {
       active = false;
     };

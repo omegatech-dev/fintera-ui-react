@@ -68,7 +68,7 @@ function SellerScoreSummary({ user }: SellerScoreSummaryProps) {
               })
             : t("users.scoreDerived")}
         </p>
-        {user?.id && (
+        {Boolean(user?.id) && (
           <Link
             to={`/users/${user.id}/edit`}
             className="text-label font-semibold text-brand hover:underline"

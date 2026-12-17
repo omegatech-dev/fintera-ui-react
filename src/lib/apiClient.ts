@@ -283,7 +283,7 @@ export async function request(
     // keys and purge the service worker's NetworkFirst API cache so neither
     // layer can serve pre-mutation data.
     if (response.ok && method !== "GET") {
-        purgeApiCache();
+        void purgeApiCache();
         const prefixes = invalidate ?? [deriveResourcePrefix(url)];
         notifyQueryInvalidation(prefixes);
     }

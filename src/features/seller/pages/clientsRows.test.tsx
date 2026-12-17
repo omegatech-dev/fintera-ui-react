@@ -299,6 +299,7 @@ describe("sparse contract responses", () => {
             amount: 500000,
             balance: 450000,
             applicant_name: "Sparse Client",
+            payment_schedule: null,
           },
         ],
       });

@@ -59,7 +59,7 @@
     "@testing-library/user-event": "^14.6.8",
     "@types/lodash.debounce": "^4.0.9",
     "@types/node": "^26.6.12",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vite-pwa/assets-generator": "^2.0.0",
     "@vitejs/plugin-react": "^6.3.1",
